@@ -11142,6 +11142,65 @@ SGT
 
 <h4 id="sprint-2-exec-evidence">Execution Evidence for Sprint Review</h4>
 
+Durante el Sprint 2 la aplicación web dejó de ser un conjunto de pantallas aisladas y pasó a sostener el trabajo completo de los dos roles sobre el entorno desplegado en app.sgt.soulware.lat. El agente de campo ya no crea terrenos sueltos: parte de las visitas que POI le tiene planificadas y entrega contra ellas la ficha firmada. La asistente de gerencia general recibe esa ficha con sus campos ya leídos del documento y resuelve si la aprueba. Las vistas conservan la navegación lateral, los colores y la tipografía definidos en la guía de estilos del Capítulo VI.
+
+El espacio de trabajo organiza el sistema en tres accesos: Mapa, Visitas de seguimiento y Fichas. La barra lateral puede contraerse para ampliar el área útil y, en pantallas pequeñas, se comporta como un cajón que se abre desde la cabecera. En su extremo inferior se ubica el panel de cuenta, que muestra el nombre y el rol de la persona conectada y permite cambiar el idioma entre español e inglés y cerrar la sesión.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/01-fichas-listado.png" alt="Figura 1. Espacio de trabajo del agente de campo con la navegación lateral y el panel de cuenta." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Figura 1. Espacio de trabajo del agente de campo con la navegación lateral y el panel de cuenta.</p>
+</div>
+
+El mapa muestra los terrenos registrados agrupados en conglomerados sobre el territorio nacional, de modo que la cantidad de parcelas de cada zona se lee antes de acercarse. Al acercar el nivel de detalle los conglomerados se separan y cada terreno aparece con su contorno. Sobre el mapa se ubican el selector de tipo de documento y el campo de búsqueda por documento del beneficiario, que lleva la vista directamente a la parcela de esa persona, además de los controles de capa base y de acercamiento.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/02-mapa-conglomerados.png" alt="Figura 2. Mapa de terrenos con conglomerados y búsqueda por documento del beneficiario." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Figura 2. Mapa de terrenos con conglomerados y búsqueda por documento del beneficiario.</p>
+</div>
+
+Al seleccionar un terreno el sistema muestra su detalle y nombra a su titular consultando el padrón de beneficiarios, de manera que la parcela deja de ser una geometría anónima y queda asociada a la persona que la trabaja.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/03-detalle-terreno.png" alt="Figura 3. Detalle de un terreno con su titular tomado del padrón de beneficiarios." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Figura 3. Detalle de un terreno con su titular tomado del padrón de beneficiarios.</p>
+</div>
+
+La sección Visitas de seguimiento presenta al agente las visitas que POI le tiene planificadas. Cada fila identifica al beneficiario con su documento, la descripción de la visita, el código de la tarea, su estado y la fecha de ejecución, y ofrece la acción de subir la ficha que esa visita produce. El listado se filtra por documento del beneficiario, por código de tarea y por estado entre Pendiente, Entregada y Completada, y se recorre con paginación y selección de filas por página. De este modo la ficha ya no nace de un formulario en blanco sino de una tarea planificada, y queda vinculada a ella desde el origen.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/04-visitas-seguimiento.png" alt="Figura 4. Visitas de seguimiento planificadas en POI para el agente de campo." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Figura 4. Visitas de seguimiento planificadas en POI para el agente de campo.</p>
+</div>
+
+El formulario de carga parte de la elección de una visita pendiente. Al seleccionarla, la pantalla muestra a su beneficiario, el motivo de la visita y los datos de la parcela asociada, con su ubigeo, su área en hectáreas y su fecha de registro. La ficha firmada se adjunta en PDF arrastrándola a la zona de carga o eligiéndola desde el equipo, y se previsualiza al costado antes de confirmar el envío.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/05-subir-ficha.png" alt="Figura 5. Carga de la ficha firmada contra una visita pendiente, con los datos de la parcela y la vista previa del PDF." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Figura 5. Carga de la ficha firmada contra una visita pendiente, con los datos de la parcela y la vista previa del PDF.</p>
+</div>
+
+La bandeja de fichas reúne las que el agente ha entregado y permite seguir su avance. Se filtra por código de ficha, por código de tarea, por estado y por el rango de fechas de subida. Los estados disponibles son Esperando a POI, En revisión, Aprobada, Rechazada y Anulada, de modo que el agente distingue lo que todavía depende de él de lo que está en manos de gerencia. Cuando ningún registro coincide con los filtros, la pantalla lo informa y ofrece limpiarlos en lugar de dejar la tabla vacía sin explicación. Cada agente ve únicamente las fichas que él mismo entregó, con el mismo criterio con que POI le muestra solo sus tareas.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/06-fichas-filtros.png" alt="Figura 6. Bandeja de fichas del agente con sus filtros y estados de seguimiento." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Figura 6. Bandeja de fichas del agente con sus filtros y estados de seguimiento.</p>
+</div>
+
+Del lado de la asistente de gerencia general, la revisión de una ficha reúne en una sola pantalla el documento entregado y los campos que el sistema leyó de él con un modelo de visión. La revisión se ajusta al alto de la pantalla y mantiene las acciones y la nota de estado en la cabecera, de modo que la comparación entre el dato y su documento de origen no obliga a desplazarse. La asistente corrige sobre el documento los campos que lo requieran y, cuando la evaluación queda confirmada, esta se presenta como indicadores y como una tabla de insumos. Si el resultado fue un rechazo, la pantalla lo declara explícitamente en lugar de dejar la evaluación como pendiente.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/07-revision-ficha.png" alt="Figura 7. Revisión de una ficha: lectura automática de los campos frente al documento entregado." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Figura 7. Revisión de una ficha: lectura automática de los campos frente al documento entregado.</p>
+</div>
+
+Antes de habilitar la aprobación, el sistema comprueba que el documento conserve la huella digital que se le calculó al momento de la entrega y que quedó anclada en la cadena de bloques. La pantalla informa si el documento está íntegro o si fue alterado después de su envío, y en ese segundo caso la aprobación queda bloqueada. La aprobación se confirma en un diálogo, de modo que no se resuelve por un clic involuntario.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/08-integridad-aprobacion.png" alt="Figura 8. Comprobación de integridad del documento y confirmación de la aprobación." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Figura 8. Comprobación de integridad del documento y confirmación de la aprobación.</p>
+</div>
+
+La asistente dispone además del listado completo de visitas de seguimiento registradas en POI, y no solo de las de un agente, lo que le permite ubicar la visita que originó cada ficha y seguir el avance del plan sin salir del sistema.
 
 
 <div style="page-break-after: always;"></div>
@@ -11154,6 +11213,49 @@ SGT
 
 <h4 id="sprint-2-deploy-evidence">Software Deployment Evidence for Sprint Review</h4>
 
+En el Sprint 1 se desplegaron en Render las cuatro APIs de la solución: Staff, Beneficiarios, POI y SGT. El Sprint 2 completa el despliegue con las piezas que el usuario final realmente abre, de modo que la solución deja de consultarse por sus endpoints y pasa a usarse desde un navegador y desde un teléfono.
+
+La aplicación web no se desplegó como un sitio estático independiente. Se publica a través de su Backend for Frontend, que cumple dos funciones en un mismo servicio: entrega los archivos de la aplicación Angular y, bajo el mismo origen, traslada las llamadas a las APIs de la solución. Esta decisión evita que el navegador conserve tokens: el BFF mantiene la sesión en una cookie cifrada y añade el token correspondiente a cada llamada que reenvía, de manera que en el cliente solo viaja esa cookie.
+
+El servicio sgt-bff-dev se creó en Render desde el Blueprint del repositorio backend-for-frontend, que declara el runtime Docker, el plan gratuito y la región Oregon. Sus variables incluyen su propia URL pública, el emisor de tokens de Staff, su identificador y secreto de cliente, y la dirección y el alcance de cada API a la que reenvía: SGT, Beneficiarios y POI. La duración máxima de la sesión se fijó en nueve horas y las cookies se emiten con el atributo de seguridad activo.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/01-bff-blueprint-variables.png" alt="Variables solicitadas por el Blueprint del Backend for Frontend de SGT." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+Sobre ese servicio se configuró un dominio propio. La aplicación se publica en app.sgt.soulware.lat, un nombre del dominio institucional del equipo que apunta por CNAME al servicio sgt-bff-dev en Render. El certificado TLS y la distribución quedan a cargo de la capa de borde que Render coloca delante del servicio, de modo que el equipo no administra certificados.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/02-dominio-personalizado.png" alt="Configuración del dominio app.sgt.soulware.lat sobre el servicio del BFF en Render." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+El efecto de esta configuración se comprueba en el propio navegador: la aplicación, su sesión y todas sus llamadas a datos comparten el origen app.sgt.soulware.lat. Las peticiones a POI y a Beneficiarios se resuelven bajo las rutas de la aplicación y no contra las URLs de cada API, que no quedan expuestas al cliente.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/03-origen-unico-red.png" alt="Peticiones de la aplicación resueltas bajo un mismo origen a través del BFF." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+El despliegue de SGT se actualizó para incorporar las dos capacidades nuevas del sprint, que dependen de servicios externos y por eso se configuran en el entorno y no en el código. La lectura automática de las fichas se realiza contra un modelo de visión expuesto mediante una API compatible con la de OpenAI, para la que el Blueprint declara la dirección del proveedor, el nombre del modelo y su credencial. El anclaje de las huellas digitales de los documentos se realiza contra un nodo de la cadena de bloques, del que se declaran la URL de su interfaz JSON-RPC y la clave de la cuenta desde la que SGT firma las transacciones y asume su costo. Ninguno de los dos secretos queda en el repositorio: ambos se solicitan al crear el servicio.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/04-sgt-variables-ia-blockchain.png" alt="Variables del servicio SGT para el modelo de visión y el anclaje en la cadena de bloques." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+POI recibió su propio Backend for Frontend, con el mismo diseño que el de SGT, y su aplicación web para el personal de planeamiento. El servicio poi-bff-dev se declara en el repositorio poi-bff e inicia la sesión de la persona contra Staff antes de llamar a la API de POI en su nombre. Cuando alguien tiene más de un rol en POI, la sesión se abre con el que más permisos otorga.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/05-poi-bff-despliegue.png" alt="Despliegue del Backend for Frontend de POI y su URL pública." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+La página informativa de la solución se publica por separado, como sitio estático en GitHub Pages, bajo el nombre sgt.soulware.lat del mismo dominio institucional. Al no depender de ningún servicio, permanece disponible aunque el entorno de pruebas esté detenido.
+
+La aplicación móvil no requiere un servicio propio. Se configuró para apuntar al Backend for Frontend en app.sgt.soulware.lat y resuelve su inicio de sesión contra Staff, devolviendo el control a la aplicación mediante un enlace profundo. Su identificador de aplicación se fijó como lat.soulware.sgt, siguiendo el dominio de la organización, y la compilación de entrega se ajustó para no optimizar el código, ya que la optimización provocaba el cierre de la aplicación al iniciarse.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/06-servicios-render.png" alt="Servicios del proyecto SGT desplegados en Render al cierre del Sprint 2." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+El entorno desplegado mantiene dos limitaciones que conviene dejar registradas. La primera es que no se desplegó un almacén de objetos: las variables que apuntan al almacenamiento de los documentos escaneados se declaran con valores de relleno, de modo que esa parte del flujo se ejerce en el entorno local del equipo y no en el entorno de pruebas. La segunda es que los servicios corren en el plan gratuito de Render, que detiene las instancias sin tráfico y reinicia las bases de datos gratuitas a los treinta días; en consecuencia, la primera llamada después de un periodo de inactividad demora mientras el servicio vuelve a levantarse, comportamiento que debe considerarse al preparar una demostración.
 
 
 <div style="page-break-after: always;"></div>
@@ -11249,18 +11351,492 @@ POI Web
 
 <h3 id="validation-diseno">Diseño de Entrevistas</h3>
 
+Las entrevistas de validación tienen un propósito distinto al de las entrevistas de Needfinding del Capítulo II. Aquellas buscaban entender el trabajo tal como se realiza hoy; estas buscan comprobar si la solución construida permite realizarlo. Por esa razón no se organizan alrededor de preguntas sino de tareas: al entrevistado se le pide que ejecute por sí mismo, sobre la aplicación desplegada, el trabajo que le corresponde según su rol, y las preguntas se formulan después de cada tarea para contrastar lo que hizo con lo que entendió.
+
+Las sesiones se realizan sobre la aplicación web en ejecución y sobre la aplicación móvil, y no sobre prototipos. Cada sesión se conduce con una sola persona, dura entre veinticinco y treinta minutos, y se graba en pantalla y audio con autorización previa del entrevistado. El entrevistado maneja el equipo en todo momento; el entrevistador no interviene salvo que la persona permanezca bloqueada más de dos minutos o solicite ayuda por segunda vez, y en ese caso se deja constancia de que hubo asistencia. Esta regla es la que permite distinguir una dificultad real de una resuelta por el acompañamiento.
+
+Se pide a cada entrevistado que piense en voz alta mientras trabaja, de modo que quede registrado qué buscaba, dónde esperaba encontrarlo y qué creía que iba a ocurrir antes de cada acción. Por cada tarea se consigna si la completó sin ayuda, con ayuda o si no la completó, el tiempo empleado, los puntos de duda y las expresiones textuales de los momentos de dificultad.
+
+Los segmentos entrevistados son los mismos del Capítulo II, puesto que son los que operan la solución, y se conserva la misma cantidad de sesiones: seis en total, tres por segmento. Las tareas asignadas a cada uno corresponden a los recorridos documentados en el Capítulo VI.
+
+**Segmento 1: Agentes de campo**
+
+Tareas asignadas, correspondientes a los recorridos UF-W01, UF-W04, UF-W05 y UF-W08:
+- Ingresar al sistema con credenciales institucionales y describir, sin abrir nada, qué cree que puede hacer y qué no.
+- Ubicar en el mapa la parcela de un beneficiario a partir de su documento de identidad.
+- Localizar entre las visitas de seguimiento planificadas la que corresponde a un beneficiario determinado.
+- Adjuntar la ficha de evaluación firmada en PDF contra esa visita y declarar en qué estado queda.
+- Consultar en la bandeja de fichas el estado de lo entregado.
+- Cerrar la sesión en un equipo compartido.
+
+Preguntas posteriores a las tareas:
+- ¿Qué haría un lunes por la mañana con esta pantalla abierta?
+- Cuando el sistema le mostró el nombre del beneficiario y los datos de la parcela, ¿los dio por buenos o los verificó?
+- Después de subir la ficha, ¿su trabajo con ese documento terminó o le falta algo?
+- ¿Cómo se enteraría de que gerencia le observó una ficha?
+- Hoy entrega el formato en papel y no le queda copia. ¿Esto le resuelve ese problema?
+- ¿Qué anota usted en el formato de papel que aquí no encontró dónde poner?
+- Si mañana le dijeran que debe usar esto en lugar de lo que usa hoy, ¿qué es lo primero que reclamaría?
+- ¿Qué es lo que no debería fallar nunca?
+
+**Segmento 2: Funcionarios administrativos**
+
+Tareas asignadas al funcionario que opera el sistema con el rol de asistente de gerencia general, correspondientes a los recorridos UF-W01, UF-W06 y UF-W08:
+- Ingresar al sistema y señalar, antes de abrir ningún registro, cuál atendería primero y por qué.
+- Revisar una ficha contrastando los campos que el sistema leyó del documento con el documento mismo, y resolver si la aprueba.
+- Atender una ficha cuyo documento fue alterado después de su entrega, sin que se le anticipe esa condición.
+- Ubicar un terreno a partir del documento de su beneficiario, como si respondiera una consulta telefónica.
+- Consultar el avance de las visitas de seguimiento registradas en POI.
+- Cerrar la sesión.
+
+Preguntas posteriores a las tareas:
+- ¿De dónde salieron los datos que vio en la ficha? ¿Quién los escribió?
+- ¿Qué campos revisaría siempre antes de aprobar, y cuáles dejaría de revisar con el tiempo?
+- Si el sistema se equivoca en un campo y usted aprueba, ¿quién responde?
+- ¿Qué necesitaría ver en pantalla para aprobar con la misma tranquilidad con la que hoy aprueba un expediente en papel?
+- ¿Qué entendió que ocurrió con el documento que no pudo aprobar? ¿Qué haría en su trabajo real con un caso así?
+- ¿La consulta del terreno le permitiría responder la llamada en el momento?
+- ¿Qué de lo que vio reemplaza algo que hoy resuelve en una hoja de cálculo?
+- ¿Qué es lo que no debería fallar nunca?
+
+Al cierre de cada sesión se aplica, leída en voz alta y con respuesta en una escala de uno a cinco, la Escala de Usabilidad del Sistema (Brooke, 1996), cuyos diez enunciados permiten obtener un puntaje comparable entre entrevistados y entre segmentos. El resultado de esa escala, junto con las observaciones registradas durante las tareas, alimenta la evaluación por heurísticas que se presenta más adelante.
 
 
 <div style="page-break-after: always;"></div>
 
 <h3 id="validation-registro">Registro de Entrevistas</h3>
 
+Las entrevistas de validación se realizaron sobre la aplicación desplegada en app.sgt.soulware.lat y sobre la aplicación móvil. Se mantuvo la misma cantidad y la misma distribución que en las entrevistas del Capítulo II, seis en total, tres por cada segmento, de modo que lo observado aquí pueda contrastarse con lo que las mismas personas declararon antes de que la solución existiera. Al igual que entonces, los entrevistados son user proxies (Cohn, 2004): conocen y representan el trabajo del agente de campo y del funcionario administrativo, sin ser ellos mismos el beneficiario del programa.
+
+Por cada entrevista se consigna la ficha del entrevistado, el enlace al video consolidado con el tramo que le corresponde, la captura de la grabación, la cantidad de tareas que completó sin ayuda, el puntaje obtenido en la escala de usabilidad y un resumen de lo observado durante las tareas, indicando dónde dudó y qué expresó en los momentos de dificultad.
+
+**Segmento Agentes de Campo: Entrevistado 1**
+
+<div style="width: 100%; max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 14px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Atributo</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><img src="assets/product_impl/validation/registro/validacion1-segmento1.png" alt="Captura de la entrevista de validación" style="display: block; max-width: 100%; height: auto;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+**Segmento Agentes de Campo: Entrevistado 2**
+
+<div style="width: 100%; max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 14px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Atributo</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><img src="assets/product_impl/validation/registro/validacion2-segmento1.png" alt="Captura de la entrevista de validación" style="display: block; max-width: 100%; height: auto;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+**Segmento Agentes de Campo: Entrevistado 3**
+
+<div style="width: 100%; max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 14px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Atributo</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><img src="assets/product_impl/validation/registro/validacion3-segmento1.png" alt="Captura de la entrevista de validación" style="display: block; max-width: 100%; height: auto;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+**Segmento Funcionarios Administrativos: Entrevistado 1**
+
+<div style="width: 100%; max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 14px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Atributo</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><img src="assets/product_impl/validation/registro/validacion1-segmento2.png" alt="Captura de la entrevista de validación" style="display: block; max-width: 100%; height: auto;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+**Segmento Funcionarios Administrativos: Entrevistado 2**
+
+<div style="width: 100%; max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 14px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Atributo</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><img src="assets/product_impl/validation/registro/validacion2-segmento2.png" alt="Captura de la entrevista de validación" style="display: block; max-width: 100%; height: auto;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+**Segmento Funcionarios Administrativos: Entrevistado 3**
+
+<div style="width: 100%; max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 14px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Atributo</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><img src="assets/product_impl/validation/registro/validacion3-segmento2.png" alt="Captura de la entrevista de validación" style="display: block; max-width: 100%; height: auto;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 
 <div style="page-break-after: always;"></div>
 
 ### Evaluaciones según heurísticas
 
+La evaluación por heurísticas se realiza después de las sesiones y no durante ellas, de modo que lo observado se clasifica con el registro completo a la vista y no con la impresión inmediata. Cada hallazgo se asocia a la tarea en la que se manifestó, al segmento que lo experimentó y a la heurística que incumple, y se le asigna una severidad según la escala de Nielsen (1994): 0 cuando no constituye un problema de usabilidad, 1 cuando es un problema cosmético que puede corregirse si queda tiempo, 2 cuando es un problema menor de prioridad baja, 3 cuando es un problema mayor de prioridad alta y 4 cuando es una catástrofe que debe resolverse antes de liberar el producto.
+
+Se evalúan tres dimensiones. La primera corresponde a los diez principios de usabilidad de Nielsen, que se aplican al comportamiento del sistema durante las tareas:
+- Visibilidad del estado del sistema: si la persona supo en todo momento qué estaba ocurriendo y en qué estado quedó lo que hizo.
+- Correspondencia entre el sistema y el mundo real: si el vocabulario de la interfaz es el del trabajo del entrevistado, registrando cada término que tuvo que traducir mentalmente.
+- Control y libertad del usuario: si pudo salir o deshacer aquello en lo que entró por error.
+- Consistencia y estándares: si lo aprendido en una pantalla resultó válido en las siguientes.
+- Prevención de errores: si el sistema impidió a tiempo una acción costosa, como aprobar una ficha cuyo documento fue alterado.
+- Reconocer antes que recordar: si tuvo que retener información de una pantalla anterior para completar la siguiente.
+- Flexibilidad y eficiencia de uso: si existe un camino corto para las acciones que se repiten muchas veces al día.
+- Diseño estético y minimalista: si algún elemento de la pantalla compitió en atención con lo importante.
+- Ayudar a reconocer, diagnosticar y recuperarse de los errores: si los mensajes explicaron qué ocurrió y qué hacer a continuación.
+- Ayuda y documentación: si la persona buscó ayuda y si la encontró.
+
+La segunda dimensión corresponde a la arquitectura de información, y se evalúa contra las decisiones de organización, etiquetado y navegación documentadas en el Capítulo VI:
+- Correspondencia entre la etiqueta de cada sección y su contenido, verificada por lo que la persona esperaba encontrar antes de abrirla.
+- Lugares donde buscó algo que no estaba ahí, registrando dónde lo buscó, puesto que esa es la ubicación que su modelo mental considera correcta.
+- Correspondencia entre la agrupación de las opciones y la manera en que la persona organiza su propio trabajo.
+- Orientación dentro del sistema, es decir, si en todo momento supo en qué parte se encontraba.
+
+La tercera dimensión corresponde al diseño inclusivo, y se evalúa en condiciones de uso equivalentes a las reales:
+- Legibilidad del texto y contraste suficiente, incluida la lectura en una pantalla con reflejo, situación habitual en el trabajo de campo.
+- Independencia del color, comprobando que los estados de las fichas se distingan también por su texto y no únicamente por su color.
+- Operación mediante teclado para los recorridos completos.
+- Lenguaje comprensible para personas sin formación técnica en sistemas, criterio recogido de las entrevistas del Capítulo II.
+- Comportamiento en pantallas pequeñas, dado que la barra lateral se transforma en un cajón desplegable.
+
+Los hallazgos se consolidan en el siguiente cuadro, ordenados de mayor a menor severidad.
+
+<div style="width: 100%; max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 14px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Dimensión</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Heurística</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Hallazgo</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Tarea y segmento</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Severidad</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
 
 
 <div style="page-break-after: always;"></div>
