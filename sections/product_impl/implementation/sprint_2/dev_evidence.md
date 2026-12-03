@@ -1,14 +1,32 @@
-Durante el Sprint 2 el equipo avanzó en seis repositorios de la organización Soulware-Emergentes: la aplicación web, su backend for frontend (BFF), la aplicación móvil y los servicios web SGT, POI y Staff. La landing page y el servicio Beneficiarios no tuvieron cambios en este sprint. Como en el Sprint 1, cada producto se trabajó en ramas feature que se integraron en develop mediante pull requests, y develop se integró en main al cerrar cada bloque de trabajo.
+Durante el Sprint 2 el equipo avanzó en ocho repositorios de la organización Soulware-Emergentes: la aplicación web, su BFF (backend-for-frontend), los servicios web SGT, POI y Staff, la nueva aplicación móvil, y la nueva aplicación web de POI con su BFF. Como en el Sprint 1, el trabajo de cada producto se hizo en ramas feature y se integró en develop mediante pull requests.
 
-En SGT se implementaron las dos historias que quedaban en el backlog. Al enviarse una ficha, un modelo de visión compatible con la API de OpenAI lee su PDF escaneado y extrae el documento del beneficiario, las fechas de evaluación y aseguramiento y los insumos usados. La lectura se reintenta sola hasta tres veces, y si aun así falla, la asistente de gerencia general puede pedirla de nuevo. Al mismo tiempo, SGT calcula la huella SHA-256 del escaneo. Un proceso programado agrupa las huellas pendientes y guarda la raíz de su árbol de Merkle en una transacción de una cadena Ethereum, y otro proceso sigue cada lote hasta que se mina o se descarta. Al aprobar una ficha, SGT vuelve a calcular la huella y rechaza la aprobación si el escaneo cambió desde su envío. Una consulta de integridad compara además la raíz recalculada con la que quedó en la cadena, lo que detecta también un registro alterado en la propia base de datos de SGT. El almacén local de escaneos pasó de MinIO a Garage, porque la edición comunitaria de MinIO fue archivada.
+En POI cada tarea nombra ahora a la persona de Staff responsable de realizarla, y el seguimiento de beneficiarios identifica al beneficiario por su documento legal en lugar de un identificador del padrón; ambos cambios se aplican con la migración V6. POI reconoce además el rol member, que tiene quien puede recibir tareas. Las tareas de todo tipo se siguen listando en /api/v1/tasks con los datos comunes a todas, mientras que los seguimientos de beneficiarios tienen su propio recurso, /api/v1/beneficiary-follow-ups, para definirlos, listarlos y consultarlos con su beneficiario. Los planificadores y analistas ven todas las tareas y pueden filtrarlas por responsable; un miembro ve solo las suyas, y una tarea ajena se le responde como no encontrada.
 
-POI ahora identifica al beneficiario de cada visita de seguimiento por su documento legal y asigna a cada tarea una persona responsable. Quien actúa como miembro ve solo sus tareas, y los planificadores y analistas ven todas. También permite registrar un plan completo, con sus objetivos y actividades, en una sola petición, y planificar tareas genéricas sin beneficiario. Además se cargó un conjunto de datos realista del plan 2026-2030. En Staff se registraron los roles y clientes que hacen posible ese acceso: todas las personas tienen el rol de miembro de POI, las asistentes de gerencia general leen POI como analistas y consultan el padrón, y el hub muestra cada aplicación solo a los roles que atiende. El BFF obtiene en silencio el token de POI que corresponde al rol de la persona y reenvía las llamadas a /api/poi.
+Staff otorga el rol member de POI a cada persona del entorno dev mediante un grupo Everyone al que todas pertenecen, y permite que el BFF de SGT pida un token de POI actuando como miembro. El hub de aplicaciones ahora muestra un cliente solo a quien tiene un rol en la API de su propia aplicación, de modo que el acceso del BFF a POI no hace aparecer la aplicación web a quien solo tiene un rol en POI. Después del inicio de sesión en SGT, el BFF obtiene ese token en silencio, igual que el del padrón de beneficiarios, y reenvía a POI las llamadas de la aplicación web bajo /api/poi. El token es opcional, así que una persona sin el rol member igual inicia sesión.
 
-En la aplicación web, el mapa muestra el detalle de un terreno al hacer clic y lo encuentra por el documento del beneficiario. Se sumó todo el flujo de fichas. El agente de campo ve las visitas de seguimiento que POI le asignó, y desde una pendiente adjunta el PDF y envía la ficha. La asistente lista y filtra las fichas, y revisa cada una al lado de su PDF, junto con la visita que entrega y el beneficiario. Puede llenar la revisión con la lectura de la IA, que marca qué campos se corrigieron, y ve si el escaneo sigue íntegro y en qué estado está su anclaje en la cadena de bloques. Por último, el menú lateral ganó un panel de cuenta para cambiar de idioma y cerrar sesión, y en pantallas pequeñas se abre como cajón.
+En SGT, el almacén de escaneos de fichas del entorno local pasó de MinIO, cuya edición comunitaria fue archivada, a Garage. El script scripts/scans/start-garage.sh levanta un nodo de Garage en Docker, crea el bucket field-sheets, importa la clave de desarrollo y permite que la aplicación web suba y abra escaneos desde su origen. El cliente S3 de SGT no cambió; solo cambió su configuración.
 
-La aplicación móvil para Android se empezó en este sprint. Inicia sesión con Staff, busca al beneficiario en el padrón y verifica que no tenga ya un terreno. Después lee el archivo de la estación total y muestra el terreno en un mapa, con los terrenos ya registrados agrupados y con su contorno, antes de registrarlo en SGT. La interfaz usa los colores y componentes del sistema de diseño de SGT y está en inglés por defecto.
+En la aplicación web, el mapa muestra el detalle de un terreno al hacer clic sobre él, con el nombre de su propietario tomado del padrón, y permite ubicar un terreno por el documento legal de su beneficiario. El agente de campo cuenta con la lista de las visitas de seguimiento que POI le asigna, con el nombre de cada beneficiario obtenido del padrón en una sola consulta, filtros por documento, código y estado, y su fecha de ejecución. Desde una visita pendiente, o desde el listado de fichas, abre la pantalla de subida, que muestra a la izquierda la visita con su beneficiario y su terreno en un mapa pequeño, y a la derecha el PDF adjunto. Un diálogo de confirmación le pide revisar que la ficha sea legible antes de subirla, y al volver un aviso enlaza a la ficha enviada. Las visitas entregadas o completadas enlazan, en cambio, a la revisión de su ficha.
 
-La siguiente tabla reúne los commits de implementación de cada repositorio desde el 19 de noviembre, con la rama en la que se hicieron.
+Las fichas se listan por páginas con filtros por código, tarea, estado y fechas de envío. La asistente de gerencia general abre una ficha entregada junto a su PDF, confirma lo que indica y la aprueba o rechaza; el resto de usuarios la ve en modo lectura, sin evaluar o con su evaluación una vez aprobada. Además, todos los selectores dibujan su flecha con el mismo margen que su texto.
+
+SGT lee ahora cada ficha al enviarla. Un modelo de visión, al que SGT llama con la API de chat completions de OpenAI, lee las dos primeras páginas del PDF y devuelve el documento del beneficiario, las fechas de evaluación y de aseguramiento y los insumos usados; cada campo se valida por separado y el que no se sostiene queda vacío. La lectura se reintenta hasta tres veces si el modelo no responde, y la asistente de gerencia general puede volver a pedirla cuando falla. En la aplicación web, la revisión de una ficha parte de lo que se leyó, muestra la visita de seguimiento de POI que la ficha entrega y pide confirmar la aprobación en un diálogo. Para mostrar esa visita, Staff permite que la asistente de gerencia general lea POI como analista y busque beneficiarios en el padrón, y el BFF de SGT le pide su token de POI actuando como analista; la asistente ve además todas las visitas de seguimiento, no solo las propias.
+
+SGT toma también la huella SHA-256 de cada PDF al enviarse la ficha, y no permite aprobar una ficha cuyo PDF cambió desde entonces. Cada diez minutos, una tarea programada agrupa las huellas aún no ancladas en un lote, calcula la raíz de su árbol de Merkle y la registra en una cadena de bloques compatible con Ethereum con una sola transacción, que luego sigue hasta que se mina o se descarta. El recurso /api/v1/field-sheets/{fieldSheetId}/integrity compara la huella registrada con la que el PDF tiene en ese momento y, si su lote está confirmado, vuelve a calcular la raíz y la compara con la que guarda la cadena.
+
+POI cuenta con su propia aplicación web, poi-web, y su propio BFF, poi-bff, en dos repositorios nuevos. El planificador descarga desde poi-web una plantilla de Excel, la llena con el plan aprobado, sus objetivos y sus actividades, y la sube; la aplicación lee el libro en el navegador y muestra el plan con los códigos que POI le asignará, o cada problema encontrado por hoja y fila, antes de enviarlo. POI registra el plan entero en una sola solicitud, POST /api/v1/plans, que solo acepta un planificador o un administrador, y deja de definir objetivos y actividades por separado. Staff registra a poi-bff como cliente confidencial en lugar del cliente público que iba a usar la aplicación de POI. La lista de planes muestra cada plan con sus objetivos, sus actividades, sus metas y lo que está completo. Una persona con varios roles en POI entra con el de mayor alcance, porque poi-bff pide su token como administrador, planificador o analista, en ese orden, y quien solo tiene el rol member ve una pantalla que le indica que no tiene acceso.
+
+POI distingue además las tareas genéricas, que no tienen beneficiario, de los seguimientos, con la migración V7, y ambas cuentan para el avance de su actividad. poi-web incorpora un tablero que muestra, para el plan, el avance frente a sus metas, el estado de sus tareas, las entregas acumuladas y diarias en gráficos y un resumen por actividad. Su interfaz adopta el panel de cuenta, el cambio de idioma y el menú lateral como cajón en pantallas pequeñas definidos para la aplicación web de SGT.
+
+Staff define con qué roles se abre cada aplicación desde el hub, en la tabla client_launch_roles de su migración V6. Así, POI aparece en el hub solo a planificadores, analistas y administradores, y no a quien únicamente tiene el rol member que el BFF de SGT necesita.
+
+En la aplicación web, la revisión de una ficha indica si su PDF sigue intacto y si su huella ya está anclada en la cadena de bloques. El menú lateral reemplaza la vista de sesión por un panel de cuenta con el cambio de idioma y el cierre de sesión, y en pantallas pequeñas se convierte en un cajón; la revisión de una ficha se ajusta a la pantalla y una ficha rechazada indica que no tiene evaluación. El mapa de terrenos se ofrece solo al agente de campo, el único rol al que SGT responde los terrenos. SGT, a su vez, limita las fichas según quien consulta: la asistente de gerencia general ve todas y el agente de campo solo las que envió, de modo que una ficha ajena, su PDF o su integridad se le responden como no encontrados.
+
+Para probar las pantallas y los tableros con datos cercanos a los reales, se preparó un conjunto de datos en español para Staff, Beneficiarios, SGT y POI: el plan 2026-2030 con sus objetivos, actividades y tareas, 120 beneficiarios con sus terrenos, 24 personas del personal y 108 fichas en todos sus estados, cada una con su propio PDF escaneado. Al cierre del sprint, develop se integró en main en cada repositorio para el despliegue de producción.
+
+Por último, se creó el repositorio mobile-app con la configuración inicial del proyecto Android.
+
+La siguiente tabla reúne los commits de implementación de cada repositorio, con la rama en la que se hicieron.
 
 <div style="width: 100%; margin: 0 auto; font-family: Arial, sans-serif; font-size: 12px;">
     <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
@@ -97,14 +115,6 @@ La siguiente tabla reúne los commits de implementación de cada repositorio des
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c5f9d96</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8b09892</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): confirm an approval in a dialog</td>
@@ -152,11 +162,227 @@ La siguiente tabla reúne los commits de implementación de cada repositorio des
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
             </tr>
             <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-tasks</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">19bc7aa</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign people into poi as members and proxy /api/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">After the sgt login, the BFF gets a poi token silently, like the beneficiarios one, asking to act as a member, so the web app can list the tasks the person is responsible for. The token is optional: someone without the member role still signs in.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">27e5abf</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #4 from Soulware-Emergentes/feature/poi-member-tasks</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign people into poi as members and proxy /api/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5331849</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign general management assistants into poi as analysts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The poi role is asked for by the role the person acts as in sgt: a general management assistant acts as an analyst, to read every follow-up visit while reviewing field sheets; anyone else as a member.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">58aef88</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #5 from Soulware-Emergentes/feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign general management assistants into poi as analysts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/follow-up-task-beneficiary-and-responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e56f054</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(security): recognize poi's member role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A member is someone tasks may be assigned to; acting as one, a person reads only the tasks they are responsible for.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/follow-up-task-beneficiary-and-responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4d36293</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(tasks): follow-ups name their beneficiary's legal document and a responsible person, read per kind and per caller</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A beneficiary follow-up names the beneficiary by legal document instead of a registry id, and every task names the person responsible for carrying it out (V6 migration).<br>Tasks of every kind stay listed under /api/v1/tasks with what every kind has, for poi's own dashboard. Each kind gets its own resource with what it adds: /api/v1/beneficiary-follow-ups defines follow-ups and lists and reads them with their beneficiary.<br>Planners and analysts see every task and may narrow it to one responsible person; a member sees only their own, and another person's reads as not found.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">07c848a</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #3 from Soulware-Emergentes/feature/follow-up-task-beneficiary-and-responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/follow up task beneficiary and responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f8eac6c</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): give every dev person poi's member role and let sgt's BFF reach poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A member may have tasks planned for them in poi. The role is held through an Everyone group every person belongs to, and sgt-bff-dev may now ask for a poi-api-dev token acting as a member.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d8ace2b</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(hub): put a client on the hub only for a role on its own application's API</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A client reaching another application's API, as sgt's BFF reaches poi, no longer shows to someone whose only role is on that other API.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">71ea91d</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/feature/poi-member-role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/poi member role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4bcd664</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): let general management assistants read poi as analysts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Reviewing a field sheet means checking it against the follow-up visit it delivers, whoever was given it, and a member reads only their own; an analyst reads every one.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">be4966e</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): let general management assistants look up beneficiaries</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Reviewing a field sheet names the beneficiary its follow-up visit was planned for, from the registry.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">00c599e</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #9 from Soulware-Emergentes/feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/poi analyst assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/garage-scan-store</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">99ee2c3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(scans): run the local scan store on Garage instead of MinIO</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">MinIO's community edition is archived. scripts/scans/start-garage.sh starts a single-node Garage in Docker, creates the field-sheets bucket, imports the dev key .env.example names and lets the web app's origin upload and open scans. sgt's S3 client is unchanged; only its configuration moves.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">7233ff3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #7 from Soulware-Emergentes/feature/garage-scan-store</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(scans): run the local scan store on Garage instead of MinIO</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d630c94</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): read each submitted field sheet's scan with a vision model</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Submitting a field sheet starts the reading of its scan: an OpenAI-compatible vision model reads the beneficiary's document, the evaluation and securement dates and the supplies used. The reading's progress is a sealed value object (NotRequested, Started with its attempts, Done with the reading, Failed), retried automatically up to three times. Field sheets submitted before readings existed are left NotRequested.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">013e182</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show a field sheet's reading in its detail</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The detail answers where the reading of the scan stands, how many attempts it made while under way, and once done what the scan was read to say, so the reviewer can start from it. The field sheets page does not carry it.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">66bef38</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): let assistants request a field sheet's reading again</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A general management assistant starts the reading by hand when it failed, or for a field sheet submitted before scans were read; a reading under way or done is not requested again.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e94a730</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/field sheet reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">448a8de</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore: initial Android project setup</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">01/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c5f9d96</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/sgt-mobile-client</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d878cfb</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(identityprovider): register sgt's mobile app, signed in through the BFF on its deep link</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">64647e9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore: initial commit</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">20328d4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore: initial commit</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c0f90c5</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #10 from Soulware-Emergentes/develop</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">88f718e</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): fingerprint scans on submission and anchor them on the blockchain</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A field sheet's scanned PDF is fingerprinted with SHA-256 as it is submitted, streamed from the object store. A scheduled job anchors the fingerprints not yet anchored as one batch: the root of their Merkle tree goes into the data of a transaction on an Ethereum chain, set by its RPC URL and the key of the account that pays for it. A second job tracks each batch sent until the chain mines or drops it, and the field sheets of a dropped batch are anchored again.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">9ca392c</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): refuse approving a field sheet whose scan changed after submission</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Approving fingerprints the scan again and refuses with 422 when it no longer matches the fingerprint taken at submission. A field sheet submitted before scans were fingerprinted has nothing to compare against and is approved unchecked.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d20c5f0</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): check a field sheet's scan integrity against its fingerprint and the blockchain</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">GET /field-sheets/{id}/integrity fingerprints the scan as the store holds it now and compares it with the one taken at submission. Once its batch is mined, it also rebuilds the batch's root from the fingerprints sgt recorded and compares it with the root the transaction left on the chain, which catches a record altered in sgt's own database. A field sheet's detail shows its fingerprint and the anchoring of it.</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
             </tr>
             <tr>
@@ -173,6 +399,22 @@ La siguiente tabla reúne los commits de implementación de cada repositorio des
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">88c1ac6</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #11 from Soulware-Emergentes/feature/field-sheet-integrity</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show whether a field sheet's scan is intact and a…</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">69bed6c</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">test(field-sheets): wait for an anchoring transaction's receipt before reading it as mined</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Anvil mines each transaction as it arrives, but on a slower machine its receipt is not served yet when asked for right after sending, so the transaction still reads as sent.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">bb0c91b</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #9 from Soulware-Emergentes/feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/field sheet anchoring</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
             </tr>
             <tr>
@@ -232,326 +474,6 @@ La siguiente tabla reúne los commits de implementación de cada repositorio des
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
             </tr>
             <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-tasks</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">19bc7aa</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign people into poi as members and proxy /api/poi</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">After the sgt login, the BFF gets a poi token silently, like the beneficiarios one, asking to act as a member, so the web app can list the tasks the person is responsible for. The token is optional: someone without the member role still signs in.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">27e5abf</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #4 from Soulware-Emergentes/feature/poi-member-tasks</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign people into poi as members and proxy /api/poi</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5331849</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign general management assistants into poi as analysts</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The poi role is asked for by the role the person acts as in sgt: a general management assistant acts as an analyst, to read every follow-up visit while reviewing field sheets; anyone else as a member.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">58aef88</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #5 from Soulware-Emergentes/feature/poi-analyst-assistants</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign general management assistants into poi as analysts</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">448a8de</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore: initial Android project setup</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">01/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5496da6</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(build): read build settings from .env and add the MVP dependencies</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c1a072e</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(design): sgt's theme, brand and shared components from the design system</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">994365b</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(shared): BFF client holding an encrypted session cookie, echoing CSRF</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">26a87ca</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(identity): single sign-on with staff through the BFF and the app's deep link</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">17afed2</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(beneficiaries): find a plot's owner in the beneficiary registry</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">ec1946a</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(plots): register plots from the total station file, reviewed on a map</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">06096e1</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(shell): home, navigation and composition root</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8e0ed87</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">refactor: rename the app to lat.soulware.sgt, after the organization's domain</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">2fb9e29</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(config): point the app at the BFF on app.sgt.soulware.lat</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">074117f</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore: ignore local files and signing keys</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">59e5757</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(identity): sign in directly with Staff</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">b2198f4</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(plots): check ownership before registration</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">201fb2e</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(map): show plot clusters and outlines</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">98c680b</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(ui): simplify home and registration screens</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">39a8659</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">docs: update the registration and test guide</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">43609d8</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(mobile): refine screens and Staff sign-out</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">be911b6</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(i18n): show the app in English by default</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">632ac9f</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #1 from Soulware-Emergentes/feature/mvp</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Integrar cambios a develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix/release-build</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">2c23076</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(build): stop optimizing release builds, which crashed on launch</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4ee7f81</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #2 from Soulware-Emergentes/fix/release-build</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(build): stop optimizing release builds, which crashed on launch</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">346d0bd</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #3 from Soulware-Emergentes/develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Integrar cambios de develop a main</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/garage-scan-store</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">99ee2c3</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(scans): run the local scan store on Garage instead of MinIO</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">MinIO's community edition is archived. scripts/scans/start-garage.sh starts a single-node Garage in Docker, creates the field-sheets bucket, imports the dev key .env.example names and lets the web app's origin upload and open scans. sgt's S3 client is unchanged; only its configuration moves.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">7233ff3</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #7 from Soulware-Emergentes/feature/garage-scan-store</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(scans): run the local scan store on Garage instead of MinIO</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d630c94</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): read each submitted field sheet's scan with a vision model</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Submitting a field sheet starts the reading of its scan: an OpenAI-compatible vision model reads the beneficiary's document, the evaluation and securement dates and the supplies used. The reading's progress is a sealed value object (NotRequested, Started with its attempts, Done with the reading, Failed), retried automatically up to three times. Field sheets submitted before readings existed are left NotRequested.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">013e182</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show a field sheet's reading in its detail</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The detail answers where the reading of the scan stands, how many attempts it made while under way, and once done what the scan was read to say, so the reviewer can start from it. The field sheets page does not carry it.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">66bef38</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): let assistants request a field sheet's reading again</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A general management assistant starts the reading by hand when it failed, or for a field sheet submitted before scans were read; a reading under way or done is not requested again.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e94a730</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/feature/field-sheet-reading</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/field sheet reading</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">88f718e</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): fingerprint scans on submission and anchor them on the blockchain</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A field sheet's scanned PDF is fingerprinted with SHA-256 as it is submitted, streamed from the object store. A scheduled job anchors the fingerprints not yet anchored as one batch: the root of their Merkle tree goes into the data of a transaction on an Ethereum chain, set by its RPC URL and the key of the account that pays for it. A second job tracks each batch sent until the chain mines or drops it, and the field sheets of a dropped batch are anchored again.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">9ca392c</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): refuse approving a field sheet whose scan changed after submission</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Approving fingerprints the scan again and refuses with 422 when it no longer matches the fingerprint taken at submission. A field sheet submitted before scans were fingerprinted has nothing to compare against and is approved unchecked.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d20c5f0</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): check a field sheet's scan integrity against its fingerprint and the blockchain</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">GET /field-sheets/{id}/integrity fingerprints the scan as the store holds it now and compares it with the one taken at submission. Once its batch is mined, it also rebuilds the batch's root from the fingerprints sgt recorded and compares it with the root the transaction left on the chain, which catches a record altered in sgt's own database. A field sheet's detail shows its fingerprint and the anchoring of it.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">69bed6c</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">test(field-sheets): wait for an anchoring transaction's receipt before reading it as mined</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Anvil mines each transaction as it arrives, but on a slower machine its receipt is not served yet when asked for right after sending, so the transaction still reads as sent.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">bb0c91b</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #9 from Soulware-Emergentes/feature/field-sheet-anchoring</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/field sheet anchoring</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/follow-up-task-beneficiary-and-responsible</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e56f054</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(security): recognize poi's member role</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A member is someone tasks may be assigned to; acting as one, a person reads only the tasks they are responsible for.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/follow-up-task-beneficiary-and-responsible</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4d36293</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(tasks): follow-ups name their beneficiary's legal document and a responsible person, read per kind and per caller</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A beneficiary follow-up names the beneficiary by legal document instead of a registry id, and every task names the person responsible for carrying it out (V6 migration).<br>Tasks of every kind stay listed under /api/v1/tasks with what every kind has, for poi's own dashboard. Each kind gets its own resource with what it adds: /api/v1/beneficiary-follow-ups defines follow-ups and lists and reads them with their beneficiary.<br>Planners and analysts see every task and may narrow it to one responsible person; a member sees only their own, and another person's reads as not found.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">07c848a</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #3 from Soulware-Emergentes/feature/follow-up-task-beneficiary-and-responsible</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/follow up task beneficiary and responsible</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/whole-plan-registration</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">ca673b7</td>
@@ -576,6 +498,62 @@ La siguiente tabla reúne los commits de implementación de cada repositorio des
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
             </tr>
             <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">6a28388</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(app): set up DEPRO's design tokens, translations tooling and the BFF proxy</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e8b42a8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(identity): sign people in with staff through the BFF, in their language, and hold them in a shell while their session lasts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">153d8c9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(plans): show every registered plan as a tree and let planners register one from its workbook</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">01ad951</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(dashboard): show how a plan is going against its targets, where its tasks stand and how deliveries come in</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">53a6860</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(bff): log people into poi with staff and call poi's API for them, holding only a session cookie in the browser</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">6d9b555</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(deploy): add a Dockerfile and Render blueprint for the BFF</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c2ae7c9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(bff): sign someone holding several poi roles in as the one that allows the most</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">348a77f</td>
@@ -584,51 +562,19 @@ La siguiente tabla reúne los commits de implementación de cada repositorio des
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
             </tr>
             <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-role</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f8eac6c</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): give every dev person poi's member role and let sgt's BFF reach poi</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A member may have tasks planned for them in poi. The role is held through an Everyone group every person belongs to, and sgt-bff-dev may now ask for a poi-api-dev token acting as a member.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-role</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d8ace2b</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(hub): put a client on the hub only for a role on its own application's API</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A client reaching another application's API, as sgt's BFF reaches poi, no longer shows to someone whose only role is on that other API.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">71ea91d</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/feature/poi-member-role</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/poi member role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">edf0354</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #1 from Soulware-Emergentes/feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/plans</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
             </tr>
             <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4bcd664</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): let general management assistants read poi as analysts</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Reviewing a field sheet means checking it against the follow-up visit it delivers, whoever was given it, and a member reads only their own; an analyst reads every one.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">be4966e</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): let general management assistants look up beneficiaries</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Reviewing a field sheet names the beneficiary its follow-up visit was planned for, from the registry.</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
-            </tr>
-            <tr>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">00c599e</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #9 from Soulware-Emergentes/feature/poi-analyst-assistants</td>
-                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/poi analyst assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">055d757</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #1 from Soulware-Emergentes/feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/bff</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
             </tr>
             <tr>
@@ -669,6 +615,94 @@ La siguiente tabla reúne los commits de implementación de cada repositorio des
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f43fb8b</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #10 from Soulware-Emergentes/feature/poi-bff</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/poi bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">a586b2d</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #2 from Soulware-Emergentes/develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix/map-field-agents-only</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">61695d4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(plots): show the plot map to field agents only, as sgt only answers them</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">9b62b8f</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #14 from Soulware-Emergentes/fix/map-field-agents-only</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(plots): show the plot map to field agents only, as sgt only answe…</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix/field-sheets-seen-by-their-agent</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">0e8a33a</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(field-sheets): let a field agent read only the field sheets they submitted, as poi does with its tasks</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3e220a4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #10 from Soulware-Emergentes/fix/field-sheets-seen-by-their-agent</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(field-sheets): let a field agent read only the field sheets they …</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">7ad68f9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">25bc9dc</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f017b04</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">2139eea</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">115ce72</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e3c7067</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
                 <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
             </tr>
         </tbody>
