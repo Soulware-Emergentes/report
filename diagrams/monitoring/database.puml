@@ -11,8 +11,15 @@ class field_sheets <<Table>> {
     {field} beneficiary_document_number : VARCHAR(12)
     {field} evaluation_date : TIMESTAMP
     {field} securement_date : TIMESTAMP
+    {field} reading_status : VARCHAR(13) [NN]
+    {field} reading_attempts : INTEGER
+    {field} read_beneficiary_document_type : VARCHAR(20)
+    {field} read_beneficiary_document_number : VARCHAR(12)
+    {field} read_evaluation_date : TIMESTAMP
+    {field} read_securement_date : TIMESTAMP
     {field} scan_key : TEXT [NN]
     {field} scan_size : BIGINT [NN]
+    {field} scan_fingerprint : VARCHAR(64)
     {field} submitted_by : UUID [NN]
     {field} submission_date : TIMESTAMP [NN]
     {field} status : VARCHAR(20) [NN]
@@ -28,5 +35,34 @@ class field_sheet_supplies <<Table>> {
     {field} unit : VARCHAR(20) [NN]
 }
 
+class field_sheet_read_supplies <<Table>> {
+    {field} field_sheet_id : UUID [PK, FK]
+    {field} position : INTEGER [PK]
+    {field} name : TEXT [NN]
+    {field} amount : NUMERIC [NN]
+    {field} unit : VARCHAR(20) [NN]
+}
+
+class anchor_batches <<Table>> {
+    {field} id : UUID [PK]
+    {field} root : VARCHAR(64) [NN]
+    {field} transaction_hash : VARCHAR(66) [UQ, NN]
+    {field} chain_id : BIGINT [NN]
+    {field} sent_at : TIMESTAMPTZ [NN]
+    {field} status : VARCHAR(9) [NN]
+    {field} block_number : BIGINT
+    {field} mined_at : TIMESTAMPTZ
+}
+
+class anchor_batch_fingerprints <<Table>> {
+    {field} anchor_batch_id : UUID [PK, FK]
+    {field} position : INTEGER [PK]
+    {field} field_sheet_id : UUID [FK, NN]
+    {field} fingerprint : VARCHAR(64) [NN]
+}
+
 field_sheet_supplies "0..*" --> "1" field_sheets : field_sheet_id
+field_sheet_read_supplies "0..*" --> "1" field_sheets : field_sheet_id
+anchor_batch_fingerprints "1..*" --> "1" anchor_batches : anchor_batch_id
+anchor_batch_fingerprints "0..*" --> "1" field_sheets : field_sheet_id
 @enduml

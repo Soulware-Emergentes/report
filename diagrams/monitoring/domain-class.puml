@@ -12,20 +12,26 @@ package "monitoring.domain" {
         - usedSupplies : List<Supply>
         - evaluationDate : EvaluationDate
         - securementDate : SecurementDate
+        - readingProgress : ReadingProgress
         - scan : FieldSheetScan
+        - scanFingerprint : ScanFingerprint
         - submittedBy : FieldAgentId
         - submissionDate : SubmissionDate
         - reviewedBy : GeneralManagementAssistantId
         - reviewDate : ReviewDate
         + {static} submit(...) : FieldSheet
         + {static} reconstitute(...) : FieldSheet
-        + approve(...) : void
+        + approve(..., currentFingerprint) : void
         + reject(reviewer, reviewDate) : void
         + recordDeliveryAccepted() : void
         + recordDeliveryRefused() : void
+        + recordReadingAttempt(outcome) : void
+        + requestReading() : void
         + relinkTo(taskCode) : void
+        + getReading() : Optional<FieldSheetReading>
         - review(reviewer, reviewDate, outcome) : void
         - requireDelivered() : void
+        - startReading(attempt) : void
     }
 
     class FieldSheetId <<Aggregate Id>> {
@@ -59,12 +65,48 @@ package "monitoring.domain" {
         + value : String
     }
 
+    class ScanFingerprint <<Value Object>> {
+        + value : String
+    }
+
     enum FieldSheetStatus <<Value Object>> {
         SUBMITTED
         DELIVERED
         APPROVED
         REJECTED
         VOIDED
+    }
+
+    interface ReadingProgress <<Value Object>> {
+    }
+
+    class NotRequested <<Value Object>> {
+    }
+
+    class Started <<Value Object>> {
+        + attempts : int
+        + next() : Started
+    }
+
+    class Done <<Value Object>> {
+        + reading : FieldSheetReading
+    }
+
+    class Failed <<Value Object>> {
+    }
+
+    class FieldSheetReading <<Value Object>> {
+        + beneficiaryLegalDocument : BeneficiaryLegalDocument
+        + usedSupplies : List<Supply>
+        + evaluationDate : EvaluationDate
+        + securementDate : SecurementDate
+        + {static} nothingRead() : FieldSheetReading
+    }
+
+    class ReadingOutcome <<Value Object>> {
+        + reading : FieldSheetReading
+        + {static} failure() : ReadingOutcome
+        + read() : Optional<FieldSheetReading>
     }
 
     class Supply <<Value Object>> {
@@ -113,6 +155,11 @@ package "monitoring.domain" {
 
     interface ScanStore <<Domain Service>> {
         + inspect(key) : FieldSheetScan
+        + fingerprint(key) : ScanFingerprint
+    }
+
+    interface FieldSheetReader <<Domain Service>> {
+        + read(key) : ReadingOutcome
     }
 
     interface TaskLedger <<Domain Service>> {
@@ -128,9 +175,18 @@ FieldSheet "1" *-- "1" FieldSheetCode : coded as >
 FieldSheetCode "1" *-- "1" SubmissionYear : numbered within >
 FieldSheet "1" *-- "1" TaskCode : submitted for >
 FieldSheet "1" *-- "1" FieldSheetStatus : stands at >
-FieldSheetScan "1" *-- "1" FieldSheet : evidenced by >
+FieldSheet "1" *-- "1" FieldSheetScan : evidenced by >
+FieldSheet "1" *-- "0..1" ScanFingerprint : fingerprinted as >
 FieldSheet "1" *-- "0..*" Supply : used supplies >
+FieldSheet "1" *-- "1" ReadingProgress : read up to >
 FieldSheetScan "1" *-- "1" ScanKey : stored at >
+NotRequested .up.|> ReadingProgress
+Started .up.|> ReadingProgress
+Done .up.|> ReadingProgress
+Failed .up.|> ReadingProgress
+Done "1" *-- "1" FieldSheetReading : holds >
+FieldSheetReading "1" *-- "0..*" Supply : read supplies >
+ReadingOutcome "1" *-- "0..1" FieldSheetReading : carries >
 Supply "1" *-- "1" SupplyName : named >
 Supply "1" *-- "1" Quantity : measured as >
 Quantity "1" *-- "1" MeasurementUnit : expressed in >
@@ -139,6 +195,8 @@ RelinkOutcome "1" --> "0..1" FieldSheetId : swapped with >
 
 FieldSheetRepository "1" --> "0..*" FieldSheet : stores >
 ScanStore ..> FieldSheetScan : inspects >
+ScanStore ..> ScanFingerprint : fingerprints >
+FieldSheetReader ..> ReadingOutcome : answers >
 TaskLedger ..> DeliveryOutcome : answers >
 TaskLedger ..> RelinkOutcome : answers >
 @enduml

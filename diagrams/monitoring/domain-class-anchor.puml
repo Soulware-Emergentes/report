@@ -1,0 +1,99 @@
+@startuml monitoring-domain-anchor
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "monitoring.domain" {
+    class AnchorBatch <<Aggregate Root>> {
+        + {static} DROP_AFTER : Duration
+        - id : AnchorBatchId
+        - fingerprints : List<AnchoredFingerprint>
+        - root : FingerprintRoot
+        - transaction : AnchorTransaction
+        - sentAt : Instant
+        - progress : AnchoringProgress
+        + {static} send(id, fingerprints, root, transaction, sentAt) : AnchorBatch
+        + {static} reconstitute(...) : AnchorBatch
+        + recordProgress(progress) : void
+        + recordUnknownToChain(now) : void
+    }
+
+    class AnchorBatchId <<Aggregate Id>> {
+        + value : UUID
+    }
+
+    class AnchoredFingerprint <<Value Object>> {
+        + fieldSheetId : FieldSheetId
+        + fingerprint : ScanFingerprint
+    }
+
+    class ScanFingerprint <<Value Object>> {
+        + value : String
+    }
+
+    class FingerprintRoot <<Value Object>> {
+        + value : String
+    }
+
+    class AnchorTransaction <<Value Object>> {
+        + hash : TransactionHash
+        + chainId : long
+    }
+
+    class TransactionHash <<Value Object>> {
+        + value : String
+    }
+
+    interface AnchoringProgress <<Value Object>> {
+    }
+
+    class Sent <<Value Object>> {
+    }
+
+    class Confirmed <<Value Object>> {
+        + blockNumber : long
+        + minedAt : Instant
+    }
+
+    class Failed <<Value Object>> {
+    }
+
+    interface AnchorBatchRepository <<Repository>> {
+        + save(batch) : AnchorBatch
+        + getById(id) : AnchorBatch
+        + findSent() : List<AnchorBatch>
+    }
+
+    interface FingerprintTree <<Domain Service>> {
+        + rootOf(fingerprints) : FingerprintRoot
+    }
+
+    interface Blockchain <<Domain Service>> {
+        + anchor(root) : AnchorTransaction
+        + progressOf(transaction) : Optional<AnchoringProgress>
+        + rootRecordedBy(transaction) : Optional<FingerprintRoot>
+    }
+}
+
+package "monitoring.publishedlanguage" {
+    class FieldSheetId <<Aggregate Id>> {
+        + value : UUID
+    }
+}
+
+AnchorBatch "1" *-- "1" AnchorBatchId : identified by >
+AnchorBatch "1" *-- "1..*" AnchoredFingerprint : anchors >
+AnchorBatch "1" *-- "1" FingerprintRoot : summarized by >
+AnchorBatch "1" *-- "1" AnchorTransaction : recorded by >
+AnchorBatch "1" *-- "1" AnchoringProgress : stands at >
+AnchoredFingerprint "1" *-- "1" ScanFingerprint : fingerprint >
+AnchoredFingerprint "0..*" --> "1" FieldSheetId : of field sheet >
+AnchorTransaction "1" *-- "1" TransactionHash : known by >
+Sent .up.|> AnchoringProgress
+Confirmed .up.|> AnchoringProgress
+Failed .up.|> AnchoringProgress
+
+AnchorBatchRepository "1" --> "0..*" AnchorBatch : stores >
+FingerprintTree ..> FingerprintRoot : computes >
+Blockchain ..> AnchorTransaction : sends >
+Blockchain ..> AnchoringProgress : answers >
+@enduml
