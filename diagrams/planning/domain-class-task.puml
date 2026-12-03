@@ -8,6 +8,7 @@ package "planning.domain" {
         - activityId : ActivityId
         - code : TaskCode
         - description : Description
+        - responsible : PersonId
         - status : TaskStatus
         - submissionId : SubmissionId
         - executionDate : ExecutionDate
@@ -21,7 +22,7 @@ package "planning.domain" {
     }
 
     class BeneficiaryFollowUpTask <<Aggregate Root>> {
-        - beneficiaryId : BeneficiaryId
+        - beneficiary : BeneficiaryLegalDocument
         + {static} define(...) : BeneficiaryFollowUpTask
         + {static} reconstitute(...) : BeneficiaryFollowUpTask
     }
@@ -48,8 +49,21 @@ package "planning.domain" {
         + value : UUID
     }
 
-    class BeneficiaryId <<Value Object>> {
-        + value : String
+    class BeneficiaryLegalDocument <<Value Object>> {
+        + type : LegalDocumentType
+        + number : String
+    }
+
+    enum LegalDocumentType <<Value Object>> {
+        DNI
+        FOREIGNER_ID_CARD
+        PASSPORT
+        + {static} parse(name) : LegalDocumentType
+        + matches(number) : boolean
+    }
+
+    class PersonId <<Value Object>> {
+        + value : UUID
     }
 
     class ActivityId <<Entity Id>> {
@@ -72,6 +86,8 @@ Task "1" *-- "1" TaskCode : coded as >
 Task "1" *-right- "1" TaskStatus : stands at >
 Task "0..*" --> "1" ActivityId : planned under >
 Task "1" *-- "0..1" SubmissionId : delivered by >
-BeneficiaryFollowUpTask "1" *-- "1" BeneficiaryId : visits >
+Task "0..*" --> "1" PersonId : carried out by >
+BeneficiaryFollowUpTask "1" *-- "1" BeneficiaryLegalDocument : visits >
+BeneficiaryLegalDocument "1" *-- "1" LegalDocumentType : typed as >
 TaskRepository "1" --> "0..*" Task : stores >
 @enduml

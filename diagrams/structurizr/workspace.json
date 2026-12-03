@@ -1,0 +1,4471 @@
+{
+  "configuration" : { },
+  "description" : "Arquitectura de la solución SGT del programa de apoyo agrícola.",
+  "documentation" : { },
+  "id" : 1,
+  "lastModifiedAgent" : "structurizr-ui",
+  "lastModifiedDate" : "2026-12-02T23:21:52Z",
+  "model" : {
+    "deploymentNodes" : [ {
+      "children" : [ {
+        "children" : [ {
+          "containerInstances" : [ {
+            "containerId" : "13",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "302",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.app.sgtJvm.sgtApi"
+            },
+            "relationships" : [ {
+              "description" : "Registra entregas, completa, reabre y reasigna tareas",
+              "destinationId" : "304",
+              "id" : "305",
+              "linkedRelationshipId" : "177",
+              "sourceId" : "302",
+              "technology" : "JSON/HTTPS"
+            }, {
+              "description" : "Busca personas por identidad",
+              "destinationId" : "307",
+              "id" : "308",
+              "linkedRelationshipId" : "222",
+              "sourceId" : "302",
+              "technology" : "JSON/HTTPS"
+            }, {
+              "description" : "Busca beneficiarios por documento",
+              "destinationId" : "311",
+              "id" : "312",
+              "linkedRelationshipId" : "216",
+              "sourceId" : "302",
+              "technology" : "JSON/HTTPS"
+            }, {
+              "description" : "Lee y escribe",
+              "destinationId" : "317",
+              "id" : "318",
+              "linkedRelationshipId" : "168",
+              "sourceId" : "302",
+              "technology" : "JPA/JDBC"
+            }, {
+              "description" : "Consulta y firma enlaces",
+              "destinationId" : "327",
+              "id" : "328",
+              "linkedRelationshipId" : "171",
+              "sourceId" : "302",
+              "technology" : "S3 API"
+            }, {
+              "description" : "Envía las primeras páginas del PDF y recibe sus campos",
+              "destinationId" : "331",
+              "id" : "332",
+              "linkedRelationshipId" : "182",
+              "sourceId" : "302",
+              "technology" : "JSON/HTTPS, chat completions de OpenAI"
+            }, {
+              "description" : "Abre conexiones a través de",
+              "destinationId" : "315",
+              "id" : "359",
+              "sourceId" : "302",
+              "tags" : "Relationship",
+              "technology" : "JDBC"
+            } ],
+            "tags" : "Container Instance"
+          } ],
+          "description" : "Instancias de la API de SGT, cada una con su Tomcat embebido.",
+          "environment" : "Producción",
+          "id" : "301",
+          "instances" : "3",
+          "name" : "JVM de SGT",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.app.sgtJvm"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Java 25"
+        }, {
+          "containerInstances" : [ {
+            "containerId" : "48",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "304",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.app.poiJvm.poiApi"
+            },
+            "relationships" : [ {
+              "description" : "Valida tokens con la clave publicada por",
+              "destinationId" : "307",
+              "id" : "309",
+              "linkedRelationshipId" : "257",
+              "sourceId" : "304",
+              "technology" : "JWKS"
+            }, {
+              "description" : "Lee y escribe",
+              "destinationId" : "319",
+              "id" : "320",
+              "linkedRelationshipId" : "252",
+              "sourceId" : "304",
+              "technology" : "JPA/JDBC"
+            }, {
+              "description" : "Abre conexiones a través de",
+              "destinationId" : "315",
+              "id" : "360",
+              "sourceId" : "304",
+              "tags" : "Relationship",
+              "technology" : "JDBC"
+            } ],
+            "tags" : "Container Instance"
+          } ],
+          "description" : "Instancia de la API de POI.",
+          "environment" : "Producción",
+          "id" : "303",
+          "instances" : "1",
+          "name" : "JVM de POI",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.app.poiJvm"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Java 25"
+        }, {
+          "containerInstances" : [ {
+            "containerId" : "62",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "307",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.app.staffJvm.staffApi"
+            },
+            "relationships" : [ {
+              "description" : "Lee",
+              "destinationId" : "321",
+              "id" : "322",
+              "linkedRelationshipId" : "263",
+              "sourceId" : "307",
+              "technology" : "JDBC"
+            }, {
+              "description" : "Abre conexiones a través de",
+              "destinationId" : "315",
+              "id" : "361",
+              "sourceId" : "307",
+              "tags" : "Relationship",
+              "technology" : "JDBC"
+            } ],
+            "tags" : "Container Instance"
+          } ],
+          "description" : "Instancia de la API de Staff.",
+          "environment" : "Producción",
+          "id" : "306",
+          "instances" : "1",
+          "name" : "JVM de Staff",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.app.staffJvm"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Java 25"
+        }, {
+          "containerInstances" : [ {
+            "containerId" : "77",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "311",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.app.beneficiariosJvm.beneficiariosApi"
+            },
+            "relationships" : [ {
+              "description" : "Valida tokens con la clave publicada por",
+              "destinationId" : "307",
+              "id" : "313",
+              "linkedRelationshipId" : "287",
+              "sourceId" : "311",
+              "technology" : "JWKS"
+            }, {
+              "description" : "Lee",
+              "destinationId" : "323",
+              "id" : "324",
+              "linkedRelationshipId" : "284",
+              "sourceId" : "311",
+              "technology" : "JDBC"
+            } ],
+            "tags" : "Container Instance"
+          } ],
+          "description" : "Instancia de la API de Beneficiarios.",
+          "environment" : "Producción",
+          "id" : "310",
+          "instances" : "1",
+          "name" : "JVM de Beneficiarios",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.app.beneficiariosJvm"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Java 25"
+        } ],
+        "description" : "Ejecuta las API de la solución.",
+        "environment" : "Producción",
+        "id" : "299",
+        "infrastructureNodes" : [ {
+          "description" : "Proxy inverso y balanceador de carga hacia las instancias de cada API.",
+          "environment" : "Producción",
+          "id" : "300",
+          "name" : "Nginx",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.app.proxy"
+          },
+          "relationships" : [ {
+            "description" : "Reenvía las solicitudes a",
+            "destinationId" : "302",
+            "id" : "355",
+            "sourceId" : "300",
+            "tags" : "Relationship",
+            "technology" : "HTTP"
+          }, {
+            "description" : "Reenvía las solicitudes a",
+            "destinationId" : "304",
+            "id" : "356",
+            "sourceId" : "300",
+            "tags" : "Relationship",
+            "technology" : "HTTP"
+          }, {
+            "description" : "Reenvía las solicitudes a",
+            "destinationId" : "307",
+            "id" : "357",
+            "sourceId" : "300",
+            "tags" : "Relationship",
+            "technology" : "HTTP"
+          }, {
+            "description" : "Reenvía las solicitudes a",
+            "destinationId" : "311",
+            "id" : "358",
+            "sourceId" : "300",
+            "tags" : "Relationship",
+            "technology" : "HTTP"
+          } ],
+          "tags" : "Element,Infrastructure Node",
+          "technology" : "Nginx"
+        } ],
+        "instances" : "1",
+        "name" : "Servidor de aplicaciones",
+        "properties" : {
+          "structurizr.dsl.identifier" : "prod.onprem.app"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Linux"
+      }, {
+        "children" : [ {
+          "containerInstances" : [ {
+            "containerId" : "44",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "317",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.data.postgres.sgtDb"
+            },
+            "tags" : "Container Instance"
+          }, {
+            "containerId" : "60",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "319",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.data.postgres.poiDb"
+            },
+            "tags" : "Container Instance"
+          }, {
+            "containerId" : "75",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "321",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.data.postgres.staffDb"
+            },
+            "tags" : "Container Instance"
+          }, {
+            "containerId" : "82",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "323",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.data.postgres.beneficiariosDb"
+            },
+            "tags" : "Container Instance"
+          } ],
+          "description" : "Una base de datos por servicio, con roles separados para migraciones y ejecución.",
+          "environment" : "Producción",
+          "id" : "316",
+          "instances" : "1",
+          "name" : "PostgreSQL",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.data.postgres"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "PostgreSQL"
+        } ],
+        "description" : "Aloja las bases de datos de cada servicio.",
+        "environment" : "Producción",
+        "id" : "314",
+        "infrastructureNodes" : [ {
+          "description" : "Agrupa las conexiones de las instancias en modo transacción.",
+          "environment" : "Producción",
+          "id" : "315",
+          "name" : "PgBouncer",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.data.pooler"
+          },
+          "relationships" : [ {
+            "description" : "Multiplexa conexiones hacia",
+            "destinationId" : "316",
+            "id" : "362",
+            "sourceId" : "315",
+            "tags" : "Relationship",
+            "technology" : "PostgreSQL"
+          } ],
+          "tags" : "Element,Infrastructure Node",
+          "technology" : "PgBouncer"
+        } ],
+        "instances" : "1",
+        "name" : "Servidor de base de datos",
+        "properties" : {
+          "structurizr.dsl.identifier" : "prod.onprem.data"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Linux"
+      }, {
+        "children" : [ {
+          "containerInstances" : [ {
+            "containerId" : "43",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "327",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.files.objectStore.scans"
+            },
+            "tags" : "Container Instance"
+          } ],
+          "description" : "Bucket de PDF accesible con enlaces firmados.",
+          "environment" : "Producción",
+          "id" : "326",
+          "instances" : "1",
+          "name" : "Almacenamiento de objetos",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.files.objectStore"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Compatible con S3"
+        } ],
+        "description" : "Guarda los PDF de las fichas.",
+        "environment" : "Producción",
+        "id" : "325",
+        "instances" : "1",
+        "name" : "Servidor de archivos",
+        "properties" : {
+          "structurizr.dsl.identifier" : "prod.onprem.files"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Linux"
+      }, {
+        "children" : [ {
+          "description" : "Servidor de inferencia con una API compatible con la de OpenAI.",
+          "environment" : "Producción",
+          "id" : "330",
+          "instances" : "1",
+          "name" : "vLLM",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.model.modelServer"
+          },
+          "softwareSystemInstances" : [ {
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "331",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.model.modelServer.visionModel"
+            },
+            "softwareSystemId" : "83",
+            "tags" : "Software System Instance"
+          } ],
+          "tags" : "Element,Deployment Node",
+          "technology" : "vLLM"
+        } ],
+        "description" : "Sirve el modelo de visión dentro de la institución, de modo que los PDF de las fichas no salen de ella.",
+        "environment" : "Producción",
+        "id" : "329",
+        "instances" : "1",
+        "name" : "Servidor del modelo de visión",
+        "properties" : {
+          "structurizr.dsl.identifier" : "prod.onprem.model"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Linux, GPU"
+      }, {
+        "children" : [ {
+          "containerInstances" : [ {
+            "containerId" : "7",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "335",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.web.bffProcess.bff"
+            },
+            "relationships" : [ {
+              "description" : "Lista, revisa y reasigna fichas",
+              "destinationId" : "302",
+              "id" : "336",
+              "linkedRelationshipId" : "133",
+              "sourceId" : "335",
+              "technology" : "JSON/HTTPS"
+            }, {
+              "description" : "Lista y lee los seguimientos de la persona como miembro",
+              "destinationId" : "304",
+              "id" : "337",
+              "linkedRelationshipId" : "149",
+              "sourceId" : "335",
+              "technology" : "JSON/HTTPS"
+            }, {
+              "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+              "destinationId" : "307",
+              "id" : "338",
+              "linkedRelationshipId" : "128",
+              "sourceId" : "335",
+              "technology" : "OpenID Connect, PKCE, refresh token"
+            }, {
+              "description" : "Busca al beneficiario por documento",
+              "destinationId" : "311",
+              "id" : "339",
+              "linkedRelationshipId" : "140",
+              "sourceId" : "335",
+              "technology" : "JSON/HTTPS"
+            }, {
+              "description" : "Llama a las API y a staff a través de",
+              "destinationId" : "300",
+              "id" : "364",
+              "sourceId" : "335",
+              "tags" : "Relationship",
+              "technology" : "HTTPS"
+            } ],
+            "tags" : "Container Instance"
+          } ],
+          "description" : "Una instancia, con las sesiones en memoria; entrega los archivos de la aplicación web al navegador.",
+          "environment" : "Producción",
+          "id" : "334",
+          "instances" : "1",
+          "name" : "Proceso del BFF",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.web.bffProcess"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Bun 1.4"
+        }, {
+          "containerInstances" : [ {
+            "containerId" : "47",
+            "deploymentGroups" : [ "Default" ],
+            "environment" : "Producción",
+            "id" : "341",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "prod.onprem.web.poiBffProcess.poiBff"
+            },
+            "relationships" : [ {
+              "description" : "Lista y registra planes",
+              "destinationId" : "304",
+              "id" : "342",
+              "linkedRelationshipId" : "237",
+              "sourceId" : "341",
+              "technology" : "JSON/HTTPS"
+            }, {
+              "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+              "destinationId" : "307",
+              "id" : "343",
+              "linkedRelationshipId" : "231",
+              "sourceId" : "341",
+              "technology" : "OpenID Connect, PKCE, refresh token"
+            }, {
+              "description" : "Llama a la API de POI y a staff a través de",
+              "destinationId" : "300",
+              "id" : "365",
+              "sourceId" : "341",
+              "tags" : "Relationship",
+              "technology" : "HTTPS"
+            } ],
+            "tags" : "Container Instance"
+          } ],
+          "description" : "Una instancia, con las sesiones en memoria; entrega los archivos de la aplicación web de POI al navegador.",
+          "environment" : "Producción",
+          "id" : "340",
+          "instances" : "1",
+          "name" : "Proceso del BFF de POI",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prod.onprem.web.poiBffProcess"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Bun 1.4"
+        } ],
+        "description" : "Sirve las aplicaciones web y sus BFF.",
+        "environment" : "Producción",
+        "id" : "333",
+        "instances" : "1",
+        "name" : "Servidor web",
+        "properties" : {
+          "structurizr.dsl.identifier" : "prod.onprem.web"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Linux"
+      } ],
+      "description" : "Servidores de la institución; los datos de beneficiarios no salen de ella.",
+      "environment" : "Producción",
+      "id" : "298",
+      "instances" : "1",
+      "name" : "Infraestructura on-premise",
+      "properties" : {
+        "structurizr.dsl.identifier" : "prod.onprem"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "Centro de datos institucional"
+    }, {
+      "containerInstances" : [ {
+        "containerId" : "5",
+        "deploymentGroups" : [ "Default" ],
+        "environment" : "Producción",
+        "id" : "345",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "prod.browser.webApp"
+        },
+        "relationships" : [ {
+          "description" : "Sube y descarga el PDF con un enlace firmado",
+          "destinationId" : "327",
+          "id" : "346",
+          "linkedRelationshipId" : "113",
+          "sourceId" : "345",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Descarga sus archivos de",
+          "destinationId" : "335",
+          "id" : "347",
+          "linkedRelationshipId" : "110",
+          "sourceId" : "345",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Container Instance"
+      }, {
+        "containerId" : "46",
+        "deploymentGroups" : [ "Default" ],
+        "environment" : "Producción",
+        "id" : "348",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "prod.browser.poiWebApp"
+        },
+        "relationships" : [ {
+          "description" : "Inicia y cierra sesión, y llama a la API de POI con",
+          "destinationId" : "341",
+          "id" : "349",
+          "linkedRelationshipId" : "229",
+          "sourceId" : "348",
+          "technology" : "JSON/HTTPS, cookie de sesión"
+        } ],
+        "tags" : "Container Instance"
+      } ],
+      "description" : "Navegador con el que el asistente, el agente o el planificador usan las aplicaciones web.",
+      "environment" : "Producción",
+      "id" : "344",
+      "instances" : "1",
+      "name" : "Navegador",
+      "properties" : {
+        "structurizr.dsl.identifier" : "prod.browser"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "Navegador web"
+    }, {
+      "containerInstances" : [ {
+        "containerId" : "6",
+        "deploymentGroups" : [ "Default" ],
+        "environment" : "Producción",
+        "id" : "351",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "prod.device.mobileApp"
+        },
+        "relationships" : [ {
+          "description" : "Envía fichas",
+          "destinationId" : "302",
+          "id" : "352",
+          "linkedRelationshipId" : "106",
+          "sourceId" : "351",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Obtiene el token de la persona",
+          "destinationId" : "307",
+          "id" : "353",
+          "linkedRelationshipId" : "115",
+          "sourceId" : "351",
+          "technology" : "OpenID Connect, PKCE"
+        }, {
+          "description" : "Sube el PDF con un enlace firmado",
+          "destinationId" : "327",
+          "id" : "354",
+          "linkedRelationshipId" : "108",
+          "sourceId" : "351",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Llama a las API a través de",
+          "destinationId" : "300",
+          "id" : "363",
+          "sourceId" : "351",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Container Instance"
+      } ],
+      "description" : "Teléfono con el que el agente trabaja en campo.",
+      "environment" : "Producción",
+      "id" : "350",
+      "instances" : "1",
+      "name" : "Dispositivo del agente de campo",
+      "properties" : {
+        "structurizr.dsl.identifier" : "prod.device"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "Android"
+    } ],
+    "people" : [ {
+      "description" : "Visita a los beneficiarios, levanta sus terrenos y envía las fichas de evaluación.",
+      "id" : "1",
+      "name" : "Agente de campo",
+      "properties" : {
+        "structurizr.dsl.identifier" : "agente"
+      },
+      "relationships" : [ {
+        "description" : "Registra terrenos y envía fichas con",
+        "destinationId" : "6",
+        "id" : "87",
+        "sourceId" : "1",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Registra terrenos y envía fichas con",
+        "destinationId" : "4",
+        "id" : "88",
+        "linkedRelationshipId" : "87",
+        "sourceId" : "1"
+      }, {
+        "description" : "Registra terrenos sobre el mapa, consulta sus visitas de seguimiento y envía fichas con",
+        "destinationId" : "5",
+        "id" : "91",
+        "sourceId" : "1",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "68",
+        "id" : "92",
+        "sourceId" : "1",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "62",
+        "id" : "93",
+        "linkedRelationshipId" : "92",
+        "sourceId" : "1",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "61",
+        "id" : "94",
+        "linkedRelationshipId" : "92",
+        "sourceId" : "1",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Revisa y aprueba las fichas, y da seguimiento al avance del POI.",
+      "id" : "2",
+      "name" : "Asistente de gerencia general",
+      "properties" : {
+        "structurizr.dsl.identifier" : "asistente"
+      },
+      "relationships" : [ {
+        "description" : "Revisa fichas y consulta tareas con",
+        "destinationId" : "5",
+        "id" : "89",
+        "sourceId" : "2",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Revisa fichas y consulta tareas con",
+        "destinationId" : "4",
+        "id" : "90",
+        "linkedRelationshipId" : "89",
+        "sourceId" : "2"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "68",
+        "id" : "95",
+        "sourceId" : "2",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "62",
+        "id" : "96",
+        "linkedRelationshipId" : "95",
+        "sourceId" : "2",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "61",
+        "id" : "97",
+        "linkedRelationshipId" : "95",
+        "sourceId" : "2",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Consulta los planes y su avance con",
+        "destinationId" : "46",
+        "id" : "100",
+        "sourceId" : "2",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Consulta los planes y su avance con",
+        "destinationId" : "45",
+        "id" : "101",
+        "linkedRelationshipId" : "100",
+        "sourceId" : "2"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Registra en POI los planes operativos aprobados por la gerencia.",
+      "id" : "3",
+      "name" : "Planificador",
+      "properties" : {
+        "structurizr.dsl.identifier" : "planificador"
+      },
+      "relationships" : [ {
+        "description" : "Registra planes y consulta su avance con",
+        "destinationId" : "46",
+        "id" : "98",
+        "sourceId" : "3",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Registra planes y consulta su avance con",
+        "destinationId" : "45",
+        "id" : "99",
+        "linkedRelationshipId" : "98",
+        "sourceId" : "3"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "68",
+        "id" : "102",
+        "sourceId" : "3",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "62",
+        "id" : "103",
+        "linkedRelationshipId" : "102",
+        "sourceId" : "3",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Inicia sesión y abre sus aplicaciones en",
+        "destinationId" : "61",
+        "id" : "104",
+        "linkedRelationshipId" : "102",
+        "sourceId" : "3",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Person"
+    } ],
+    "softwareSystems" : [ {
+      "containers" : [ {
+        "description" : "Revisión de fichas, consulta de terrenos y seguimiento de tareas.",
+        "documentation" : { },
+        "id" : "5",
+        "name" : "Aplicación web",
+        "properties" : {
+          "structurizr.dsl.identifier" : "sgt.web"
+        },
+        "relationships" : [ {
+          "description" : "Descarga sus archivos de",
+          "destinationId" : "12",
+          "id" : "109",
+          "sourceId" : "5",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Descarga sus archivos de",
+          "destinationId" : "7",
+          "id" : "110",
+          "linkedRelationshipId" : "109",
+          "sourceId" : "5",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Inicia y cierra sesión, y consulta quién es la persona con",
+          "destinationId" : "8",
+          "id" : "111",
+          "sourceId" : "5",
+          "tags" : "Relationship",
+          "technology" : "HTTPS, cookie de sesión"
+        }, {
+          "description" : "Llama a las API con",
+          "destinationId" : "9",
+          "id" : "112",
+          "sourceId" : "5",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS, cookie de sesión"
+        }, {
+          "description" : "Sube y descarga el PDF con un enlace firmado",
+          "destinationId" : "43",
+          "id" : "113",
+          "sourceId" : "5",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Element,Container,Web Browser"
+      }, {
+        "description" : "Registro de terrenos y envío de fichas desde el campo.",
+        "documentation" : { },
+        "id" : "6",
+        "name" : "Aplicación móvil",
+        "properties" : {
+          "structurizr.dsl.identifier" : "sgt.movil"
+        },
+        "relationships" : [ {
+          "description" : "Envía fichas",
+          "destinationId" : "15",
+          "id" : "105",
+          "sourceId" : "6",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Envía fichas",
+          "destinationId" : "13",
+          "id" : "106",
+          "linkedRelationshipId" : "105",
+          "sourceId" : "6",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Registra y consulta terrenos",
+          "destinationId" : "31",
+          "id" : "107",
+          "sourceId" : "6",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Sube el PDF con un enlace firmado",
+          "destinationId" : "43",
+          "id" : "108",
+          "sourceId" : "6",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Obtiene el token de la persona",
+          "destinationId" : "67",
+          "id" : "114",
+          "sourceId" : "6",
+          "tags" : "Relationship",
+          "technology" : "OpenID Connect, PKCE"
+        }, {
+          "description" : "Obtiene el token de la persona",
+          "destinationId" : "62",
+          "id" : "115",
+          "linkedRelationshipId" : "114",
+          "sourceId" : "6",
+          "technology" : "OpenID Connect, PKCE"
+        }, {
+          "description" : "Obtiene el token de la persona",
+          "destinationId" : "61",
+          "id" : "116",
+          "linkedRelationshipId" : "114",
+          "sourceId" : "6",
+          "technology" : "OpenID Connect, PKCE"
+        } ],
+        "tags" : "Element,Container,Mobile App"
+      }, {
+        "components" : [ {
+          "description" : "/bff/login, /bff/callback, /bff/me y /bff/logout: inician y cierran la sesión con staff, y responden quién es la persona y cuánto le queda a su sesión.",
+          "documentation" : { },
+          "id" : "8",
+          "name" : "Rutas de sesión",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.bff.bffSession"
+          },
+          "relationships" : [ {
+            "description" : "Inicia sesión y obtiene los tokens de la persona con",
+            "destinationId" : "11",
+            "id" : "120",
+            "sourceId" : "8",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Abre, lee y cierra sesiones en",
+            "destinationId" : "10",
+            "id" : "121",
+            "sourceId" : "8",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,BFF",
+          "technology" : "Hono"
+        }, {
+          "description" : "Reenvía /api/sgt, /api/beneficiarios y /api/poi con el token de cada API, tras comprobar el token CSRF de los cambios.",
+          "documentation" : { },
+          "id" : "9",
+          "name" : "Proxy de API",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.bff.bffProxy"
+          },
+          "relationships" : [ {
+            "description" : "Lee los tokens de la persona de",
+            "destinationId" : "10",
+            "id" : "122",
+            "sourceId" : "9",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Renueva el token por vencer con",
+            "destinationId" : "11",
+            "id" : "123",
+            "sourceId" : "9",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Lista, revisa y reasigna fichas",
+            "destinationId" : "15",
+            "id" : "130",
+            "sourceId" : "9",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Lista, revisa y reasigna fichas",
+            "destinationId" : "13",
+            "id" : "131",
+            "linkedRelationshipId" : "130",
+            "sourceId" : "9",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Consulta los terrenos del mapa y registra terrenos",
+            "destinationId" : "31",
+            "id" : "134",
+            "sourceId" : "9",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Busca al beneficiario por documento",
+            "destinationId" : "78",
+            "id" : "136",
+            "sourceId" : "9",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Busca al beneficiario por documento",
+            "destinationId" : "77",
+            "id" : "137",
+            "linkedRelationshipId" : "136",
+            "sourceId" : "9",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Busca al beneficiario por documento",
+            "destinationId" : "76",
+            "id" : "138",
+            "linkedRelationshipId" : "136",
+            "sourceId" : "9",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Lista y lee los seguimientos de la persona como miembro",
+            "destinationId" : "51",
+            "id" : "145",
+            "sourceId" : "9",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Lista y lee los seguimientos de la persona como miembro",
+            "destinationId" : "48",
+            "id" : "146",
+            "linkedRelationshipId" : "145",
+            "sourceId" : "9",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Lista y lee los seguimientos de la persona como miembro",
+            "destinationId" : "45",
+            "id" : "147",
+            "linkedRelationshipId" : "145",
+            "sourceId" : "9",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Consulta y define tareas",
+            "destinationId" : "50",
+            "id" : "154",
+            "sourceId" : "9",
+            "tags" : "Relationship,Planificado",
+            "technology" : "JSON/HTTPS"
+          } ],
+          "tags" : "Element,Component,BFF",
+          "technology" : "Hono"
+        }, {
+          "description" : "Guarda en memoria la sesión de cada navegador: sus tokens, su ID token y las solicitudes de autorización pendientes.",
+          "documentation" : { },
+          "id" : "10",
+          "name" : "Sessions",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.bff.bffSessions"
+          },
+          "tags" : "Element,Component,BFF",
+          "technology" : "TypeScript"
+        }, {
+          "description" : "Arma las solicitudes de autorización con PKCE, canjea códigos, obtiene en silencio los tokens de Beneficiarios y de POI, y renueva tokens como cliente confidencial.",
+          "documentation" : { },
+          "id" : "11",
+          "name" : "Cliente de staff",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.bff.bffStaff"
+          },
+          "relationships" : [ {
+            "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+            "destinationId" : "67",
+            "id" : "124",
+            "sourceId" : "11",
+            "tags" : "Relationship",
+            "technology" : "OpenID Connect, PKCE, refresh token"
+          }, {
+            "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+            "destinationId" : "62",
+            "id" : "125",
+            "linkedRelationshipId" : "124",
+            "sourceId" : "11",
+            "technology" : "OpenID Connect, PKCE, refresh token"
+          }, {
+            "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+            "destinationId" : "61",
+            "id" : "126",
+            "linkedRelationshipId" : "124",
+            "sourceId" : "11",
+            "technology" : "OpenID Connect, PKCE, refresh token"
+          } ],
+          "tags" : "Element,Component,BFF",
+          "technology" : "openid-client"
+        }, {
+          "description" : "Sirve los archivos de la aplicación web, y su index.html para sus propias rutas.",
+          "documentation" : { },
+          "id" : "12",
+          "name" : "Archivos de la aplicación web",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.bff.bffStatic"
+          },
+          "tags" : "Element,Component,BFF",
+          "technology" : "Hono"
+        } ],
+        "description" : "Inicia sesión con staff por la aplicación web, guarda en el servidor los tokens de cada persona y llama a las API con ellos. Sirve los archivos de la aplicación web.",
+        "documentation" : { },
+        "id" : "7",
+        "name" : "BFF de SGT",
+        "properties" : {
+          "structurizr.dsl.identifier" : "sgt.bff"
+        },
+        "relationships" : [ {
+          "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+          "destinationId" : "67",
+          "id" : "127",
+          "linkedRelationshipId" : "124",
+          "sourceId" : "7",
+          "technology" : "OpenID Connect, PKCE, refresh token"
+        }, {
+          "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+          "destinationId" : "62",
+          "id" : "128",
+          "linkedRelationshipId" : "124",
+          "sourceId" : "7",
+          "technology" : "OpenID Connect, PKCE, refresh token"
+        }, {
+          "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+          "destinationId" : "61",
+          "id" : "129",
+          "linkedRelationshipId" : "124",
+          "sourceId" : "7",
+          "technology" : "OpenID Connect, PKCE, refresh token"
+        }, {
+          "description" : "Lista, revisa y reasigna fichas",
+          "destinationId" : "15",
+          "id" : "132",
+          "linkedRelationshipId" : "130",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Lista, revisa y reasigna fichas",
+          "destinationId" : "13",
+          "id" : "133",
+          "linkedRelationshipId" : "130",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Consulta los terrenos del mapa y registra terrenos",
+          "destinationId" : "31",
+          "id" : "135",
+          "linkedRelationshipId" : "134",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Busca al beneficiario por documento",
+          "destinationId" : "78",
+          "id" : "139",
+          "linkedRelationshipId" : "136",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Busca al beneficiario por documento",
+          "destinationId" : "77",
+          "id" : "140",
+          "linkedRelationshipId" : "136",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Busca al beneficiario por documento",
+          "destinationId" : "76",
+          "id" : "141",
+          "linkedRelationshipId" : "136",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Lista y lee los seguimientos de la persona como miembro",
+          "destinationId" : "51",
+          "id" : "148",
+          "linkedRelationshipId" : "145",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Lista y lee los seguimientos de la persona como miembro",
+          "destinationId" : "48",
+          "id" : "149",
+          "linkedRelationshipId" : "145",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Lista y lee los seguimientos de la persona como miembro",
+          "destinationId" : "45",
+          "id" : "150",
+          "linkedRelationshipId" : "145",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Consulta y define tareas",
+          "destinationId" : "50",
+          "id" : "155",
+          "linkedRelationshipId" : "154",
+          "sourceId" : "7",
+          "technology" : "JSON/HTTPS"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Bun, Hono, openid-client"
+      }, {
+        "components" : [ {
+          "description" : "Obtiene de staff los tokens de servicio con el flujo client credentials.",
+          "documentation" : { },
+          "id" : "14",
+          "name" : "OAuth2ServiceTokens",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.serviceTokens"
+          },
+          "relationships" : [ {
+            "description" : "Obtiene tokens de servicio",
+            "destinationId" : "67",
+            "id" : "225",
+            "sourceId" : "14",
+            "tags" : "Relationship",
+            "technology" : "OAuth 2.1 client credentials"
+          }, {
+            "description" : "Obtiene tokens de servicio",
+            "destinationId" : "62",
+            "id" : "226",
+            "linkedRelationshipId" : "225",
+            "sourceId" : "14",
+            "technology" : "OAuth 2.1 client credentials"
+          }, {
+            "description" : "Obtiene tokens de servicio",
+            "destinationId" : "61",
+            "id" : "227",
+            "linkedRelationshipId" : "225",
+            "sourceId" : "14",
+            "technology" : "OAuth 2.1 client credentials"
+          } ],
+          "tags" : "Element,Component,Shared",
+          "technology" : "Spring Security OAuth2 Client"
+        }, {
+          "description" : "Recibe las solicitudes REST de fichas y exige el rol del llamador.",
+          "documentation" : { },
+          "id" : "15",
+          "name" : "FieldSheetController",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.fsController"
+          },
+          "relationships" : [ {
+            "description" : "Envía comandos a",
+            "destinationId" : "17",
+            "id" : "157",
+            "sourceId" : "15",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Consulta",
+            "destinationId" : "18",
+            "id" : "158",
+            "sourceId" : "15",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring MVC"
+        }, {
+          "description" : "FieldSheetSubmittedHandler, FieldSheetApprovedHandler, FieldSheetRejectedHandler y FieldSheetReadingStartedHandler.",
+          "documentation" : { },
+          "id" : "16",
+          "name" : "Consumidores de eventos de fichas",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.fsEvents"
+          },
+          "relationships" : [ {
+            "description" : "Envía comandos a",
+            "destinationId" : "17",
+            "id" : "159",
+            "sourceId" : "16",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring Modulith"
+        }, {
+          "description" : "Ejecuta los comandos de fichas a través de sus handlers.",
+          "documentation" : { },
+          "id" : "17",
+          "name" : "FieldSheetCommandService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.fsCommands"
+          },
+          "relationships" : [ {
+            "description" : "Ejecuta las reglas de",
+            "destinationId" : "19",
+            "id" : "160",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Carga y guarda fichas con",
+            "destinationId" : "20",
+            "id" : "161",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Verifica el PDF subido y toma su huella con",
+            "destinationId" : "22",
+            "id" : "162",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Informa entregas y revisiones con",
+            "destinationId" : "23",
+            "id" : "163",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Lee el PDF con",
+            "destinationId" : "24",
+            "id" : "179",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring"
+        }, {
+          "description" : "Responde las consultas de fichas y de sus PDF, y verifica la integridad de cada PDF y de su anclaje.",
+          "documentation" : { },
+          "id" : "18",
+          "name" : "FieldSheetQueryService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.fsQueries"
+          },
+          "relationships" : [ {
+            "description" : "Lee fichas con",
+            "destinationId" : "21",
+            "id" : "164",
+            "sourceId" : "18",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Obtiene enlaces firmados y la huella actual del PDF de",
+            "destinationId" : "22",
+            "id" : "165",
+            "sourceId" : "18",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Reconstruye la raíz del lote con",
+            "destinationId" : "29",
+            "id" : "184",
+            "sourceId" : "18",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Lee la raíz registrada en la cadena con",
+            "destinationId" : "30",
+            "id" : "185",
+            "sourceId" : "18",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring"
+        }, {
+          "description" : "Agregados FieldSheet y AnchorBatch, sus objetos de valor y sus eventos.",
+          "documentation" : { },
+          "id" : "19",
+          "name" : "Modelo de dominio de fichas",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.fsDomain"
+          },
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Java"
+        }, {
+          "description" : "Persiste el agregado FieldSheet y publica sus eventos.",
+          "documentation" : { },
+          "id" : "20",
+          "name" : "JpaFieldSheetRepositoryAdapter",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.fsRepository"
+          },
+          "relationships" : [ {
+            "description" : "Publica los eventos del agregado para",
+            "destinationId" : "16",
+            "id" : "166",
+            "sourceId" : "20",
+            "tags" : "Relationship",
+            "technology" : "Spring Modulith"
+          }, {
+            "description" : "Lee y escribe",
+            "destinationId" : "44",
+            "id" : "167",
+            "sourceId" : "20",
+            "tags" : "Relationship",
+            "technology" : "JPA/JDBC"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring Data JPA"
+        }, {
+          "description" : "Lee las fichas con SQL, con su lectura y el lote que ancló su huella.",
+          "documentation" : { },
+          "id" : "21",
+          "name" : "JdbcFieldSheetProjection",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.fsProjection"
+          },
+          "relationships" : [ {
+            "description" : "Lee",
+            "destinationId" : "44",
+            "id" : "169",
+            "sourceId" : "21",
+            "tags" : "Relationship",
+            "technology" : "JDBC"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring JDBC"
+        }, {
+          "description" : "Verifican los PDF subidos, toman su huella SHA-256 y emiten enlaces firmados.",
+          "documentation" : { },
+          "id" : "22",
+          "name" : "ObjectStoreScanStore y ObjectStoreScanLinkProjection",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.scanAdapters"
+          },
+          "relationships" : [ {
+            "description" : "Consulta y firma enlaces",
+            "destinationId" : "43",
+            "id" : "170",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "AWS SDK S3"
+        }, {
+          "description" : "Registra en poi las entregas y revisiones de las tareas.",
+          "documentation" : { },
+          "id" : "23",
+          "name" : "HttpTaskLedger",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.taskLedger"
+          },
+          "relationships" : [ {
+            "description" : "Obtiene su token de",
+            "destinationId" : "14",
+            "id" : "172",
+            "sourceId" : "23",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Registra entregas, completa, reabre y reasigna tareas",
+            "destinationId" : "50",
+            "id" : "173",
+            "sourceId" : "23",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Registra entregas, completa, reabre y reasigna tareas",
+            "destinationId" : "48",
+            "id" : "174",
+            "linkedRelationshipId" : "173",
+            "sourceId" : "23",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Registra entregas, completa, reabre y reasigna tareas",
+            "destinationId" : "45",
+            "id" : "175",
+            "linkedRelationshipId" : "173",
+            "sourceId" : "23",
+            "technology" : "JSON/HTTPS"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring RestClient"
+        }, {
+          "description" : "Lee los campos críticos del PDF con un modelo de visión.",
+          "documentation" : { },
+          "id" : "24",
+          "name" : "VisionModelFieldSheetReader",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.reader"
+          },
+          "relationships" : [ {
+            "description" : "Descarga el PDF",
+            "destinationId" : "43",
+            "id" : "180",
+            "sourceId" : "24",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          }, {
+            "description" : "Envía las primeras páginas del PDF y recibe sus campos",
+            "destinationId" : "83",
+            "id" : "181",
+            "sourceId" : "24",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS, chat completions de OpenAI"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring RestClient, PDFBox"
+        }, {
+          "description" : "Ancla cada cierto tiempo las huellas pendientes y sigue los lotes enviados.",
+          "documentation" : { },
+          "id" : "25",
+          "name" : "AnchorBatchSchedule",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.anchorSchedule"
+          },
+          "relationships" : [ {
+            "description" : "Consulta las huellas pendientes en",
+            "destinationId" : "27",
+            "id" : "186",
+            "sourceId" : "25",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Envía comandos a",
+            "destinationId" : "26",
+            "id" : "187",
+            "sourceId" : "25",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring Scheduling"
+        }, {
+          "description" : "Ancla lotes de huellas y registra el avance de sus transacciones.",
+          "documentation" : { },
+          "id" : "26",
+          "name" : "AnchorBatchCommandService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.anchorCommands"
+          },
+          "relationships" : [ {
+            "description" : "Ejecuta las reglas de",
+            "destinationId" : "19",
+            "id" : "188",
+            "sourceId" : "26",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Carga y guarda lotes con",
+            "destinationId" : "28",
+            "id" : "189",
+            "sourceId" : "26",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Calcula la raíz del lote con",
+            "destinationId" : "29",
+            "id" : "190",
+            "sourceId" : "26",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Envía la raíz y consulta su transacción con",
+            "destinationId" : "30",
+            "id" : "191",
+            "sourceId" : "26",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring"
+        }, {
+          "description" : "Responde qué huellas faltan anclar.",
+          "documentation" : { },
+          "id" : "27",
+          "name" : "AnchorBatchQueryService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.anchorQueries"
+          },
+          "relationships" : [ {
+            "description" : "Lee las huellas pendientes con",
+            "destinationId" : "28",
+            "id" : "192",
+            "sourceId" : "27",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring"
+        }, {
+          "description" : "Persisten los lotes anclados y leen las huellas pendientes.",
+          "documentation" : { },
+          "id" : "28",
+          "name" : "JpaAnchorBatchRepositoryAdapter y JdbcUnanchoredFingerprintProjection",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.anchorPersistence"
+          },
+          "relationships" : [ {
+            "description" : "Lee y escribe",
+            "destinationId" : "44",
+            "id" : "193",
+            "sourceId" : "28",
+            "tags" : "Relationship",
+            "technology" : "JPA/JDBC"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Spring Data JPA, Spring JDBC"
+        }, {
+          "description" : "Calcula la raíz del árbol de Merkle de un lote, como RFC 6962.",
+          "documentation" : { },
+          "id" : "29",
+          "name" : "MerkleFingerprintTree",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.fingerprintTree"
+          },
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "Java"
+        }, {
+          "description" : "Envía la raíz de cada lote en una transacción y lee su estado y sus datos.",
+          "documentation" : { },
+          "id" : "30",
+          "name" : "EthereumBlockchain",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.blockchainClient"
+          },
+          "relationships" : [ {
+            "description" : "Envía transacciones y lee su estado y sus datos",
+            "destinationId" : "86",
+            "id" : "194",
+            "sourceId" : "30",
+            "tags" : "Relationship",
+            "technology" : "JSON-RPC/HTTPS"
+          } ],
+          "tags" : "Element,Component,Monitoring",
+          "technology" : "web3j"
+        }, {
+          "description" : "Recibe las solicitudes REST de terrenos y exige el rol del llamador.",
+          "documentation" : { },
+          "id" : "31",
+          "name" : "PlotController",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.plotController"
+          },
+          "relationships" : [ {
+            "description" : "Envía comandos a",
+            "destinationId" : "32",
+            "id" : "197",
+            "sourceId" : "31",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Consulta",
+            "destinationId" : "33",
+            "id" : "198",
+            "sourceId" : "31",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Plots",
+          "technology" : "Spring MVC"
+        }, {
+          "description" : "Registra terrenos a través de RegisterPlotHandler.",
+          "documentation" : { },
+          "id" : "32",
+          "name" : "PlotCommandService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.plotCommands"
+          },
+          "relationships" : [ {
+            "description" : "Ejecuta las reglas de",
+            "destinationId" : "34",
+            "id" : "199",
+            "sourceId" : "32",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Carga vecinos y guarda terrenos con",
+            "destinationId" : "35",
+            "id" : "200",
+            "sourceId" : "32",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Mide superposiciones con",
+            "destinationId" : "37",
+            "id" : "201",
+            "sourceId" : "32",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Obtiene el distrito del terreno con",
+            "destinationId" : "38",
+            "id" : "202",
+            "sourceId" : "32",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Plots",
+          "technology" : "Spring"
+        }, {
+          "description" : "Responde las consultas de terrenos.",
+          "documentation" : { },
+          "id" : "33",
+          "name" : "PlotQueryService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.plotQueries"
+          },
+          "relationships" : [ {
+            "description" : "Lee terrenos con",
+            "destinationId" : "36",
+            "id" : "204",
+            "sourceId" : "33",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Plots",
+          "technology" : "Spring"
+        }, {
+          "description" : "Agregado Plot y sus objetos de valor.",
+          "documentation" : { },
+          "id" : "34",
+          "name" : "Modelo de dominio de terrenos",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.plotDomain"
+          },
+          "tags" : "Element,Component,Plots",
+          "technology" : "Java"
+        }, {
+          "description" : "Persiste el agregado Plot y busca terrenos que se intersecan.",
+          "documentation" : { },
+          "id" : "35",
+          "name" : "JpaPlotRepositoryAdapter",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.plotRepository"
+          },
+          "relationships" : [ {
+            "description" : "Lee y escribe",
+            "destinationId" : "44",
+            "id" : "205",
+            "sourceId" : "35",
+            "tags" : "Relationship",
+            "technology" : "JPA, PostGIS"
+          } ],
+          "tags" : "Element,Component,Plots",
+          "technology" : "Spring Data JPA, Hibernate Spatial"
+        }, {
+          "description" : "Lee los terrenos con SQL, también los de una vista del mapa.",
+          "documentation" : { },
+          "id" : "36",
+          "name" : "JdbcPlotProjection",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.plotProjection"
+          },
+          "relationships" : [ {
+            "description" : "Lee",
+            "destinationId" : "44",
+            "id" : "206",
+            "sourceId" : "36",
+            "tags" : "Relationship",
+            "technology" : "JDBC, PostGIS"
+          } ],
+          "tags" : "Element,Component,Plots",
+          "technology" : "Spring JDBC"
+        }, {
+          "description" : "Calcula el área compartida entre dos perímetros.",
+          "documentation" : { },
+          "id" : "37",
+          "name" : "JtsPlotGeometry",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.plotGeometry"
+          },
+          "tags" : "Element,Component,Plots",
+          "technology" : "JTS"
+        }, {
+          "description" : "Obtiene el distrito que comparte más área con un perímetro.",
+          "documentation" : { },
+          "id" : "38",
+          "name" : "JdbcPlotDistricts",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.plotDistricts"
+          },
+          "relationships" : [ {
+            "description" : "Lee los límites distritales",
+            "destinationId" : "44",
+            "id" : "203",
+            "sourceId" : "38",
+            "tags" : "Relationship",
+            "technology" : "JDBC, PostGIS"
+          } ],
+          "tags" : "Element,Component,Plots",
+          "technology" : "Spring JDBC, PostGIS"
+        }, {
+          "description" : "Resuelve identidades de personas en sus datos para los demás módulos.",
+          "documentation" : { },
+          "id" : "39",
+          "name" : "PeopleApiService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.peopleApi"
+          },
+          "relationships" : [ {
+            "description" : "Consulta",
+            "destinationId" : "40",
+            "id" : "207",
+            "sourceId" : "39",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,People",
+          "technology" : "Spring"
+        }, {
+          "description" : "Consultan beneficiarios y personal por lotes.",
+          "documentation" : { },
+          "id" : "40",
+          "name" : "BeneficiaryQueryService y StaffQueryService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.peopleQueries"
+          },
+          "relationships" : [ {
+            "description" : "Busca beneficiarios con",
+            "destinationId" : "41",
+            "id" : "208",
+            "sourceId" : "40",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Busca personal con",
+            "destinationId" : "42",
+            "id" : "209",
+            "sourceId" : "40",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,People",
+          "technology" : "Spring"
+        }, {
+          "description" : "Consulta el registro de beneficiarios.",
+          "documentation" : { },
+          "id" : "41",
+          "name" : "HttpBeneficiaryProjection",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.beneficiaryClient"
+          },
+          "relationships" : [ {
+            "description" : "Obtiene su token de",
+            "destinationId" : "14",
+            "id" : "210",
+            "sourceId" : "41",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Busca beneficiarios por documento",
+            "destinationId" : "78",
+            "id" : "212",
+            "sourceId" : "41",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Busca beneficiarios por documento",
+            "destinationId" : "77",
+            "id" : "213",
+            "linkedRelationshipId" : "212",
+            "sourceId" : "41",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Busca beneficiarios por documento",
+            "destinationId" : "76",
+            "id" : "214",
+            "linkedRelationshipId" : "212",
+            "sourceId" : "41",
+            "technology" : "JSON/HTTPS"
+          } ],
+          "tags" : "Element,Component,People",
+          "technology" : "Spring RestClient"
+        }, {
+          "description" : "Consulta el directorio de staff.",
+          "documentation" : { },
+          "id" : "42",
+          "name" : "HttpPersonProjection",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sgt.api.personClient"
+          },
+          "relationships" : [ {
+            "description" : "Obtiene su token de",
+            "destinationId" : "14",
+            "id" : "211",
+            "sourceId" : "42",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Busca personas por identidad",
+            "destinationId" : "63",
+            "id" : "218",
+            "sourceId" : "42",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Busca personas por identidad",
+            "destinationId" : "62",
+            "id" : "219",
+            "linkedRelationshipId" : "218",
+            "sourceId" : "42",
+            "technology" : "JSON/HTTPS"
+          }, {
+            "description" : "Busca personas por identidad",
+            "destinationId" : "61",
+            "id" : "220",
+            "linkedRelationshipId" : "218",
+            "sourceId" : "42",
+            "technology" : "JSON/HTTPS"
+          } ],
+          "tags" : "Element,Component,People",
+          "technology" : "Spring RestClient"
+        } ],
+        "description" : "Lógica de negocio de terrenos, fichas y personas, como monolito modular.",
+        "documentation" : { },
+        "id" : "13",
+        "name" : "API de SGT",
+        "properties" : {
+          "structurizr.dsl.identifier" : "sgt.api"
+        },
+        "relationships" : [ {
+          "description" : "Lee y escribe",
+          "destinationId" : "44",
+          "id" : "168",
+          "linkedRelationshipId" : "167",
+          "sourceId" : "13",
+          "technology" : "JPA/JDBC"
+        }, {
+          "description" : "Consulta y firma enlaces",
+          "destinationId" : "43",
+          "id" : "171",
+          "linkedRelationshipId" : "170",
+          "sourceId" : "13",
+          "technology" : "S3 API"
+        }, {
+          "description" : "Registra entregas, completa, reabre y reasigna tareas",
+          "destinationId" : "50",
+          "id" : "176",
+          "linkedRelationshipId" : "173",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Registra entregas, completa, reabre y reasigna tareas",
+          "destinationId" : "48",
+          "id" : "177",
+          "linkedRelationshipId" : "173",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Registra entregas, completa, reabre y reasigna tareas",
+          "destinationId" : "45",
+          "id" : "178",
+          "linkedRelationshipId" : "173",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Envía las primeras páginas del PDF y recibe sus campos",
+          "destinationId" : "83",
+          "id" : "182",
+          "linkedRelationshipId" : "181",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS, chat completions de OpenAI"
+        }, {
+          "description" : "Envía transacciones y lee su estado y sus datos",
+          "destinationId" : "86",
+          "id" : "195",
+          "linkedRelationshipId" : "194",
+          "sourceId" : "13",
+          "technology" : "JSON-RPC/HTTPS"
+        }, {
+          "description" : "Busca beneficiarios por documento",
+          "destinationId" : "78",
+          "id" : "215",
+          "linkedRelationshipId" : "212",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Busca beneficiarios por documento",
+          "destinationId" : "77",
+          "id" : "216",
+          "linkedRelationshipId" : "212",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Busca beneficiarios por documento",
+          "destinationId" : "76",
+          "id" : "217",
+          "linkedRelationshipId" : "212",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Busca personas por identidad",
+          "destinationId" : "63",
+          "id" : "221",
+          "linkedRelationshipId" : "218",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Busca personas por identidad",
+          "destinationId" : "62",
+          "id" : "222",
+          "linkedRelationshipId" : "218",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Busca personas por identidad",
+          "destinationId" : "61",
+          "id" : "223",
+          "linkedRelationshipId" : "218",
+          "sourceId" : "13",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Obtiene tokens de servicio",
+          "destinationId" : "67",
+          "id" : "228",
+          "linkedRelationshipId" : "225",
+          "sourceId" : "13",
+          "technology" : "OAuth 2.1 client credentials"
+        }, {
+          "description" : "Valida tokens con la clave publicada por",
+          "destinationId" : "67",
+          "id" : "292",
+          "sourceId" : "13",
+          "tags" : "Relationship",
+          "technology" : "JWKS"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Java 25, Spring Boot 4.1, Spring Modulith"
+      }, {
+        "description" : "Guarda los PDF escaneados de las fichas.",
+        "documentation" : { },
+        "id" : "43",
+        "name" : "Almacén de PDF",
+        "properties" : {
+          "structurizr.dsl.identifier" : "sgt.scans"
+        },
+        "tags" : "Element,Container,Storage",
+        "technology" : "Almacenamiento de objetos compatible con S3"
+      }, {
+        "description" : "Terrenos, fichas y registro de publicación de eventos.",
+        "documentation" : { },
+        "id" : "44",
+        "name" : "Base de datos de SGT",
+        "properties" : {
+          "structurizr.dsl.identifier" : "sgt.db"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "PostgreSQL, PostGIS"
+      } ],
+      "description" : "Registra los terrenos de los beneficiarios y el seguimiento de sus fichas de evaluación.",
+      "documentation" : { },
+      "group" : "Programa de apoyo agrícola",
+      "id" : "4",
+      "name" : "SGT",
+      "properties" : {
+        "structurizr.dsl.identifier" : "sgt"
+      },
+      "relationships" : [ {
+        "description" : "Obtiene el token de la persona",
+        "destinationId" : "67",
+        "id" : "117",
+        "linkedRelationshipId" : "114",
+        "sourceId" : "4",
+        "technology" : "OpenID Connect, PKCE"
+      }, {
+        "description" : "Obtiene el token de la persona",
+        "destinationId" : "62",
+        "id" : "118",
+        "linkedRelationshipId" : "114",
+        "sourceId" : "4",
+        "technology" : "OpenID Connect, PKCE"
+      }, {
+        "description" : "Obtiene el token de la persona",
+        "destinationId" : "61",
+        "id" : "119",
+        "linkedRelationshipId" : "114",
+        "sourceId" : "4",
+        "technology" : "OpenID Connect, PKCE"
+      }, {
+        "description" : "Busca al beneficiario por documento",
+        "destinationId" : "78",
+        "id" : "142",
+        "linkedRelationshipId" : "136",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS"
+      }, {
+        "description" : "Busca al beneficiario por documento",
+        "destinationId" : "77",
+        "id" : "143",
+        "linkedRelationshipId" : "136",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS"
+      }, {
+        "description" : "Busca al beneficiario por documento",
+        "destinationId" : "76",
+        "id" : "144",
+        "linkedRelationshipId" : "136",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS"
+      }, {
+        "description" : "Lista y lee los seguimientos de la persona como miembro",
+        "destinationId" : "51",
+        "id" : "151",
+        "linkedRelationshipId" : "145",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS"
+      }, {
+        "description" : "Lista y lee los seguimientos de la persona como miembro",
+        "destinationId" : "48",
+        "id" : "152",
+        "linkedRelationshipId" : "145",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS"
+      }, {
+        "description" : "Lista y lee los seguimientos de la persona como miembro",
+        "destinationId" : "45",
+        "id" : "153",
+        "linkedRelationshipId" : "145",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS"
+      }, {
+        "description" : "Consulta y define tareas",
+        "destinationId" : "50",
+        "id" : "156",
+        "linkedRelationshipId" : "154",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS"
+      }, {
+        "description" : "Envía las primeras páginas del PDF y recibe sus campos",
+        "destinationId" : "83",
+        "id" : "183",
+        "linkedRelationshipId" : "181",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS, chat completions de OpenAI"
+      }, {
+        "description" : "Envía transacciones y lee su estado y sus datos",
+        "destinationId" : "86",
+        "id" : "196",
+        "linkedRelationshipId" : "194",
+        "sourceId" : "4",
+        "technology" : "JSON-RPC/HTTPS"
+      }, {
+        "description" : "Busca personas por identidad",
+        "destinationId" : "63",
+        "id" : "224",
+        "linkedRelationshipId" : "218",
+        "sourceId" : "4",
+        "technology" : "JSON/HTTPS"
+      }, {
+        "description" : "Guarda los PDF escaneados de las fichas en",
+        "destinationId" : "84",
+        "id" : "293",
+        "sourceId" : "4",
+        "tags" : "Relationship",
+        "technology" : "S3 API"
+      }, {
+        "description" : "Lee y escribe terrenos y fichas en su esquema de",
+        "destinationId" : "85",
+        "id" : "294",
+        "sourceId" : "4",
+        "tags" : "Relationship",
+        "technology" : "JDBC"
+      } ],
+      "tags" : "Element,Software System"
+    }, {
+      "containers" : [ {
+        "description" : "Registro de los planes aprobados a partir de un libro de Excel, y consulta de los planes y su avance.",
+        "documentation" : { },
+        "id" : "46",
+        "name" : "Aplicación web de POI",
+        "properties" : {
+          "structurizr.dsl.identifier" : "poi.web"
+        },
+        "relationships" : [ {
+          "description" : "Inicia y cierra sesión, y llama a la API de POI con",
+          "destinationId" : "47",
+          "id" : "229",
+          "sourceId" : "46",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS, cookie de sesión"
+        } ],
+        "tags" : "Element,Container,Web Browser",
+        "technology" : "Angular"
+      }, {
+        "description" : "Inicia sesión con staff por la aplicación web de POI, guarda en el servidor los tokens de cada persona y llama a la API de POI con ellos. Sirve los archivos de la aplicación web.",
+        "documentation" : { },
+        "id" : "47",
+        "name" : "BFF de POI",
+        "properties" : {
+          "structurizr.dsl.identifier" : "poi.bff"
+        },
+        "relationships" : [ {
+          "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+          "destinationId" : "67",
+          "id" : "230",
+          "sourceId" : "47",
+          "tags" : "Relationship",
+          "technology" : "OpenID Connect, PKCE, refresh token"
+        }, {
+          "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+          "destinationId" : "62",
+          "id" : "231",
+          "linkedRelationshipId" : "230",
+          "sourceId" : "47",
+          "technology" : "OpenID Connect, PKCE, refresh token"
+        }, {
+          "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+          "destinationId" : "61",
+          "id" : "232",
+          "linkedRelationshipId" : "230",
+          "sourceId" : "47",
+          "technology" : "OpenID Connect, PKCE, refresh token"
+        }, {
+          "description" : "Lista y registra planes",
+          "destinationId" : "49",
+          "id" : "236",
+          "sourceId" : "47",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Lista y registra planes",
+          "destinationId" : "48",
+          "id" : "237",
+          "linkedRelationshipId" : "236",
+          "sourceId" : "47",
+          "technology" : "JSON/HTTPS"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Bun, Hono, openid-client"
+      }, {
+        "components" : [ {
+          "description" : "Recibe las solicitudes REST de planes: los lista y registra uno entero, con sus objetivos y actividades.",
+          "documentation" : { },
+          "id" : "49",
+          "name" : "PlanController",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.planController"
+          },
+          "relationships" : [ {
+            "description" : "Envía comandos a",
+            "destinationId" : "53",
+            "id" : "238",
+            "sourceId" : "49",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Consulta",
+            "destinationId" : "55",
+            "id" : "239",
+            "sourceId" : "49",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring MVC"
+        }, {
+          "description" : "Recibe las solicitudes REST de tareas y de sus entregas.",
+          "documentation" : { },
+          "id" : "50",
+          "name" : "TaskController",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.taskController"
+          },
+          "relationships" : [ {
+            "description" : "Envía comandos a",
+            "destinationId" : "54",
+            "id" : "240",
+            "sourceId" : "50",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Consulta",
+            "destinationId" : "56",
+            "id" : "241",
+            "sourceId" : "50",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring MVC"
+        }, {
+          "description" : "Recibe las solicitudes REST de seguimientos de beneficiarios: los define, y los lista y lee según quién llama.",
+          "documentation" : { },
+          "id" : "51",
+          "name" : "BeneficiaryFollowUpController",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.followUpController"
+          },
+          "relationships" : [ {
+            "description" : "Envía comandos a",
+            "destinationId" : "54",
+            "id" : "242",
+            "sourceId" : "51",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Consulta",
+            "destinationId" : "56",
+            "id" : "243",
+            "sourceId" : "51",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Consulta",
+            "destinationId" : "55",
+            "id" : "244",
+            "sourceId" : "51",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring MVC"
+        }, {
+          "description" : "TaskDefinedHandler y TaskCompletedHandler.",
+          "documentation" : { },
+          "id" : "52",
+          "name" : "Consumidores de eventos de tareas",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.taskEvents"
+          },
+          "relationships" : [ {
+            "description" : "Envía comandos a",
+            "destinationId" : "53",
+            "id" : "254",
+            "sourceId" : "52",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring Modulith"
+        }, {
+          "description" : "Registra planes enteros y lleva las tareas abiertas de cada actividad.",
+          "documentation" : { },
+          "id" : "53",
+          "name" : "PlanCommandService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.planCommands"
+          },
+          "relationships" : [ {
+            "description" : "Ejecuta las reglas de",
+            "destinationId" : "57",
+            "id" : "245",
+            "sourceId" : "53",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Carga y guarda planes con",
+            "destinationId" : "58",
+            "id" : "247",
+            "sourceId" : "53",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring"
+        }, {
+          "description" : "Define tareas y registra, completa, reabre y reasigna sus entregas.",
+          "documentation" : { },
+          "id" : "54",
+          "name" : "TaskCommandService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.taskCommands"
+          },
+          "relationships" : [ {
+            "description" : "Ejecuta las reglas de",
+            "destinationId" : "57",
+            "id" : "246",
+            "sourceId" : "54",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Carga y guarda tareas con",
+            "destinationId" : "58",
+            "id" : "248",
+            "sourceId" : "54",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring"
+        }, {
+          "description" : "Responde las consultas de planes y su avance.",
+          "documentation" : { },
+          "id" : "55",
+          "name" : "PlanQueryService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.planQueries"
+          },
+          "relationships" : [ {
+            "description" : "Lee planes con",
+            "destinationId" : "59",
+            "id" : "249",
+            "sourceId" : "55",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring"
+        }, {
+          "description" : "Responde las consultas de tareas y de seguimientos de beneficiarios, por código o por páginas filtradas, según la persona responsable.",
+          "documentation" : { },
+          "id" : "56",
+          "name" : "TaskQueryService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.taskQueries"
+          },
+          "relationships" : [ {
+            "description" : "Lee tareas con",
+            "destinationId" : "59",
+            "id" : "250",
+            "sourceId" : "56",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring"
+        }, {
+          "description" : "Agregados Plan y Task y sus objetos de valor.",
+          "documentation" : { },
+          "id" : "57",
+          "name" : "Modelo de dominio de planificación",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.domain"
+          },
+          "tags" : "Element,Component,Planning",
+          "technology" : "Java"
+        }, {
+          "description" : "Persisten los agregados Plan y Task y publican sus eventos.",
+          "documentation" : { },
+          "id" : "58",
+          "name" : "JpaPlanRepositoryAdapter y JpaTaskRepositoryAdapter",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.repositories"
+          },
+          "relationships" : [ {
+            "description" : "Lee y escribe",
+            "destinationId" : "60",
+            "id" : "251",
+            "sourceId" : "58",
+            "tags" : "Relationship",
+            "technology" : "JPA/JDBC"
+          }, {
+            "description" : "Publica los eventos de las tareas para",
+            "destinationId" : "52",
+            "id" : "253",
+            "sourceId" : "58",
+            "tags" : "Relationship",
+            "technology" : "Spring Modulith"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring Data JPA"
+        }, {
+          "description" : "JdbcPlanProjection, JdbcTaskProjection, JdbcPendingTaskProjection y JdbcBeneficiaryFollowUpProjection.",
+          "documentation" : { },
+          "id" : "59",
+          "name" : "Proyecciones JDBC",
+          "properties" : {
+            "structurizr.dsl.identifier" : "poi.api.projections"
+          },
+          "relationships" : [ {
+            "description" : "Lee",
+            "destinationId" : "60",
+            "id" : "255",
+            "sourceId" : "59",
+            "tags" : "Relationship",
+            "technology" : "JDBC"
+          } ],
+          "tags" : "Element,Component,Planning",
+          "technology" : "Spring JDBC"
+        } ],
+        "description" : "Planes y tareas, y el registro de sus entregas.",
+        "documentation" : { },
+        "id" : "48",
+        "name" : "API de POI",
+        "properties" : {
+          "structurizr.dsl.identifier" : "poi.api"
+        },
+        "relationships" : [ {
+          "description" : "Lee y escribe",
+          "destinationId" : "60",
+          "id" : "252",
+          "linkedRelationshipId" : "251",
+          "sourceId" : "48",
+          "technology" : "JPA/JDBC"
+        }, {
+          "description" : "Valida tokens con la clave publicada por",
+          "destinationId" : "67",
+          "id" : "256",
+          "sourceId" : "48",
+          "tags" : "Relationship",
+          "technology" : "JWKS"
+        }, {
+          "description" : "Valida tokens con la clave publicada por",
+          "destinationId" : "62",
+          "id" : "257",
+          "linkedRelationshipId" : "256",
+          "sourceId" : "48",
+          "technology" : "JWKS"
+        }, {
+          "description" : "Valida tokens con la clave publicada por",
+          "destinationId" : "61",
+          "id" : "258",
+          "linkedRelationshipId" : "256",
+          "sourceId" : "48",
+          "technology" : "JWKS"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Java 25, Spring Boot 4.1, Spring Modulith"
+      }, {
+        "description" : "Planes, objetivos, actividades y tareas.",
+        "documentation" : { },
+        "id" : "60",
+        "name" : "Base de datos de POI",
+        "properties" : {
+          "structurizr.dsl.identifier" : "poi.db"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "PostgreSQL"
+      } ],
+      "description" : "Plan Operativo Institucional: planes, objetivos, actividades y tareas.",
+      "documentation" : { },
+      "group" : "Programa de apoyo agrícola",
+      "id" : "45",
+      "name" : "POI",
+      "properties" : {
+        "structurizr.dsl.identifier" : "poi"
+      },
+      "relationships" : [ {
+        "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+        "destinationId" : "67",
+        "id" : "233",
+        "linkedRelationshipId" : "230",
+        "sourceId" : "45",
+        "technology" : "OpenID Connect, PKCE, refresh token"
+      }, {
+        "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+        "destinationId" : "62",
+        "id" : "234",
+        "linkedRelationshipId" : "230",
+        "sourceId" : "45",
+        "technology" : "OpenID Connect, PKCE, refresh token"
+      }, {
+        "description" : "Inicia sesión de la persona, canjea códigos y renueva tokens",
+        "destinationId" : "61",
+        "id" : "235",
+        "linkedRelationshipId" : "230",
+        "sourceId" : "45",
+        "technology" : "OpenID Connect, PKCE, refresh token"
+      }, {
+        "description" : "Lee y escribe planes y tareas en su esquema de",
+        "destinationId" : "85",
+        "id" : "295",
+        "sourceId" : "45",
+        "tags" : "Relationship",
+        "technology" : "JDBC"
+      } ],
+      "tags" : "Element,Software System"
+    }, {
+      "containers" : [ {
+        "components" : [ {
+          "description" : "Expone las consultas del directorio a otros servicios.",
+          "documentation" : { },
+          "id" : "63",
+          "name" : "PersonController",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.personController"
+          },
+          "relationships" : [ {
+            "description" : "Consulta",
+            "destinationId" : "65",
+            "id" : "259",
+            "sourceId" : "63",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Directory",
+          "technology" : "Spring MVC"
+        }, {
+          "description" : "Autentica credenciales, resuelve personas y lista los grupos de una persona.",
+          "documentation" : { },
+          "id" : "64",
+          "name" : "DirectoryApiService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.directoryApi"
+          },
+          "relationships" : [ {
+            "description" : "Consulta",
+            "destinationId" : "65",
+            "id" : "260",
+            "sourceId" : "64",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Directory",
+          "technology" : "Spring"
+        }, {
+          "description" : "Responden las consultas del directorio.",
+          "documentation" : { },
+          "id" : "65",
+          "name" : "AccountQueryService, PersonQueryService y GroupQueryService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.directoryQueries"
+          },
+          "relationships" : [ {
+            "description" : "Lee con",
+            "destinationId" : "66",
+            "id" : "261",
+            "sourceId" : "65",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Directory",
+          "technology" : "Spring"
+        }, {
+          "description" : "JdbcCredentialProjection, JdbcPersonProjection y JdbcGroupMembershipProjection.",
+          "documentation" : { },
+          "id" : "66",
+          "name" : "Proyecciones JDBC del directorio",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.directoryProjections"
+          },
+          "relationships" : [ {
+            "description" : "Lee",
+            "destinationId" : "75",
+            "id" : "262",
+            "sourceId" : "66",
+            "tags" : "Relationship",
+            "technology" : "JDBC"
+          } ],
+          "tags" : "Element,Component,Directory",
+          "technology" : "Spring JDBC"
+        }, {
+          "description" : "Endpoints OAuth 2.1 y OpenID Connect, incluidos el inicio de sesión silencioso con prompt=none, los refresh tokens y el cierre de sesión iniciado por la aplicación.",
+          "documentation" : { },
+          "id" : "67",
+          "name" : "Servidor de autorización",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.authServer"
+          },
+          "relationships" : [ {
+            "description" : "Envía al navegador sin sesión al formulario de",
+            "destinationId" : "68",
+            "id" : "264",
+            "sourceId" : "67",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Valida el acceso con",
+            "destinationId" : "71",
+            "id" : "268",
+            "sourceId" : "67",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Arma los tokens con",
+            "destinationId" : "72",
+            "id" : "269",
+            "sourceId" : "67",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Busca aplicaciones registradas en",
+            "destinationId" : "73",
+            "id" : "270",
+            "sourceId" : "67",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Atiende el cierre de sesión sin ID token con",
+            "destinationId" : "69",
+            "id" : "271",
+            "sourceId" : "67",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,IdentityProvider",
+          "technology" : "Spring Authorization Server"
+        }, {
+          "description" : "Formulario de inicio de sesión, aviso de regreso a la aplicación, hub de aplicaciones y confirmación del cierre de sesión, en inglés y español.",
+          "documentation" : { },
+          "id" : "68",
+          "name" : "Páginas de staff",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.staffPages"
+          },
+          "relationships" : [ {
+            "description" : "Autentica el formulario con",
+            "destinationId" : "70",
+            "id" : "265",
+            "sourceId" : "68",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Lee la aplicación que pide el inicio de sesión y las que la persona puede abrir de",
+            "destinationId" : "74",
+            "id" : "266",
+            "sourceId" : "68",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Lee el perfil y los grupos de la persona con",
+            "destinationId" : "64",
+            "id" : "267",
+            "sourceId" : "68",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,IdentityProvider",
+          "technology" : "Spring MVC, Thymeleaf"
+        }, {
+          "description" : "Aceptan el cierre de sesión que una aplicación pide sin ID token, que la persona confirma, y validan a dónde vuelve.",
+          "documentation" : { },
+          "id" : "69",
+          "name" : "UnhintedLogout y PostLogoutRedirect",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.unhintedLogout"
+          },
+          "relationships" : [ {
+            "description" : "Pide a la persona que confirme el cierre de sesión en",
+            "destinationId" : "68",
+            "id" : "272",
+            "sourceId" : "69",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Valida la aplicación y su URI de vuelta con",
+            "destinationId" : "73",
+            "id" : "273",
+            "sourceId" : "69",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,IdentityProvider",
+          "technology" : "Spring Authorization Server, Spring Security"
+        }, {
+          "description" : "Verifica las credenciales del formulario contra el directorio.",
+          "documentation" : { },
+          "id" : "70",
+          "name" : "DirectoryAuthenticationProvider",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.loginProvider"
+          },
+          "relationships" : [ {
+            "description" : "Verifica credenciales con",
+            "destinationId" : "64",
+            "id" : "274",
+            "sourceId" : "70",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,IdentityProvider",
+          "technology" : "Spring Security"
+        }, {
+          "description" : "Admite a una persona solo si sus grupos tienen un rol en la API solicitada.",
+          "documentation" : { },
+          "id" : "71",
+          "name" : "EligibilityValidator",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.eligibility"
+          },
+          "relationships" : [ {
+            "description" : "Lista los grupos de la persona con",
+            "destinationId" : "64",
+            "id" : "275",
+            "sourceId" : "71",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Lee roles de",
+            "destinationId" : "74",
+            "id" : "276",
+            "sourceId" : "71",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,IdentityProvider",
+          "technology" : "Spring Authorization Server"
+        }, {
+          "description" : "Agrega roles, scopes y perfil a los tokens.",
+          "documentation" : { },
+          "id" : "72",
+          "name" : "StaffTokenCustomizer",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.tokenCustomizer"
+          },
+          "relationships" : [ {
+            "description" : "Lee perfil y grupos con",
+            "destinationId" : "64",
+            "id" : "277",
+            "sourceId" : "72",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Lee roles y scopes de",
+            "destinationId" : "74",
+            "id" : "278",
+            "sourceId" : "72",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,IdentityProvider",
+          "technology" : "Spring Authorization Server"
+        }, {
+          "description" : "Entrega las aplicaciones registradas al servidor de autorización: cómo se autentican según su tipo, y sus flujos, con refresh tokens de duración fija para las que inician sesión de personas y guardan un secreto.",
+          "documentation" : { },
+          "id" : "73",
+          "name" : "ProjectedRegisteredClientRepository",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.clientRepository"
+          },
+          "relationships" : [ {
+            "description" : "Lee aplicaciones de",
+            "destinationId" : "74",
+            "id" : "279",
+            "sourceId" : "73",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,IdentityProvider",
+          "technology" : "Spring Authorization Server"
+        }, {
+          "description" : "Leen aplicaciones registradas, sus flujos, sistemas y entornos, roles y scopes.",
+          "documentation" : { },
+          "id" : "74",
+          "name" : "JdbcClientProjection y JdbcGrantProjection",
+          "properties" : {
+            "structurizr.dsl.identifier" : "staff.api.grantProjections"
+          },
+          "relationships" : [ {
+            "description" : "Lee",
+            "destinationId" : "75",
+            "id" : "280",
+            "sourceId" : "74",
+            "tags" : "Relationship",
+            "technology" : "JDBC"
+          } ],
+          "tags" : "Element,Component,IdentityProvider",
+          "technology" : "Spring JDBC"
+        } ],
+        "description" : "Directorio de personal y servidor de autorización OAuth 2.1 y OpenID Connect.",
+        "documentation" : { },
+        "id" : "62",
+        "name" : "API de Staff",
+        "properties" : {
+          "structurizr.dsl.identifier" : "staff.api"
+        },
+        "relationships" : [ {
+          "description" : "Lee",
+          "destinationId" : "75",
+          "id" : "263",
+          "linkedRelationshipId" : "262",
+          "sourceId" : "62",
+          "technology" : "JDBC"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Java 25, Spring Boot 4.1, Spring Authorization Server"
+      }, {
+        "description" : "Personas, grupos, API y aplicaciones registradas.",
+        "documentation" : { },
+        "id" : "75",
+        "name" : "Base de datos de Staff",
+        "properties" : {
+          "structurizr.dsl.identifier" : "staff.db"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "PostgreSQL"
+      } ],
+      "description" : "Directorio del personal y proveedor de identidad de la organización.",
+      "documentation" : { },
+      "group" : "Programa de apoyo agrícola",
+      "id" : "61",
+      "name" : "Staff",
+      "properties" : {
+        "structurizr.dsl.identifier" : "staff"
+      },
+      "relationships" : [ {
+        "description" : "Lee personas y aplicaciones en su esquema de",
+        "destinationId" : "85",
+        "id" : "296",
+        "sourceId" : "61",
+        "tags" : "Relationship",
+        "technology" : "JDBC"
+      } ],
+      "tags" : "Element,Software System"
+    }, {
+      "containers" : [ {
+        "components" : [ {
+          "description" : "Expone la página a otros servicios, y la búsqueda por documentos también al agente de campo.",
+          "documentation" : { },
+          "id" : "78",
+          "name" : "BeneficiaryController",
+          "properties" : {
+            "structurizr.dsl.identifier" : "beneficiarios.api.controller"
+          },
+          "relationships" : [ {
+            "description" : "Consulta",
+            "destinationId" : "79",
+            "id" : "281",
+            "sourceId" : "78",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Registry",
+          "technology" : "Spring MVC"
+        }, {
+          "description" : "Valida los criterios y responde las consultas del registro.",
+          "documentation" : { },
+          "id" : "79",
+          "name" : "BeneficiaryQueryService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "beneficiarios.api.queries"
+          },
+          "relationships" : [ {
+            "description" : "Lee beneficiarios con",
+            "destinationId" : "80",
+            "id" : "282",
+            "sourceId" : "79",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Registry",
+          "technology" : "Spring"
+        }, {
+          "description" : "Lee los beneficiarios con SQL.",
+          "documentation" : { },
+          "id" : "80",
+          "name" : "JdbcBeneficiaryProjection",
+          "properties" : {
+            "structurizr.dsl.identifier" : "beneficiarios.api.projection"
+          },
+          "relationships" : [ {
+            "description" : "Lee",
+            "destinationId" : "82",
+            "id" : "283",
+            "sourceId" : "80",
+            "tags" : "Relationship",
+            "technology" : "JDBC"
+          } ],
+          "tags" : "Element,Component,Registry",
+          "technology" : "Spring JDBC"
+        }, {
+          "description" : "Carga los beneficiarios de prueba en un registro vacío al iniciar.",
+          "documentation" : { },
+          "id" : "81",
+          "name" : "BeneficiarySeeder",
+          "properties" : {
+            "structurizr.dsl.identifier" : "beneficiarios.api.seeder"
+          },
+          "relationships" : [ {
+            "description" : "Carga los beneficiarios de prueba en",
+            "destinationId" : "82",
+            "id" : "285",
+            "sourceId" : "81",
+            "tags" : "Relationship",
+            "technology" : "JDBC"
+          } ],
+          "tags" : "Element,Component,Registry",
+          "technology" : "Spring Boot"
+        } ],
+        "description" : "Consulta de beneficiarios por documento legal, de solo lectura.",
+        "documentation" : { },
+        "id" : "77",
+        "name" : "API de Beneficiarios",
+        "properties" : {
+          "structurizr.dsl.identifier" : "beneficiarios.api"
+        },
+        "relationships" : [ {
+          "description" : "Lee",
+          "destinationId" : "82",
+          "id" : "284",
+          "linkedRelationshipId" : "283",
+          "sourceId" : "77",
+          "technology" : "JDBC"
+        }, {
+          "description" : "Valida tokens con la clave publicada por",
+          "destinationId" : "67",
+          "id" : "286",
+          "sourceId" : "77",
+          "tags" : "Relationship",
+          "technology" : "JWKS"
+        }, {
+          "description" : "Valida tokens con la clave publicada por",
+          "destinationId" : "62",
+          "id" : "287",
+          "linkedRelationshipId" : "286",
+          "sourceId" : "77",
+          "technology" : "JWKS"
+        }, {
+          "description" : "Valida tokens con la clave publicada por",
+          "destinationId" : "61",
+          "id" : "288",
+          "linkedRelationshipId" : "286",
+          "sourceId" : "77",
+          "technology" : "JWKS"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Java 25, Spring Boot 4.1, Spring Modulith"
+      }, {
+        "description" : "Datos personales de los beneficiarios.",
+        "documentation" : { },
+        "id" : "82",
+        "name" : "Base de datos de Beneficiarios",
+        "properties" : {
+          "structurizr.dsl.identifier" : "beneficiarios.db"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "PostgreSQL"
+      } ],
+      "description" : "Registro institucional de los beneficiarios del programa.",
+      "documentation" : { },
+      "group" : "Programa de apoyo agrícola",
+      "id" : "76",
+      "name" : "Beneficiarios",
+      "properties" : {
+        "structurizr.dsl.identifier" : "beneficiarios"
+      },
+      "relationships" : [ {
+        "description" : "Valida tokens con la clave publicada por",
+        "destinationId" : "67",
+        "id" : "289",
+        "linkedRelationshipId" : "286",
+        "sourceId" : "76",
+        "technology" : "JWKS"
+      }, {
+        "description" : "Valida tokens con la clave publicada por",
+        "destinationId" : "62",
+        "id" : "290",
+        "linkedRelationshipId" : "286",
+        "sourceId" : "76",
+        "technology" : "JWKS"
+      }, {
+        "description" : "Valida tokens con la clave publicada por",
+        "destinationId" : "61",
+        "id" : "291",
+        "linkedRelationshipId" : "286",
+        "sourceId" : "76",
+        "technology" : "JWKS"
+      }, {
+        "description" : "Lee beneficiarios en su esquema de",
+        "destinationId" : "85",
+        "id" : "297",
+        "sourceId" : "76",
+        "tags" : "Relationship",
+        "technology" : "JDBC"
+      } ],
+      "tags" : "Element,Software System"
+    }, {
+      "description" : "Modelo de lenguaje con visión, de pesos abiertos, que lee los campos críticos de la ficha escaneada para su revisión. Se sirve con una API compatible con la de OpenAI.",
+      "documentation" : { },
+      "group" : "Programa de apoyo agrícola",
+      "id" : "83",
+      "name" : "Modelo de visión",
+      "properties" : {
+        "structurizr.dsl.identifier" : "ia"
+      },
+      "tags" : "Element,Software System"
+    }, {
+      "description" : "Almacenamiento de archivos físicos de la institución.",
+      "documentation" : { },
+      "group" : "Programa de apoyo agrícola",
+      "id" : "84",
+      "name" : "File Server",
+      "properties" : {
+        "structurizr.dsl.identifier" : "fileServer"
+      },
+      "tags" : "Element,Software System,Storage"
+    }, {
+      "description" : "Motor de base de datos físico compartido, con esquemas lógicos aislados por servicio.",
+      "documentation" : { },
+      "group" : "Programa de apoyo agrícola",
+      "id" : "85",
+      "name" : "Base de Datos Institucional",
+      "properties" : {
+        "structurizr.dsl.identifier" : "dbInstitucional"
+      },
+      "tags" : "Element,Software System,Database"
+    }, {
+      "description" : "Cadena de bloques pública en la que sgt ancla las huellas de los PDF de las fichas.",
+      "documentation" : { },
+      "id" : "86",
+      "name" : "Red Ethereum",
+      "properties" : {
+        "structurizr.dsl.identifier" : "ethereum"
+      },
+      "tags" : "Element,Software System"
+    } ]
+  },
+  "name" : "SGT",
+  "properties" : {
+    "structurizr.inspection.info" : "0",
+    "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.error" : "93",
+    "structurizr.inspection.warning" : "0",
+    "structurizr.dsl" : "d29ya3NwYWNlICJTR1QiICJBcnF1aXRlY3R1cmEgZGUgbGEgc29sdWNpw7NuIFNHVCBkZWwgcHJvZ3JhbWEgZGUgYXBveW8gYWdyw61jb2xhLiIgewoKICAgICFpZGVudGlmaWVycyBoaWVyYXJjaGljYWwKCiAgICBtb2RlbCB7CiAgICAgICAgYWdlbnRlID0gcGVyc29uICJBZ2VudGUgZGUgY2FtcG8iICJWaXNpdGEgYSBsb3MgYmVuZWZpY2lhcmlvcywgbGV2YW50YSBzdXMgdGVycmVub3MgeSBlbnbDrWEgbGFzIGZpY2hhcyBkZSBldmFsdWFjacOzbi4iCiAgICAgICAgYXNpc3RlbnRlID0gcGVyc29uICJBc2lzdGVudGUgZGUgZ2VyZW5jaWEgZ2VuZXJhbCIgIlJldmlzYSB5IGFwcnVlYmEgbGFzIGZpY2hhcywgeSBkYSBzZWd1aW1pZW50byBhbCBhdmFuY2UgZGVsIFBPSS4iCiAgICAgICAgcGxhbmlmaWNhZG9yID0gcGVyc29uICJQbGFuaWZpY2Fkb3IiICJSZWdpc3RyYSBlbiBQT0kgbG9zIHBsYW5lcyBvcGVyYXRpdm9zIGFwcm9iYWRvcyBwb3IgbGEgZ2VyZW5jaWEuIgoKICAgICAgICBncm91cCAiUHJvZ3JhbWEgZGUgYXBveW8gYWdyw61jb2xhIiB7CiAgICAgICAgICAgIHNndCA9IHNvZnR3YXJlU3lzdGVtICJTR1QiICJSZWdpc3RyYSBsb3MgdGVycmVub3MgZGUgbG9zIGJlbmVmaWNpYXJpb3MgeSBlbCBzZWd1aW1pZW50byBkZSBzdXMgZmljaGFzIGRlIGV2YWx1YWNpw7NuLiIgewogICAgICAgICAgICAgICAgd2ViID0gY29udGFpbmVyICJBcGxpY2FjacOzbiB3ZWIiICJSZXZpc2nDs24gZGUgZmljaGFzLCBjb25zdWx0YSBkZSB0ZXJyZW5vcyB5IHNlZ3VpbWllbnRvIGRlIHRhcmVhcy4iICIiICJXZWIgQnJvd3NlciIKICAgICAgICAgICAgICAgIG1vdmlsID0gY29udGFpbmVyICJBcGxpY2FjacOzbiBtw7N2aWwiICJSZWdpc3RybyBkZSB0ZXJyZW5vcyB5IGVudsOtbyBkZSBmaWNoYXMgZGVzZGUgZWwgY2FtcG8uIiAiIiAiTW9iaWxlIEFwcCIKCiAgICAgICAgICAgICAgICBiZmYgPSBjb250YWluZXIgIkJGRiBkZSBTR1QiICJJbmljaWEgc2VzacOzbiBjb24gc3RhZmYgcG9yIGxhIGFwbGljYWNpw7NuIHdlYiwgZ3VhcmRhIGVuIGVsIHNlcnZpZG9yIGxvcyB0b2tlbnMgZGUgY2FkYSBwZXJzb25hIHkgbGxhbWEgYSBsYXMgQVBJIGNvbiBlbGxvcy4gU2lydmUgbG9zIGFyY2hpdm9zIGRlIGxhIGFwbGljYWNpw7NuIHdlYi4iICJCdW4sIEhvbm8sIG9wZW5pZC1jbGllbnQiIHsKICAgICAgICAgICAgICAgICAgICBiZmZTZXNzaW9uID0gY29tcG9uZW50ICJSdXRhcyBkZSBzZXNpw7NuIiAiL2JmZi9sb2dpbiwgL2JmZi9jYWxsYmFjaywgL2JmZi9tZSB5IC9iZmYvbG9nb3V0OiBpbmljaWFuIHkgY2llcnJhbiBsYSBzZXNpw7NuIGNvbiBzdGFmZiwgeSByZXNwb25kZW4gcXVpw6luIGVzIGxhIHBlcnNvbmEgeSBjdcOhbnRvIGxlIHF1ZWRhIGEgc3Ugc2VzacOzbi4iICJIb25vIiAiQkZGIgogICAgICAgICAgICAgICAgICAgIGJmZlByb3h5ID0gY29tcG9uZW50ICJQcm94eSBkZSBBUEkiICJSZWVudsOtYSAvYXBpL3NndCwgL2FwaS9iZW5lZmljaWFyaW9zIHkgL2FwaS9wb2kgY29uIGVsIHRva2VuIGRlIGNhZGEgQVBJLCB0cmFzIGNvbXByb2JhciBlbCB0b2tlbiBDU1JGIGRlIGxvcyBjYW1iaW9zLiIgIkhvbm8iICJCRkYiCiAgICAgICAgICAgICAgICAgICAgYmZmU2Vzc2lvbnMgPSBjb21wb25lbnQgIlNlc3Npb25zIiAiR3VhcmRhIGVuIG1lbW9yaWEgbGEgc2VzacOzbiBkZSBjYWRhIG5hdmVnYWRvcjogc3VzIHRva2Vucywgc3UgSUQgdG9rZW4geSBsYXMgc29saWNpdHVkZXMgZGUgYXV0b3JpemFjacOzbiBwZW5kaWVudGVzLiIgIlR5cGVTY3JpcHQiICJCRkYiCiAgICAgICAgICAgICAgICAgICAgYmZmU3RhZmYgPSBjb21wb25lbnQgIkNsaWVudGUgZGUgc3RhZmYiICJBcm1hIGxhcyBzb2xpY2l0dWRlcyBkZSBhdXRvcml6YWNpw7NuIGNvbiBQS0NFLCBjYW5qZWEgY8OzZGlnb3MsIG9idGllbmUgZW4gc2lsZW5jaW8gbG9zIHRva2VucyBkZSBCZW5lZmljaWFyaW9zIHkgZGUgUE9JLCB5IHJlbnVldmEgdG9rZW5zIGNvbW8gY2xpZW50ZSBjb25maWRlbmNpYWwuIiAib3BlbmlkLWNsaWVudCIgIkJGRiIKICAgICAgICAgICAgICAgICAgICBiZmZTdGF0aWMgPSBjb21wb25lbnQgIkFyY2hpdm9zIGRlIGxhIGFwbGljYWNpw7NuIHdlYiIgIlNpcnZlIGxvcyBhcmNoaXZvcyBkZSBsYSBhcGxpY2FjacOzbiB3ZWIsIHkgc3UgaW5kZXguaHRtbCBwYXJhIHN1cyBwcm9waWFzIHJ1dGFzLiIgIkhvbm8iICJCRkYiCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgYXBpID0gY29udGFpbmVyICJBUEkgZGUgU0dUIiAiTMOzZ2ljYSBkZSBuZWdvY2lvIGRlIHRlcnJlbm9zLCBmaWNoYXMgeSBwZXJzb25hcywgY29tbyBtb25vbGl0byBtb2R1bGFyLiIgIkphdmEgMjUsIFNwcmluZyBCb290IDQuMSwgU3ByaW5nIE1vZHVsaXRoIiB7CiAgICAgICAgICAgICAgICAgICAgc2VydmljZVRva2VucyA9IGNvbXBvbmVudCAiT0F1dGgyU2VydmljZVRva2VucyIgIk9idGllbmUgZGUgc3RhZmYgbG9zIHRva2VucyBkZSBzZXJ2aWNpbyBjb24gZWwgZmx1am8gY2xpZW50IGNyZWRlbnRpYWxzLiIgIlNwcmluZyBTZWN1cml0eSBPQXV0aDIgQ2xpZW50IiAiU2hhcmVkIgoKICAgICAgICAgICAgICAgICAgICBmc0NvbnRyb2xsZXIgPSBjb21wb25lbnQgIkZpZWxkU2hlZXRDb250cm9sbGVyIiAiUmVjaWJlIGxhcyBzb2xpY2l0dWRlcyBSRVNUIGRlIGZpY2hhcyB5IGV4aWdlIGVsIHJvbCBkZWwgbGxhbWFkb3IuIiAiU3ByaW5nIE1WQyIgIk1vbml0b3JpbmciCiAgICAgICAgICAgICAgICAgICAgZnNFdmVudHMgPSBjb21wb25lbnQgIkNvbnN1bWlkb3JlcyBkZSBldmVudG9zIGRlIGZpY2hhcyIgIkZpZWxkU2hlZXRTdWJtaXR0ZWRIYW5kbGVyLCBGaWVsZFNoZWV0QXBwcm92ZWRIYW5kbGVyLCBGaWVsZFNoZWV0UmVqZWN0ZWRIYW5kbGVyIHkgRmllbGRTaGVldFJlYWRpbmdTdGFydGVkSGFuZGxlci4iICJTcHJpbmcgTW9kdWxpdGgiICJNb25pdG9yaW5nIgogICAgICAgICAgICAgICAgICAgIGZzQ29tbWFuZHMgPSBjb21wb25lbnQgIkZpZWxkU2hlZXRDb21tYW5kU2VydmljZSIgIkVqZWN1dGEgbG9zIGNvbWFuZG9zIGRlIGZpY2hhcyBhIHRyYXbDqXMgZGUgc3VzIGhhbmRsZXJzLiIgIlNwcmluZyIgIk1vbml0b3JpbmciCiAgICAgICAgICAgICAgICAgICAgZnNRdWVyaWVzID0gY29tcG9uZW50ICJGaWVsZFNoZWV0UXVlcnlTZXJ2aWNlIiAiUmVzcG9uZGUgbGFzIGNvbnN1bHRhcyBkZSBmaWNoYXMgeSBkZSBzdXMgUERGLCB5IHZlcmlmaWNhIGxhIGludGVncmlkYWQgZGUgY2FkYSBQREYgeSBkZSBzdSBhbmNsYWplLiIgIlNwcmluZyIgIk1vbml0b3JpbmciCiAgICAgICAgICAgICAgICAgICAgZnNEb21haW4gPSBjb21wb25lbnQgIk1vZGVsbyBkZSBkb21pbmlvIGRlIGZpY2hhcyIgIkFncmVnYWRvcyBGaWVsZFNoZWV0IHkgQW5jaG9yQmF0Y2gsIHN1cyBvYmpldG9zIGRlIHZhbG9yIHkgc3VzIGV2ZW50b3MuIiAiSmF2YSIgIk1vbml0b3JpbmciCiAgICAgICAgICAgICAgICAgICAgZnNSZXBvc2l0b3J5ID0gY29tcG9uZW50ICJKcGFGaWVsZFNoZWV0UmVwb3NpdG9yeUFkYXB0ZXIiICJQZXJzaXN0ZSBlbCBhZ3JlZ2FkbyBGaWVsZFNoZWV0IHkgcHVibGljYSBzdXMgZXZlbnRvcy4iICJTcHJpbmcgRGF0YSBKUEEiICJNb25pdG9yaW5nIgogICAgICAgICAgICAgICAgICAgIGZzUHJvamVjdGlvbiA9IGNvbXBvbmVudCAiSmRiY0ZpZWxkU2hlZXRQcm9qZWN0aW9uIiAiTGVlIGxhcyBmaWNoYXMgY29uIFNRTCwgY29uIHN1IGxlY3R1cmEgeSBlbCBsb3RlIHF1ZSBhbmNsw7Mgc3UgaHVlbGxhLiIgIlNwcmluZyBKREJDIiAiTW9uaXRvcmluZyIKICAgICAgICAgICAgICAgICAgICBzY2FuQWRhcHRlcnMgPSBjb21wb25lbnQgIk9iamVjdFN0b3JlU2NhblN0b3JlIHkgT2JqZWN0U3RvcmVTY2FuTGlua1Byb2plY3Rpb24iICJWZXJpZmljYW4gbG9zIFBERiBzdWJpZG9zLCB0b21hbiBzdSBodWVsbGEgU0hBLTI1NiB5IGVtaXRlbiBlbmxhY2VzIGZpcm1hZG9zLiIgIkFXUyBTREsgUzMiICJNb25pdG9yaW5nIgogICAgICAgICAgICAgICAgICAgIHRhc2tMZWRnZXIgPSBjb21wb25lbnQgIkh0dHBUYXNrTGVkZ2VyIiAiUmVnaXN0cmEgZW4gcG9pIGxhcyBlbnRyZWdhcyB5IHJldmlzaW9uZXMgZGUgbGFzIHRhcmVhcy4iICJTcHJpbmcgUmVzdENsaWVudCIgIk1vbml0b3JpbmciCiAgICAgICAgICAgICAgICAgICAgcmVhZGVyID0gY29tcG9uZW50ICJWaXNpb25Nb2RlbEZpZWxkU2hlZXRSZWFkZXIiICJMZWUgbG9zIGNhbXBvcyBjcsOtdGljb3MgZGVsIFBERiBjb24gdW4gbW9kZWxvIGRlIHZpc2nDs24uIiAiU3ByaW5nIFJlc3RDbGllbnQsIFBERkJveCIgIk1vbml0b3JpbmciCiAgICAgICAgICAgICAgICAgICAgYW5jaG9yU2NoZWR1bGUgPSBjb21wb25lbnQgIkFuY2hvckJhdGNoU2NoZWR1bGUiICJBbmNsYSBjYWRhIGNpZXJ0byB0aWVtcG8gbGFzIGh1ZWxsYXMgcGVuZGllbnRlcyB5IHNpZ3VlIGxvcyBsb3RlcyBlbnZpYWRvcy4iICJTcHJpbmcgU2NoZWR1bGluZyIgIk1vbml0b3JpbmciCiAgICAgICAgICAgICAgICAgICAgYW5jaG9yQ29tbWFuZHMgPSBjb21wb25lbnQgIkFuY2hvckJhdGNoQ29tbWFuZFNlcnZpY2UiICJBbmNsYSBsb3RlcyBkZSBodWVsbGFzIHkgcmVnaXN0cmEgZWwgYXZhbmNlIGRlIHN1cyB0cmFuc2FjY2lvbmVzLiIgIlNwcmluZyIgIk1vbml0b3JpbmciCiAgICAgICAgICAgICAgICAgICAgYW5jaG9yUXVlcmllcyA9IGNvbXBvbmVudCAiQW5jaG9yQmF0Y2hRdWVyeVNlcnZpY2UiICJSZXNwb25kZSBxdcOpIGh1ZWxsYXMgZmFsdGFuIGFuY2xhci4iICJTcHJpbmciICJNb25pdG9yaW5nIgogICAgICAgICAgICAgICAgICAgIGFuY2hvclBlcnNpc3RlbmNlID0gY29tcG9uZW50ICJKcGFBbmNob3JCYXRjaFJlcG9zaXRvcnlBZGFwdGVyIHkgSmRiY1VuYW5jaG9yZWRGaW5nZXJwcmludFByb2plY3Rpb24iICJQZXJzaXN0ZW4gbG9zIGxvdGVzIGFuY2xhZG9zIHkgbGVlbiBsYXMgaHVlbGxhcyBwZW5kaWVudGVzLiIgIlNwcmluZyBEYXRhIEpQQSwgU3ByaW5nIEpEQkMiICJNb25pdG9yaW5nIgogICAgICAgICAgICAgICAgICAgIGZpbmdlcnByaW50VHJlZSA9IGNvbXBvbmVudCAiTWVya2xlRmluZ2VycHJpbnRUcmVlIiAiQ2FsY3VsYSBsYSByYcOteiBkZWwgw6FyYm9sIGRlIE1lcmtsZSBkZSB1biBsb3RlLCBjb21vIFJGQyA2OTYyLiIgIkphdmEiICJNb25pdG9yaW5nIgogICAgICAgICAgICAgICAgICAgIGJsb2NrY2hhaW5DbGllbnQgPSBjb21wb25lbnQgIkV0aGVyZXVtQmxvY2tjaGFpbiIgIkVudsOtYSBsYSByYcOteiBkZSBjYWRhIGxvdGUgZW4gdW5hIHRyYW5zYWNjacOzbiB5IGxlZSBzdSBlc3RhZG8geSBzdXMgZGF0b3MuIiAid2ViM2oiICJNb25pdG9yaW5nIgoKICAgICAgICAgICAgICAgICAgICBwbG90Q29udHJvbGxlciA9IGNvbXBvbmVudCAiUGxvdENvbnRyb2xsZXIiICJSZWNpYmUgbGFzIHNvbGljaXR1ZGVzIFJFU1QgZGUgdGVycmVub3MgeSBleGlnZSBlbCByb2wgZGVsIGxsYW1hZG9yLiIgIlNwcmluZyBNVkMiICJQbG90cyIKICAgICAgICAgICAgICAgICAgICBwbG90Q29tbWFuZHMgPSBjb21wb25lbnQgIlBsb3RDb21tYW5kU2VydmljZSIgIlJlZ2lzdHJhIHRlcnJlbm9zIGEgdHJhdsOpcyBkZSBSZWdpc3RlclBsb3RIYW5kbGVyLiIgIlNwcmluZyIgIlBsb3RzIgogICAgICAgICAgICAgICAgICAgIHBsb3RRdWVyaWVzID0gY29tcG9uZW50ICJQbG90UXVlcnlTZXJ2aWNlIiAiUmVzcG9uZGUgbGFzIGNvbnN1bHRhcyBkZSB0ZXJyZW5vcy4iICJTcHJpbmciICJQbG90cyIKICAgICAgICAgICAgICAgICAgICBwbG90RG9tYWluID0gY29tcG9uZW50ICJNb2RlbG8gZGUgZG9taW5pbyBkZSB0ZXJyZW5vcyIgIkFncmVnYWRvIFBsb3QgeSBzdXMgb2JqZXRvcyBkZSB2YWxvci4iICJKYXZhIiAiUGxvdHMiCiAgICAgICAgICAgICAgICAgICAgcGxvdFJlcG9zaXRvcnkgPSBjb21wb25lbnQgIkpwYVBsb3RSZXBvc2l0b3J5QWRhcHRlciIgIlBlcnNpc3RlIGVsIGFncmVnYWRvIFBsb3QgeSBidXNjYSB0ZXJyZW5vcyBxdWUgc2UgaW50ZXJzZWNhbi4iICJTcHJpbmcgRGF0YSBKUEEsIEhpYmVybmF0ZSBTcGF0aWFsIiAiUGxvdHMiCiAgICAgICAgICAgICAgICAgICAgcGxvdFByb2plY3Rpb24gPSBjb21wb25lbnQgIkpkYmNQbG90UHJvamVjdGlvbiIgIkxlZSBsb3MgdGVycmVub3MgY29uIFNRTCwgdGFtYmnDqW4gbG9zIGRlIHVuYSB2aXN0YSBkZWwgbWFwYS4iICJTcHJpbmcgSkRCQyIgIlBsb3RzIgogICAgICAgICAgICAgICAgICAgIHBsb3RHZW9tZXRyeSA9IGNvbXBvbmVudCAiSnRzUGxvdEdlb21ldHJ5IiAiQ2FsY3VsYSBlbCDDoXJlYSBjb21wYXJ0aWRhIGVudHJlIGRvcyBwZXLDrW1ldHJvcy4iICJKVFMiICJQbG90cyIKICAgICAgICAgICAgICAgICAgICBwbG90RGlzdHJpY3RzID0gY29tcG9uZW50ICJKZGJjUGxvdERpc3RyaWN0cyIgIk9idGllbmUgZWwgZGlzdHJpdG8gcXVlIGNvbXBhcnRlIG3DoXMgw6FyZWEgY29uIHVuIHBlcsOtbWV0cm8uIiAiU3ByaW5nIEpEQkMsIFBvc3RHSVMiICJQbG90cyIKCiAgICAgICAgICAgICAgICAgICAgcGVvcGxlQXBpID0gY29tcG9uZW50ICJQZW9wbGVBcGlTZXJ2aWNlIiAiUmVzdWVsdmUgaWRlbnRpZGFkZXMgZGUgcGVyc29uYXMgZW4gc3VzIGRhdG9zIHBhcmEgbG9zIGRlbcOhcyBtw7NkdWxvcy4iICJTcHJpbmciICJQZW9wbGUiCiAgICAgICAgICAgICAgICAgICAgcGVvcGxlUXVlcmllcyA9IGNvbXBvbmVudCAiQmVuZWZpY2lhcnlRdWVyeVNlcnZpY2UgeSBTdGFmZlF1ZXJ5U2VydmljZSIgIkNvbnN1bHRhbiBiZW5lZmljaWFyaW9zIHkgcGVyc29uYWwgcG9yIGxvdGVzLiIgIlNwcmluZyIgIlBlb3BsZSIKICAgICAgICAgICAgICAgICAgICBiZW5lZmljaWFyeUNsaWVudCA9IGNvbXBvbmVudCAiSHR0cEJlbmVmaWNpYXJ5UHJvamVjdGlvbiIgIkNvbnN1bHRhIGVsIHJlZ2lzdHJvIGRlIGJlbmVmaWNpYXJpb3MuIiAiU3ByaW5nIFJlc3RDbGllbnQiICJQZW9wbGUiCiAgICAgICAgICAgICAgICAgICAgcGVyc29uQ2xpZW50ID0gY29tcG9uZW50ICJIdHRwUGVyc29uUHJvamVjdGlvbiIgIkNvbnN1bHRhIGVsIGRpcmVjdG9yaW8gZGUgc3RhZmYuIiAiU3ByaW5nIFJlc3RDbGllbnQiICJQZW9wbGUiCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgc2NhbnMgPSBjb250YWluZXIgIkFsbWFjw6luIGRlIFBERiIgIkd1YXJkYSBsb3MgUERGIGVzY2FuZWFkb3MgZGUgbGFzIGZpY2hhcy4iICJBbG1hY2VuYW1pZW50byBkZSBvYmpldG9zIGNvbXBhdGlibGUgY29uIFMzIiAiU3RvcmFnZSIKICAgICAgICAgICAgICAgIGRiID0gY29udGFpbmVyICJCYXNlIGRlIGRhdG9zIGRlIFNHVCIgIlRlcnJlbm9zLCBmaWNoYXMgeSByZWdpc3RybyBkZSBwdWJsaWNhY2nDs24gZGUgZXZlbnRvcy4iICJQb3N0Z3JlU1FMLCBQb3N0R0lTIiAiRGF0YWJhc2UiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIHBvaSA9IHNvZnR3YXJlU3lzdGVtICJQT0kiICJQbGFuIE9wZXJhdGl2byBJbnN0aXR1Y2lvbmFsOiBwbGFuZXMsIG9iamV0aXZvcywgYWN0aXZpZGFkZXMgeSB0YXJlYXMuIiB7CiAgICAgICAgICAgICAgICB3ZWIgPSBjb250YWluZXIgIkFwbGljYWNpw7NuIHdlYiBkZSBQT0kiICJSZWdpc3RybyBkZSBsb3MgcGxhbmVzIGFwcm9iYWRvcyBhIHBhcnRpciBkZSB1biBsaWJybyBkZSBFeGNlbCwgeSBjb25zdWx0YSBkZSBsb3MgcGxhbmVzIHkgc3UgYXZhbmNlLiIgIkFuZ3VsYXIiICJXZWIgQnJvd3NlciIKICAgICAgICAgICAgICAgIGJmZiA9IGNvbnRhaW5lciAiQkZGIGRlIFBPSSIgIkluaWNpYSBzZXNpw7NuIGNvbiBzdGFmZiBwb3IgbGEgYXBsaWNhY2nDs24gd2ViIGRlIFBPSSwgZ3VhcmRhIGVuIGVsIHNlcnZpZG9yIGxvcyB0b2tlbnMgZGUgY2FkYSBwZXJzb25hIHkgbGxhbWEgYSBsYSBBUEkgZGUgUE9JIGNvbiBlbGxvcy4gU2lydmUgbG9zIGFyY2hpdm9zIGRlIGxhIGFwbGljYWNpw7NuIHdlYi4iICJCdW4sIEhvbm8sIG9wZW5pZC1jbGllbnQiCgogICAgICAgICAgICAgICAgYXBpID0gY29udGFpbmVyICJBUEkgZGUgUE9JIiAiUGxhbmVzIHkgdGFyZWFzLCB5IGVsIHJlZ2lzdHJvIGRlIHN1cyBlbnRyZWdhcy4iICJKYXZhIDI1LCBTcHJpbmcgQm9vdCA0LjEsIFNwcmluZyBNb2R1bGl0aCIgewogICAgICAgICAgICAgICAgICAgIHBsYW5Db250cm9sbGVyID0gY29tcG9uZW50ICJQbGFuQ29udHJvbGxlciIgIlJlY2liZSBsYXMgc29saWNpdHVkZXMgUkVTVCBkZSBwbGFuZXM6IGxvcyBsaXN0YSB5IHJlZ2lzdHJhIHVubyBlbnRlcm8sIGNvbiBzdXMgb2JqZXRpdm9zIHkgYWN0aXZpZGFkZXMuIiAiU3ByaW5nIE1WQyIgIlBsYW5uaW5nIgogICAgICAgICAgICAgICAgICAgIHRhc2tDb250cm9sbGVyID0gY29tcG9uZW50ICJUYXNrQ29udHJvbGxlciIgIlJlY2liZSBsYXMgc29saWNpdHVkZXMgUkVTVCBkZSB0YXJlYXMgeSBkZSBzdXMgZW50cmVnYXMuIiAiU3ByaW5nIE1WQyIgIlBsYW5uaW5nIgogICAgICAgICAgICAgICAgICAgIGZvbGxvd1VwQ29udHJvbGxlciA9IGNvbXBvbmVudCAiQmVuZWZpY2lhcnlGb2xsb3dVcENvbnRyb2xsZXIiICJSZWNpYmUgbGFzIHNvbGljaXR1ZGVzIFJFU1QgZGUgc2VndWltaWVudG9zIGRlIGJlbmVmaWNpYXJpb3M6IGxvcyBkZWZpbmUsIHkgbG9zIGxpc3RhIHkgbGVlIHNlZ8O6biBxdWnDqW4gbGxhbWEuIiAiU3ByaW5nIE1WQyIgIlBsYW5uaW5nIgogICAgICAgICAgICAgICAgICAgIHRhc2tFdmVudHMgPSBjb21wb25lbnQgIkNvbnN1bWlkb3JlcyBkZSBldmVudG9zIGRlIHRhcmVhcyIgIlRhc2tEZWZpbmVkSGFuZGxlciB5IFRhc2tDb21wbGV0ZWRIYW5kbGVyLiIgIlNwcmluZyBNb2R1bGl0aCIgIlBsYW5uaW5nIgogICAgICAgICAgICAgICAgICAgIHBsYW5Db21tYW5kcyA9IGNvbXBvbmVudCAiUGxhbkNvbW1hbmRTZXJ2aWNlIiAiUmVnaXN0cmEgcGxhbmVzIGVudGVyb3MgeSBsbGV2YSBsYXMgdGFyZWFzIGFiaWVydGFzIGRlIGNhZGEgYWN0aXZpZGFkLiIgIlNwcmluZyIgIlBsYW5uaW5nIgogICAgICAgICAgICAgICAgICAgIHRhc2tDb21tYW5kcyA9IGNvbXBvbmVudCAiVGFza0NvbW1hbmRTZXJ2aWNlIiAiRGVmaW5lIHRhcmVhcyB5IHJlZ2lzdHJhLCBjb21wbGV0YSwgcmVhYnJlIHkgcmVhc2lnbmEgc3VzIGVudHJlZ2FzLiIgIlNwcmluZyIgIlBsYW5uaW5nIgogICAgICAgICAgICAgICAgICAgIHBsYW5RdWVyaWVzID0gY29tcG9uZW50ICJQbGFuUXVlcnlTZXJ2aWNlIiAiUmVzcG9uZGUgbGFzIGNvbnN1bHRhcyBkZSBwbGFuZXMgeSBzdSBhdmFuY2UuIiAiU3ByaW5nIiAiUGxhbm5pbmciCiAgICAgICAgICAgICAgICAgICAgdGFza1F1ZXJpZXMgPSBjb21wb25lbnQgIlRhc2tRdWVyeVNlcnZpY2UiICJSZXNwb25kZSBsYXMgY29uc3VsdGFzIGRlIHRhcmVhcyB5IGRlIHNlZ3VpbWllbnRvcyBkZSBiZW5lZmljaWFyaW9zLCBwb3IgY8OzZGlnbyBvIHBvciBww6FnaW5hcyBmaWx0cmFkYXMsIHNlZ8O6biBsYSBwZXJzb25hIHJlc3BvbnNhYmxlLiIgIlNwcmluZyIgIlBsYW5uaW5nIgogICAgICAgICAgICAgICAgICAgIGRvbWFpbiA9IGNvbXBvbmVudCAiTW9kZWxvIGRlIGRvbWluaW8gZGUgcGxhbmlmaWNhY2nDs24iICJBZ3JlZ2Fkb3MgUGxhbiB5IFRhc2sgeSBzdXMgb2JqZXRvcyBkZSB2YWxvci4iICJKYXZhIiAiUGxhbm5pbmciCiAgICAgICAgICAgICAgICAgICAgcmVwb3NpdG9yaWVzID0gY29tcG9uZW50ICJKcGFQbGFuUmVwb3NpdG9yeUFkYXB0ZXIgeSBKcGFUYXNrUmVwb3NpdG9yeUFkYXB0ZXIiICJQZXJzaXN0ZW4gbG9zIGFncmVnYWRvcyBQbGFuIHkgVGFzayB5IHB1YmxpY2FuIHN1cyBldmVudG9zLiIgIlNwcmluZyBEYXRhIEpQQSIgIlBsYW5uaW5nIgogICAgICAgICAgICAgICAgICAgIHByb2plY3Rpb25zID0gY29tcG9uZW50ICJQcm95ZWNjaW9uZXMgSkRCQyIgIkpkYmNQbGFuUHJvamVjdGlvbiwgSmRiY1Rhc2tQcm9qZWN0aW9uLCBKZGJjUGVuZGluZ1Rhc2tQcm9qZWN0aW9uIHkgSmRiY0JlbmVmaWNpYXJ5Rm9sbG93VXBQcm9qZWN0aW9uLiIgIlNwcmluZyBKREJDIiAiUGxhbm5pbmciCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBkYiA9IGNvbnRhaW5lciAiQmFzZSBkZSBkYXRvcyBkZSBQT0kiICJQbGFuZXMsIG9iamV0aXZvcywgYWN0aXZpZGFkZXMgeSB0YXJlYXMuIiAiUG9zdGdyZVNRTCIgIkRhdGFiYXNlIgogICAgICAgICAgICB9CgogICAgICAgICAgICBzdGFmZiA9IHNvZnR3YXJlU3lzdGVtICJTdGFmZiIgIkRpcmVjdG9yaW8gZGVsIHBlcnNvbmFsIHkgcHJvdmVlZG9yIGRlIGlkZW50aWRhZCBkZSBsYSBvcmdhbml6YWNpw7NuLiIgewogICAgICAgICAgICAgICAgYXBpID0gY29udGFpbmVyICJBUEkgZGUgU3RhZmYiICJEaXJlY3RvcmlvIGRlIHBlcnNvbmFsIHkgc2Vydmlkb3IgZGUgYXV0b3JpemFjacOzbiBPQXV0aCAyLjEgeSBPcGVuSUQgQ29ubmVjdC4iICJKYXZhIDI1LCBTcHJpbmcgQm9vdCA0LjEsIFNwcmluZyBBdXRob3JpemF0aW9uIFNlcnZlciIgewogICAgICAgICAgICAgICAgICAgIHBlcnNvbkNvbnRyb2xsZXIgPSBjb21wb25lbnQgIlBlcnNvbkNvbnRyb2xsZXIiICJFeHBvbmUgbGFzIGNvbnN1bHRhcyBkZWwgZGlyZWN0b3JpbyBhIG90cm9zIHNlcnZpY2lvcy4iICJTcHJpbmcgTVZDIiAiRGlyZWN0b3J5IgogICAgICAgICAgICAgICAgICAgIGRpcmVjdG9yeUFwaSA9IGNvbXBvbmVudCAiRGlyZWN0b3J5QXBpU2VydmljZSIgIkF1dGVudGljYSBjcmVkZW5jaWFsZXMsIHJlc3VlbHZlIHBlcnNvbmFzIHkgbGlzdGEgbG9zIGdydXBvcyBkZSB1bmEgcGVyc29uYS4iICJTcHJpbmciICJEaXJlY3RvcnkiCiAgICAgICAgICAgICAgICAgICAgZGlyZWN0b3J5UXVlcmllcyA9IGNvbXBvbmVudCAiQWNjb3VudFF1ZXJ5U2VydmljZSwgUGVyc29uUXVlcnlTZXJ2aWNlIHkgR3JvdXBRdWVyeVNlcnZpY2UiICJSZXNwb25kZW4gbGFzIGNvbnN1bHRhcyBkZWwgZGlyZWN0b3Jpby4iICJTcHJpbmciICJEaXJlY3RvcnkiCiAgICAgICAgICAgICAgICAgICAgZGlyZWN0b3J5UHJvamVjdGlvbnMgPSBjb21wb25lbnQgIlByb3llY2Npb25lcyBKREJDIGRlbCBkaXJlY3RvcmlvIiAiSmRiY0NyZWRlbnRpYWxQcm9qZWN0aW9uLCBKZGJjUGVyc29uUHJvamVjdGlvbiB5IEpkYmNHcm91cE1lbWJlcnNoaXBQcm9qZWN0aW9uLiIgIlNwcmluZyBKREJDIiAiRGlyZWN0b3J5IgoKICAgICAgICAgICAgICAgICAgICBhdXRoU2VydmVyID0gY29tcG9uZW50ICJTZXJ2aWRvciBkZSBhdXRvcml6YWNpw7NuIiAiRW5kcG9pbnRzIE9BdXRoIDIuMSB5IE9wZW5JRCBDb25uZWN0LCBpbmNsdWlkb3MgZWwgaW5pY2lvIGRlIHNlc2nDs24gc2lsZW5jaW9zbyBjb24gcHJvbXB0PW5vbmUsIGxvcyByZWZyZXNoIHRva2VucyB5IGVsIGNpZXJyZSBkZSBzZXNpw7NuIGluaWNpYWRvIHBvciBsYSBhcGxpY2FjacOzbi4iICJTcHJpbmcgQXV0aG9yaXphdGlvbiBTZXJ2ZXIiICJJZGVudGl0eVByb3ZpZGVyIgogICAgICAgICAgICAgICAgICAgIHN0YWZmUGFnZXMgPSBjb21wb25lbnQgIlDDoWdpbmFzIGRlIHN0YWZmIiAiRm9ybXVsYXJpbyBkZSBpbmljaW8gZGUgc2VzacOzbiwgYXZpc28gZGUgcmVncmVzbyBhIGxhIGFwbGljYWNpw7NuLCBodWIgZGUgYXBsaWNhY2lvbmVzIHkgY29uZmlybWFjacOzbiBkZWwgY2llcnJlIGRlIHNlc2nDs24sIGVuIGluZ2zDqXMgeSBlc3Bhw7FvbC4iICJTcHJpbmcgTVZDLCBUaHltZWxlYWYiICJJZGVudGl0eVByb3ZpZGVyIgogICAgICAgICAgICAgICAgICAgIHVuaGludGVkTG9nb3V0ID0gY29tcG9uZW50ICJVbmhpbnRlZExvZ291dCB5IFBvc3RMb2dvdXRSZWRpcmVjdCIgIkFjZXB0YW4gZWwgY2llcnJlIGRlIHNlc2nDs24gcXVlIHVuYSBhcGxpY2FjacOzbiBwaWRlIHNpbiBJRCB0b2tlbiwgcXVlIGxhIHBlcnNvbmEgY29uZmlybWEsIHkgdmFsaWRhbiBhIGTDs25kZSB2dWVsdmUuIiAiU3ByaW5nIEF1dGhvcml6YXRpb24gU2VydmVyLCBTcHJpbmcgU2VjdXJpdHkiICJJZGVudGl0eVByb3ZpZGVyIgogICAgICAgICAgICAgICAgICAgIGxvZ2luUHJvdmlkZXIgPSBjb21wb25lbnQgIkRpcmVjdG9yeUF1dGhlbnRpY2F0aW9uUHJvdmlkZXIiICJWZXJpZmljYSBsYXMgY3JlZGVuY2lhbGVzIGRlbCBmb3JtdWxhcmlvIGNvbnRyYSBlbCBkaXJlY3RvcmlvLiIgIlNwcmluZyBTZWN1cml0eSIgIklkZW50aXR5UHJvdmlkZXIiCiAgICAgICAgICAgICAgICAgICAgZWxpZ2liaWxpdHkgPSBjb21wb25lbnQgIkVsaWdpYmlsaXR5VmFsaWRhdG9yIiAiQWRtaXRlIGEgdW5hIHBlcnNvbmEgc29sbyBzaSBzdXMgZ3J1cG9zIHRpZW5lbiB1biByb2wgZW4gbGEgQVBJIHNvbGljaXRhZGEuIiAiU3ByaW5nIEF1dGhvcml6YXRpb24gU2VydmVyIiAiSWRlbnRpdHlQcm92aWRlciIKICAgICAgICAgICAgICAgICAgICB0b2tlbkN1c3RvbWl6ZXIgPSBjb21wb25lbnQgIlN0YWZmVG9rZW5DdXN0b21pemVyIiAiQWdyZWdhIHJvbGVzLCBzY29wZXMgeSBwZXJmaWwgYSBsb3MgdG9rZW5zLiIgIlNwcmluZyBBdXRob3JpemF0aW9uIFNlcnZlciIgIklkZW50aXR5UHJvdmlkZXIiCiAgICAgICAgICAgICAgICAgICAgY2xpZW50UmVwb3NpdG9yeSA9IGNvbXBvbmVudCAiUHJvamVjdGVkUmVnaXN0ZXJlZENsaWVudFJlcG9zaXRvcnkiICJFbnRyZWdhIGxhcyBhcGxpY2FjaW9uZXMgcmVnaXN0cmFkYXMgYWwgc2Vydmlkb3IgZGUgYXV0b3JpemFjacOzbjogY8OzbW8gc2UgYXV0ZW50aWNhbiBzZWfDum4gc3UgdGlwbywgeSBzdXMgZmx1am9zLCBjb24gcmVmcmVzaCB0b2tlbnMgZGUgZHVyYWNpw7NuIGZpamEgcGFyYSBsYXMgcXVlIGluaWNpYW4gc2VzacOzbiBkZSBwZXJzb25hcyB5IGd1YXJkYW4gdW4gc2VjcmV0by4iICJTcHJpbmcgQXV0aG9yaXphdGlvbiBTZXJ2ZXIiICJJZGVudGl0eVByb3ZpZGVyIgogICAgICAgICAgICAgICAgICAgIGdyYW50UHJvamVjdGlvbnMgPSBjb21wb25lbnQgIkpkYmNDbGllbnRQcm9qZWN0aW9uIHkgSmRiY0dyYW50UHJvamVjdGlvbiIgIkxlZW4gYXBsaWNhY2lvbmVzIHJlZ2lzdHJhZGFzLCBzdXMgZmx1am9zLCBzaXN0ZW1hcyB5IGVudG9ybm9zLCByb2xlcyB5IHNjb3Blcy4iICJTcHJpbmcgSkRCQyIgIklkZW50aXR5UHJvdmlkZXIiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBkYiA9IGNvbnRhaW5lciAiQmFzZSBkZSBkYXRvcyBkZSBTdGFmZiIgIlBlcnNvbmFzLCBncnVwb3MsIEFQSSB5IGFwbGljYWNpb25lcyByZWdpc3RyYWRhcy4iICJQb3N0Z3JlU1FMIiAiRGF0YWJhc2UiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGJlbmVmaWNpYXJpb3MgPSBzb2Z0d2FyZVN5c3RlbSAiQmVuZWZpY2lhcmlvcyIgIlJlZ2lzdHJvIGluc3RpdHVjaW9uYWwgZGUgbG9zIGJlbmVmaWNpYXJpb3MgZGVsIHByb2dyYW1hLiIgewogICAgICAgICAgICAgICAgYXBpID0gY29udGFpbmVyICJBUEkgZGUgQmVuZWZpY2lhcmlvcyIgIkNvbnN1bHRhIGRlIGJlbmVmaWNpYXJpb3MgcG9yIGRvY3VtZW50byBsZWdhbCwgZGUgc29sbyBsZWN0dXJhLiIgIkphdmEgMjUsIFNwcmluZyBCb290IDQuMSwgU3ByaW5nIE1vZHVsaXRoIiB7CiAgICAgICAgICAgICAgICAgICAgY29udHJvbGxlciA9IGNvbXBvbmVudCAiQmVuZWZpY2lhcnlDb250cm9sbGVyIiAiRXhwb25lIGxhIHDDoWdpbmEgYSBvdHJvcyBzZXJ2aWNpb3MsIHkgbGEgYsO6c3F1ZWRhIHBvciBkb2N1bWVudG9zIHRhbWJpw6luIGFsIGFnZW50ZSBkZSBjYW1wby4iICJTcHJpbmcgTVZDIiAiUmVnaXN0cnkiCiAgICAgICAgICAgICAgICAgICAgcXVlcmllcyA9IGNvbXBvbmVudCAiQmVuZWZpY2lhcnlRdWVyeVNlcnZpY2UiICJWYWxpZGEgbG9zIGNyaXRlcmlvcyB5IHJlc3BvbmRlIGxhcyBjb25zdWx0YXMgZGVsIHJlZ2lzdHJvLiIgIlNwcmluZyIgIlJlZ2lzdHJ5IgogICAgICAgICAgICAgICAgICAgIHByb2plY3Rpb24gPSBjb21wb25lbnQgIkpkYmNCZW5lZmljaWFyeVByb2plY3Rpb24iICJMZWUgbG9zIGJlbmVmaWNpYXJpb3MgY29uIFNRTC4iICJTcHJpbmcgSkRCQyIgIlJlZ2lzdHJ5IgogICAgICAgICAgICAgICAgICAgIHNlZWRlciA9IGNvbXBvbmVudCAiQmVuZWZpY2lhcnlTZWVkZXIiICJDYXJnYSBsb3MgYmVuZWZpY2lhcmlvcyBkZSBwcnVlYmEgZW4gdW4gcmVnaXN0cm8gdmFjw61vIGFsIGluaWNpYXIuIiAiU3ByaW5nIEJvb3QiICJSZWdpc3RyeSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGRiID0gY29udGFpbmVyICJCYXNlIGRlIGRhdG9zIGRlIEJlbmVmaWNpYXJpb3MiICJEYXRvcyBwZXJzb25hbGVzIGRlIGxvcyBiZW5lZmljaWFyaW9zLiIgIlBvc3RncmVTUUwiICJEYXRhYmFzZSIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgaWEgPSBzb2Z0d2FyZVN5c3RlbSAiTW9kZWxvIGRlIHZpc2nDs24iICJNb2RlbG8gZGUgbGVuZ3VhamUgY29uIHZpc2nDs24sIGRlIHBlc29zIGFiaWVydG9zLCBxdWUgbGVlIGxvcyBjYW1wb3MgY3LDrXRpY29zIGRlIGxhIGZpY2hhIGVzY2FuZWFkYSBwYXJhIHN1IHJldmlzacOzbi4gU2Ugc2lydmUgY29uIHVuYSBBUEkgY29tcGF0aWJsZSBjb24gbGEgZGUgT3BlbkFJLiIKCiAgICAgICAgICAgIGZpbGVTZXJ2ZXIgPSBzb2Z0d2FyZVN5c3RlbSAiRmlsZSBTZXJ2ZXIiICJBbG1hY2VuYW1pZW50byBkZSBhcmNoaXZvcyBmw61zaWNvcyBkZSBsYSBpbnN0aXR1Y2nDs24uIiAiU3RvcmFnZSIKICAgICAgICAgICAgZGJJbnN0aXR1Y2lvbmFsID0gc29mdHdhcmVTeXN0ZW0gIkJhc2UgZGUgRGF0b3MgSW5zdGl0dWNpb25hbCIgIk1vdG9yIGRlIGJhc2UgZGUgZGF0b3MgZsOtc2ljbyBjb21wYXJ0aWRvLCBjb24gZXNxdWVtYXMgbMOzZ2ljb3MgYWlzbGFkb3MgcG9yIHNlcnZpY2lvLiIgIkRhdGFiYXNlIgogICAgICAgIH0KCiAgICAgICAgZXRoZXJldW0gPSBzb2Z0d2FyZVN5c3RlbSAiUmVkIEV0aGVyZXVtIiAiQ2FkZW5hIGRlIGJsb3F1ZXMgcMO6YmxpY2EgZW4gbGEgcXVlIHNndCBhbmNsYSBsYXMgaHVlbGxhcyBkZSBsb3MgUERGIGRlIGxhcyBmaWNoYXMuIgoKICAgICAgICAjIFBlcnNvbmFzCiAgICAgICAgYWdlbnRlIC0+IHNndC5tb3ZpbCAiUmVnaXN0cmEgdGVycmVub3MgeSBlbnbDrWEgZmljaGFzIGNvbiIKICAgICAgICBhc2lzdGVudGUgLT4gc2d0LndlYiAiUmV2aXNhIGZpY2hhcyB5IGNvbnN1bHRhIHRhcmVhcyBjb24iCiAgICAgICAgYWdlbnRlIC0+IHNndC53ZWIgIlJlZ2lzdHJhIHRlcnJlbm9zIHNvYnJlIGVsIG1hcGEsIGNvbnN1bHRhIHN1cyB2aXNpdGFzIGRlIHNlZ3VpbWllbnRvIHkgZW52w61hIGZpY2hhcyBjb24iCiAgICAgICAgYWdlbnRlIC0+IHN0YWZmLmFwaS5zdGFmZlBhZ2VzICJJbmljaWEgc2VzacOzbiB5IGFicmUgc3VzIGFwbGljYWNpb25lcyBlbiIgIkhUVFBTIgogICAgICAgIGFzaXN0ZW50ZSAtPiBzdGFmZi5hcGkuc3RhZmZQYWdlcyAiSW5pY2lhIHNlc2nDs24geSBhYnJlIHN1cyBhcGxpY2FjaW9uZXMgZW4iICJIVFRQUyIKICAgICAgICBwbGFuaWZpY2Fkb3IgLT4gcG9pLndlYiAiUmVnaXN0cmEgcGxhbmVzIHkgY29uc3VsdGEgc3UgYXZhbmNlIGNvbiIKICAgICAgICBhc2lzdGVudGUgLT4gcG9pLndlYiAiQ29uc3VsdGEgbG9zIHBsYW5lcyB5IHN1IGF2YW5jZSBjb24iCiAgICAgICAgcGxhbmlmaWNhZG9yIC0+IHN0YWZmLmFwaS5zdGFmZlBhZ2VzICJJbmljaWEgc2VzacOzbiB5IGFicmUgc3VzIGFwbGljYWNpb25lcyBlbiIgIkhUVFBTIgoKICAgICAgICAjIENvbnRlbmVkb3JlcyBkZSBTR1QKICAgICAgICBzZ3QubW92aWwgLT4gc2d0LmFwaS5mc0NvbnRyb2xsZXIgIkVudsOtYSBmaWNoYXMiICJKU09OL0hUVFBTIgogICAgICAgIHNndC5tb3ZpbCAtPiBzZ3QuYXBpLnBsb3RDb250cm9sbGVyICJSZWdpc3RyYSB5IGNvbnN1bHRhIHRlcnJlbm9zIiAiSlNPTi9IVFRQUyIKICAgICAgICBzZ3QubW92aWwgLT4gc2d0LnNjYW5zICJTdWJlIGVsIFBERiBjb24gdW4gZW5sYWNlIGZpcm1hZG8iICJIVFRQUyIKICAgICAgICBzZ3Qud2ViIC0+IHNndC5iZmYuYmZmU3RhdGljICJEZXNjYXJnYSBzdXMgYXJjaGl2b3MgZGUiICJIVFRQUyIKICAgICAgICBzZ3Qud2ViIC0+IHNndC5iZmYuYmZmU2Vzc2lvbiAiSW5pY2lhIHkgY2llcnJhIHNlc2nDs24sIHkgY29uc3VsdGEgcXVpw6luIGVzIGxhIHBlcnNvbmEgY29uIiAiSFRUUFMsIGNvb2tpZSBkZSBzZXNpw7NuIgogICAgICAgIHNndC53ZWIgLT4gc2d0LmJmZi5iZmZQcm94eSAiTGxhbWEgYSBsYXMgQVBJIGNvbiIgIkpTT04vSFRUUFMsIGNvb2tpZSBkZSBzZXNpw7NuIgogICAgICAgIHNndC53ZWIgLT4gc2d0LnNjYW5zICJTdWJlIHkgZGVzY2FyZ2EgZWwgUERGIGNvbiB1biBlbmxhY2UgZmlybWFkbyIgIkhUVFBTIgogICAgICAgIHNndC5tb3ZpbCAtPiBzdGFmZi5hcGkuYXV0aFNlcnZlciAiT2J0aWVuZSBlbCB0b2tlbiBkZSBsYSBwZXJzb25hIiAiT3BlbklEIENvbm5lY3QsIFBLQ0UiCgogICAgICAgICMgQkZGIGRlIFNHVAogICAgICAgIHNndC5iZmYuYmZmU2Vzc2lvbiAtPiBzZ3QuYmZmLmJmZlN0YWZmICJJbmljaWEgc2VzacOzbiB5IG9idGllbmUgbG9zIHRva2VucyBkZSBsYSBwZXJzb25hIGNvbiIKICAgICAgICBzZ3QuYmZmLmJmZlNlc3Npb24gLT4gc2d0LmJmZi5iZmZTZXNzaW9ucyAiQWJyZSwgbGVlIHkgY2llcnJhIHNlc2lvbmVzIGVuIgogICAgICAgIHNndC5iZmYuYmZmUHJveHkgLT4gc2d0LmJmZi5iZmZTZXNzaW9ucyAiTGVlIGxvcyB0b2tlbnMgZGUgbGEgcGVyc29uYSBkZSIKICAgICAgICBzZ3QuYmZmLmJmZlByb3h5IC0+IHNndC5iZmYuYmZmU3RhZmYgIlJlbnVldmEgZWwgdG9rZW4gcG9yIHZlbmNlciBjb24iCiAgICAgICAgc2d0LmJmZi5iZmZTdGFmZiAtPiBzdGFmZi5hcGkuYXV0aFNlcnZlciAiSW5pY2lhIHNlc2nDs24gZGUgbGEgcGVyc29uYSwgY2FuamVhIGPDs2RpZ29zIHkgcmVudWV2YSB0b2tlbnMiICJPcGVuSUQgQ29ubmVjdCwgUEtDRSwgcmVmcmVzaCB0b2tlbiIKICAgICAgICBzZ3QuYmZmLmJmZlByb3h5IC0+IHNndC5hcGkuZnNDb250cm9sbGVyICJMaXN0YSwgcmV2aXNhIHkgcmVhc2lnbmEgZmljaGFzIiAiSlNPTi9IVFRQUyIKICAgICAgICBzZ3QuYmZmLmJmZlByb3h5IC0+IHNndC5hcGkucGxvdENvbnRyb2xsZXIgIkNvbnN1bHRhIGxvcyB0ZXJyZW5vcyBkZWwgbWFwYSB5IHJlZ2lzdHJhIHRlcnJlbm9zIiAiSlNPTi9IVFRQUyIKICAgICAgICBzZ3QuYmZmLmJmZlByb3h5IC0+IGJlbmVmaWNpYXJpb3MuYXBpLmNvbnRyb2xsZXIgIkJ1c2NhIGFsIGJlbmVmaWNpYXJpbyBwb3IgZG9jdW1lbnRvIiAiSlNPTi9IVFRQUyIKICAgICAgICBzZ3QuYmZmLmJmZlByb3h5IC0+IHBvaS5hcGkuZm9sbG93VXBDb250cm9sbGVyICJMaXN0YSB5IGxlZSBsb3Mgc2VndWltaWVudG9zIGRlIGxhIHBlcnNvbmEgY29tbyBtaWVtYnJvIiAiSlNPTi9IVFRQUyIKICAgICAgICBzZ3QuYmZmLmJmZlByb3h5IC0+IHBvaS5hcGkudGFza0NvbnRyb2xsZXIgIkNvbnN1bHRhIHkgZGVmaW5lIHRhcmVhcyIgIkpTT04vSFRUUFMiICJQbGFuaWZpY2FkbyIKCiAgICAgICAgIyBNb25pdG9yaW5nCiAgICAgICAgc2d0LmFwaS5mc0NvbnRyb2xsZXIgLT4gc2d0LmFwaS5mc0NvbW1hbmRzICJFbnbDrWEgY29tYW5kb3MgYSIKICAgICAgICBzZ3QuYXBpLmZzQ29udHJvbGxlciAtPiBzZ3QuYXBpLmZzUXVlcmllcyAiQ29uc3VsdGEiCiAgICAgICAgc2d0LmFwaS5mc0V2ZW50cyAtPiBzZ3QuYXBpLmZzQ29tbWFuZHMgIkVudsOtYSBjb21hbmRvcyBhIgogICAgICAgIHNndC5hcGkuZnNDb21tYW5kcyAtPiBzZ3QuYXBpLmZzRG9tYWluICJFamVjdXRhIGxhcyByZWdsYXMgZGUiCiAgICAgICAgc2d0LmFwaS5mc0NvbW1hbmRzIC0+IHNndC5hcGkuZnNSZXBvc2l0b3J5ICJDYXJnYSB5IGd1YXJkYSBmaWNoYXMgY29uIgogICAgICAgIHNndC5hcGkuZnNDb21tYW5kcyAtPiBzZ3QuYXBpLnNjYW5BZGFwdGVycyAiVmVyaWZpY2EgZWwgUERGIHN1YmlkbyB5IHRvbWEgc3UgaHVlbGxhIGNvbiIKICAgICAgICBzZ3QuYXBpLmZzQ29tbWFuZHMgLT4gc2d0LmFwaS50YXNrTGVkZ2VyICJJbmZvcm1hIGVudHJlZ2FzIHkgcmV2aXNpb25lcyBjb24iCiAgICAgICAgc2d0LmFwaS5mc1F1ZXJpZXMgLT4gc2d0LmFwaS5mc1Byb2plY3Rpb24gIkxlZSBmaWNoYXMgY29uIgogICAgICAgIHNndC5hcGkuZnNRdWVyaWVzIC0+IHNndC5hcGkuc2NhbkFkYXB0ZXJzICJPYnRpZW5lIGVubGFjZXMgZmlybWFkb3MgeSBsYSBodWVsbGEgYWN0dWFsIGRlbCBQREYgZGUiCiAgICAgICAgc2d0LmFwaS5mc1JlcG9zaXRvcnkgLT4gc2d0LmFwaS5mc0V2ZW50cyAiUHVibGljYSBsb3MgZXZlbnRvcyBkZWwgYWdyZWdhZG8gcGFyYSIgIlNwcmluZyBNb2R1bGl0aCIKICAgICAgICBzZ3QuYXBpLmZzUmVwb3NpdG9yeSAtPiBzZ3QuZGIgIkxlZSB5IGVzY3JpYmUiICJKUEEvSkRCQyIKICAgICAgICBzZ3QuYXBpLmZzUHJvamVjdGlvbiAtPiBzZ3QuZGIgIkxlZSIgIkpEQkMiCiAgICAgICAgc2d0LmFwaS5zY2FuQWRhcHRlcnMgLT4gc2d0LnNjYW5zICJDb25zdWx0YSB5IGZpcm1hIGVubGFjZXMiICJTMyBBUEkiCiAgICAgICAgc2d0LmFwaS50YXNrTGVkZ2VyIC0+IHNndC5hcGkuc2VydmljZVRva2VucyAiT2J0aWVuZSBzdSB0b2tlbiBkZSIKICAgICAgICBzZ3QuYXBpLnRhc2tMZWRnZXIgLT4gcG9pLmFwaS50YXNrQ29udHJvbGxlciAiUmVnaXN0cmEgZW50cmVnYXMsIGNvbXBsZXRhLCByZWFicmUgeSByZWFzaWduYSB0YXJlYXMiICJKU09OL0hUVFBTIgogICAgICAgIHNndC5hcGkuZnNDb21tYW5kcyAtPiBzZ3QuYXBpLnJlYWRlciAiTGVlIGVsIFBERiBjb24iCiAgICAgICAgc2d0LmFwaS5yZWFkZXIgLT4gc2d0LnNjYW5zICJEZXNjYXJnYSBlbCBQREYiICJTMyBBUEkiCiAgICAgICAgc2d0LmFwaS5yZWFkZXIgLT4gaWEgIkVudsOtYSBsYXMgcHJpbWVyYXMgcMOhZ2luYXMgZGVsIFBERiB5IHJlY2liZSBzdXMgY2FtcG9zIiAiSlNPTi9IVFRQUywgY2hhdCBjb21wbGV0aW9ucyBkZSBPcGVuQUkiCiAgICAgICAgc2d0LmFwaS5mc1F1ZXJpZXMgLT4gc2d0LmFwaS5maW5nZXJwcmludFRyZWUgIlJlY29uc3RydXllIGxhIHJhw616IGRlbCBsb3RlIGNvbiIKICAgICAgICBzZ3QuYXBpLmZzUXVlcmllcyAtPiBzZ3QuYXBpLmJsb2NrY2hhaW5DbGllbnQgIkxlZSBsYSByYcOteiByZWdpc3RyYWRhIGVuIGxhIGNhZGVuYSBjb24iCiAgICAgICAgc2d0LmFwaS5hbmNob3JTY2hlZHVsZSAtPiBzZ3QuYXBpLmFuY2hvclF1ZXJpZXMgIkNvbnN1bHRhIGxhcyBodWVsbGFzIHBlbmRpZW50ZXMgZW4iCiAgICAgICAgc2d0LmFwaS5hbmNob3JTY2hlZHVsZSAtPiBzZ3QuYXBpLmFuY2hvckNvbW1hbmRzICJFbnbDrWEgY29tYW5kb3MgYSIKICAgICAgICBzZ3QuYXBpLmFuY2hvckNvbW1hbmRzIC0+IHNndC5hcGkuZnNEb21haW4gIkVqZWN1dGEgbGFzIHJlZ2xhcyBkZSIKICAgICAgICBzZ3QuYXBpLmFuY2hvckNvbW1hbmRzIC0+IHNndC5hcGkuYW5jaG9yUGVyc2lzdGVuY2UgIkNhcmdhIHkgZ3VhcmRhIGxvdGVzIGNvbiIKICAgICAgICBzZ3QuYXBpLmFuY2hvckNvbW1hbmRzIC0+IHNndC5hcGkuZmluZ2VycHJpbnRUcmVlICJDYWxjdWxhIGxhIHJhw616IGRlbCBsb3RlIGNvbiIKICAgICAgICBzZ3QuYXBpLmFuY2hvckNvbW1hbmRzIC0+IHNndC5hcGkuYmxvY2tjaGFpbkNsaWVudCAiRW52w61hIGxhIHJhw616IHkgY29uc3VsdGEgc3UgdHJhbnNhY2Npw7NuIGNvbiIKICAgICAgICBzZ3QuYXBpLmFuY2hvclF1ZXJpZXMgLT4gc2d0LmFwaS5hbmNob3JQZXJzaXN0ZW5jZSAiTGVlIGxhcyBodWVsbGFzIHBlbmRpZW50ZXMgY29uIgogICAgICAgIHNndC5hcGkuYW5jaG9yUGVyc2lzdGVuY2UgLT4gc2d0LmRiICJMZWUgeSBlc2NyaWJlIiAiSlBBL0pEQkMiCiAgICAgICAgc2d0LmFwaS5ibG9ja2NoYWluQ2xpZW50IC0+IGV0aGVyZXVtICJFbnbDrWEgdHJhbnNhY2Npb25lcyB5IGxlZSBzdSBlc3RhZG8geSBzdXMgZGF0b3MiICJKU09OLVJQQy9IVFRQUyIKCiAgICAgICAgIyBQbG90cwogICAgICAgIHNndC5hcGkucGxvdENvbnRyb2xsZXIgLT4gc2d0LmFwaS5wbG90Q29tbWFuZHMgIkVudsOtYSBjb21hbmRvcyBhIgogICAgICAgIHNndC5hcGkucGxvdENvbnRyb2xsZXIgLT4gc2d0LmFwaS5wbG90UXVlcmllcyAiQ29uc3VsdGEiCiAgICAgICAgc2d0LmFwaS5wbG90Q29tbWFuZHMgLT4gc2d0LmFwaS5wbG90RG9tYWluICJFamVjdXRhIGxhcyByZWdsYXMgZGUiCiAgICAgICAgc2d0LmFwaS5wbG90Q29tbWFuZHMgLT4gc2d0LmFwaS5wbG90UmVwb3NpdG9yeSAiQ2FyZ2EgdmVjaW5vcyB5IGd1YXJkYSB0ZXJyZW5vcyBjb24iCiAgICAgICAgc2d0LmFwaS5wbG90Q29tbWFuZHMgLT4gc2d0LmFwaS5wbG90R2VvbWV0cnkgIk1pZGUgc3VwZXJwb3NpY2lvbmVzIGNvbiIKICAgICAgICBzZ3QuYXBpLnBsb3RDb21tYW5kcyAtPiBzZ3QuYXBpLnBsb3REaXN0cmljdHMgIk9idGllbmUgZWwgZGlzdHJpdG8gZGVsIHRlcnJlbm8gY29uIgogICAgICAgIHNndC5hcGkucGxvdERpc3RyaWN0cyAtPiBzZ3QuZGIgIkxlZSBsb3MgbMOtbWl0ZXMgZGlzdHJpdGFsZXMiICJKREJDLCBQb3N0R0lTIgogICAgICAgIHNndC5hcGkucGxvdFF1ZXJpZXMgLT4gc2d0LmFwaS5wbG90UHJvamVjdGlvbiAiTGVlIHRlcnJlbm9zIGNvbiIKICAgICAgICBzZ3QuYXBpLnBsb3RSZXBvc2l0b3J5IC0+IHNndC5kYiAiTGVlIHkgZXNjcmliZSIgIkpQQSwgUG9zdEdJUyIKICAgICAgICBzZ3QuYXBpLnBsb3RQcm9qZWN0aW9uIC0+IHNndC5kYiAiTGVlIiAiSkRCQywgUG9zdEdJUyIKCiAgICAgICAgIyBQZW9wbGUKICAgICAgICBzZ3QuYXBpLnBlb3BsZUFwaSAtPiBzZ3QuYXBpLnBlb3BsZVF1ZXJpZXMgIkNvbnN1bHRhIgogICAgICAgIHNndC5hcGkucGVvcGxlUXVlcmllcyAtPiBzZ3QuYXBpLmJlbmVmaWNpYXJ5Q2xpZW50ICJCdXNjYSBiZW5lZmljaWFyaW9zIGNvbiIKICAgICAgICBzZ3QuYXBpLnBlb3BsZVF1ZXJpZXMgLT4gc2d0LmFwaS5wZXJzb25DbGllbnQgIkJ1c2NhIHBlcnNvbmFsIGNvbiIKICAgICAgICBzZ3QuYXBpLmJlbmVmaWNpYXJ5Q2xpZW50IC0+IHNndC5hcGkuc2VydmljZVRva2VucyAiT2J0aWVuZSBzdSB0b2tlbiBkZSIKICAgICAgICBzZ3QuYXBpLnBlcnNvbkNsaWVudCAtPiBzZ3QuYXBpLnNlcnZpY2VUb2tlbnMgIk9idGllbmUgc3UgdG9rZW4gZGUiCiAgICAgICAgc2d0LmFwaS5iZW5lZmljaWFyeUNsaWVudCAtPiBiZW5lZmljaWFyaW9zLmFwaS5jb250cm9sbGVyICJCdXNjYSBiZW5lZmljaWFyaW9zIHBvciBkb2N1bWVudG8iICJKU09OL0hUVFBTIgogICAgICAgIHNndC5hcGkucGVyc29uQ2xpZW50IC0+IHN0YWZmLmFwaS5wZXJzb25Db250cm9sbGVyICJCdXNjYSBwZXJzb25hcyBwb3IgaWRlbnRpZGFkIiAiSlNPTi9IVFRQUyIKICAgICAgICBzZ3QuYXBpLnNlcnZpY2VUb2tlbnMgLT4gc3RhZmYuYXBpLmF1dGhTZXJ2ZXIgIk9idGllbmUgdG9rZW5zIGRlIHNlcnZpY2lvIiAiT0F1dGggMi4xIGNsaWVudCBjcmVkZW50aWFscyIKCiAgICAgICAgIyBQT0kgd2ViCiAgICAgICAgcG9pLndlYiAtPiBwb2kuYmZmICJJbmljaWEgeSBjaWVycmEgc2VzacOzbiwgeSBsbGFtYSBhIGxhIEFQSSBkZSBQT0kgY29uIiAiSlNPTi9IVFRQUywgY29va2llIGRlIHNlc2nDs24iCiAgICAgICAgcG9pLmJmZiAtPiBzdGFmZi5hcGkuYXV0aFNlcnZlciAiSW5pY2lhIHNlc2nDs24gZGUgbGEgcGVyc29uYSwgY2FuamVhIGPDs2RpZ29zIHkgcmVudWV2YSB0b2tlbnMiICJPcGVuSUQgQ29ubmVjdCwgUEtDRSwgcmVmcmVzaCB0b2tlbiIKICAgICAgICBwb2kuYmZmIC0+IHBvaS5hcGkucGxhbkNvbnRyb2xsZXIgIkxpc3RhIHkgcmVnaXN0cmEgcGxhbmVzIiAiSlNPTi9IVFRQUyIKCiAgICAgICAgIyBQbGFubmluZwogICAgICAgIHBvaS5hcGkucGxhbkNvbnRyb2xsZXIgLT4gcG9pLmFwaS5wbGFuQ29tbWFuZHMgIkVudsOtYSBjb21hbmRvcyBhIgogICAgICAgIHBvaS5hcGkucGxhbkNvbnRyb2xsZXIgLT4gcG9pLmFwaS5wbGFuUXVlcmllcyAiQ29uc3VsdGEiCiAgICAgICAgcG9pLmFwaS50YXNrQ29udHJvbGxlciAtPiBwb2kuYXBpLnRhc2tDb21tYW5kcyAiRW52w61hIGNvbWFuZG9zIGEiCiAgICAgICAgcG9pLmFwaS50YXNrQ29udHJvbGxlciAtPiBwb2kuYXBpLnRhc2tRdWVyaWVzICJDb25zdWx0YSIKICAgICAgICBwb2kuYXBpLmZvbGxvd1VwQ29udHJvbGxlciAtPiBwb2kuYXBpLnRhc2tDb21tYW5kcyAiRW52w61hIGNvbWFuZG9zIGEiCiAgICAgICAgcG9pLmFwaS5mb2xsb3dVcENvbnRyb2xsZXIgLT4gcG9pLmFwaS50YXNrUXVlcmllcyAiQ29uc3VsdGEiCiAgICAgICAgcG9pLmFwaS5mb2xsb3dVcENvbnRyb2xsZXIgLT4gcG9pLmFwaS5wbGFuUXVlcmllcyAiQ29uc3VsdGEiCiAgICAgICAgcG9pLmFwaS5wbGFuQ29tbWFuZHMgLT4gcG9pLmFwaS5kb21haW4gIkVqZWN1dGEgbGFzIHJlZ2xhcyBkZSIKICAgICAgICBwb2kuYXBpLnRhc2tDb21tYW5kcyAtPiBwb2kuYXBpLmRvbWFpbiAiRWplY3V0YSBsYXMgcmVnbGFzIGRlIgogICAgICAgIHBvaS5hcGkucGxhbkNvbW1hbmRzIC0+IHBvaS5hcGkucmVwb3NpdG9yaWVzICJDYXJnYSB5IGd1YXJkYSBwbGFuZXMgY29uIgogICAgICAgIHBvaS5hcGkudGFza0NvbW1hbmRzIC0+IHBvaS5hcGkucmVwb3NpdG9yaWVzICJDYXJnYSB5IGd1YXJkYSB0YXJlYXMgY29uIgogICAgICAgIHBvaS5hcGkucGxhblF1ZXJpZXMgLT4gcG9pLmFwaS5wcm9qZWN0aW9ucyAiTGVlIHBsYW5lcyBjb24iCiAgICAgICAgcG9pLmFwaS50YXNrUXVlcmllcyAtPiBwb2kuYXBpLnByb2plY3Rpb25zICJMZWUgdGFyZWFzIGNvbiIKICAgICAgICBwb2kuYXBpLnJlcG9zaXRvcmllcyAtPiBwb2kuZGIgIkxlZSB5IGVzY3JpYmUiICJKUEEvSkRCQyIKICAgICAgICBwb2kuYXBpLnJlcG9zaXRvcmllcyAtPiBwb2kuYXBpLnRhc2tFdmVudHMgIlB1YmxpY2EgbG9zIGV2ZW50b3MgZGUgbGFzIHRhcmVhcyBwYXJhIiAiU3ByaW5nIE1vZHVsaXRoIgogICAgICAgIHBvaS5hcGkudGFza0V2ZW50cyAtPiBwb2kuYXBpLnBsYW5Db21tYW5kcyAiRW52w61hIGNvbWFuZG9zIGEiCiAgICAgICAgcG9pLmFwaS5wcm9qZWN0aW9ucyAtPiBwb2kuZGIgIkxlZSIgIkpEQkMiCiAgICAgICAgcG9pLmFwaSAtPiBzdGFmZi5hcGkuYXV0aFNlcnZlciAiVmFsaWRhIHRva2VucyBjb24gbGEgY2xhdmUgcHVibGljYWRhIHBvciIgIkpXS1MiCgogICAgICAgICMgRGlyZWN0b3J5CiAgICAgICAgc3RhZmYuYXBpLnBlcnNvbkNvbnRyb2xsZXIgLT4gc3RhZmYuYXBpLmRpcmVjdG9yeVF1ZXJpZXMgIkNvbnN1bHRhIgogICAgICAgIHN0YWZmLmFwaS5kaXJlY3RvcnlBcGkgLT4gc3RhZmYuYXBpLmRpcmVjdG9yeVF1ZXJpZXMgIkNvbnN1bHRhIgogICAgICAgIHN0YWZmLmFwaS5kaXJlY3RvcnlRdWVyaWVzIC0+IHN0YWZmLmFwaS5kaXJlY3RvcnlQcm9qZWN0aW9ucyAiTGVlIGNvbiIKICAgICAgICBzdGFmZi5hcGkuZGlyZWN0b3J5UHJvamVjdGlvbnMgLT4gc3RhZmYuZGIgIkxlZSIgIkpEQkMiCgogICAgICAgICMgSWRlbnRpdHkgUHJvdmlkZXIKICAgICAgICBzdGFmZi5hcGkuYXV0aFNlcnZlciAtPiBzdGFmZi5hcGkuc3RhZmZQYWdlcyAiRW52w61hIGFsIG5hdmVnYWRvciBzaW4gc2VzacOzbiBhbCBmb3JtdWxhcmlvIGRlIgogICAgICAgIHN0YWZmLmFwaS5zdGFmZlBhZ2VzIC0+IHN0YWZmLmFwaS5sb2dpblByb3ZpZGVyICJBdXRlbnRpY2EgZWwgZm9ybXVsYXJpbyBjb24iCiAgICAgICAgc3RhZmYuYXBpLnN0YWZmUGFnZXMgLT4gc3RhZmYuYXBpLmdyYW50UHJvamVjdGlvbnMgIkxlZSBsYSBhcGxpY2FjacOzbiBxdWUgcGlkZSBlbCBpbmljaW8gZGUgc2VzacOzbiB5IGxhcyBxdWUgbGEgcGVyc29uYSBwdWVkZSBhYnJpciBkZSIKICAgICAgICBzdGFmZi5hcGkuc3RhZmZQYWdlcyAtPiBzdGFmZi5hcGkuZGlyZWN0b3J5QXBpICJMZWUgZWwgcGVyZmlsIHkgbG9zIGdydXBvcyBkZSBsYSBwZXJzb25hIGNvbiIKICAgICAgICBzdGFmZi5hcGkuYXV0aFNlcnZlciAtPiBzdGFmZi5hcGkuZWxpZ2liaWxpdHkgIlZhbGlkYSBlbCBhY2Nlc28gY29uIgogICAgICAgIHN0YWZmLmFwaS5hdXRoU2VydmVyIC0+IHN0YWZmLmFwaS50b2tlbkN1c3RvbWl6ZXIgIkFybWEgbG9zIHRva2VucyBjb24iCiAgICAgICAgc3RhZmYuYXBpLmF1dGhTZXJ2ZXIgLT4gc3RhZmYuYXBpLmNsaWVudFJlcG9zaXRvcnkgIkJ1c2NhIGFwbGljYWNpb25lcyByZWdpc3RyYWRhcyBlbiIKICAgICAgICBzdGFmZi5hcGkuYXV0aFNlcnZlciAtPiBzdGFmZi5hcGkudW5oaW50ZWRMb2dvdXQgIkF0aWVuZGUgZWwgY2llcnJlIGRlIHNlc2nDs24gc2luIElEIHRva2VuIGNvbiIKICAgICAgICBzdGFmZi5hcGkudW5oaW50ZWRMb2dvdXQgLT4gc3RhZmYuYXBpLnN0YWZmUGFnZXMgIlBpZGUgYSBsYSBwZXJzb25hIHF1ZSBjb25maXJtZSBlbCBjaWVycmUgZGUgc2VzacOzbiBlbiIKICAgICAgICBzdGFmZi5hcGkudW5oaW50ZWRMb2dvdXQgLT4gc3RhZmYuYXBpLmNsaWVudFJlcG9zaXRvcnkgIlZhbGlkYSBsYSBhcGxpY2FjacOzbiB5IHN1IFVSSSBkZSB2dWVsdGEgY29uIgogICAgICAgIHN0YWZmLmFwaS5sb2dpblByb3ZpZGVyIC0+IHN0YWZmLmFwaS5kaXJlY3RvcnlBcGkgIlZlcmlmaWNhIGNyZWRlbmNpYWxlcyBjb24iCiAgICAgICAgc3RhZmYuYXBpLmVsaWdpYmlsaXR5IC0+IHN0YWZmLmFwaS5kaXJlY3RvcnlBcGkgIkxpc3RhIGxvcyBncnVwb3MgZGUgbGEgcGVyc29uYSBjb24iCiAgICAgICAgc3RhZmYuYXBpLmVsaWdpYmlsaXR5IC0+IHN0YWZmLmFwaS5ncmFudFByb2plY3Rpb25zICJMZWUgcm9sZXMgZGUiCiAgICAgICAgc3RhZmYuYXBpLnRva2VuQ3VzdG9taXplciAtPiBzdGFmZi5hcGkuZGlyZWN0b3J5QXBpICJMZWUgcGVyZmlsIHkgZ3J1cG9zIGNvbiIKICAgICAgICBzdGFmZi5hcGkudG9rZW5DdXN0b21pemVyIC0+IHN0YWZmLmFwaS5ncmFudFByb2plY3Rpb25zICJMZWUgcm9sZXMgeSBzY29wZXMgZGUiCiAgICAgICAgc3RhZmYuYXBpLmNsaWVudFJlcG9zaXRvcnkgLT4gc3RhZmYuYXBpLmdyYW50UHJvamVjdGlvbnMgIkxlZSBhcGxpY2FjaW9uZXMgZGUiCiAgICAgICAgc3RhZmYuYXBpLmdyYW50UHJvamVjdGlvbnMgLT4gc3RhZmYuZGIgIkxlZSIgIkpEQkMiCgogICAgICAgICMgQmVuZWZpY2lhcmlvcwogICAgICAgIGJlbmVmaWNpYXJpb3MuYXBpLmNvbnRyb2xsZXIgLT4gYmVuZWZpY2lhcmlvcy5hcGkucXVlcmllcyAiQ29uc3VsdGEiCiAgICAgICAgYmVuZWZpY2lhcmlvcy5hcGkucXVlcmllcyAtPiBiZW5lZmljaWFyaW9zLmFwaS5wcm9qZWN0aW9uICJMZWUgYmVuZWZpY2lhcmlvcyBjb24iCiAgICAgICAgYmVuZWZpY2lhcmlvcy5hcGkucHJvamVjdGlvbiAtPiBiZW5lZmljaWFyaW9zLmRiICJMZWUiICJKREJDIgogICAgICAgIGJlbmVmaWNpYXJpb3MuYXBpLnNlZWRlciAtPiBiZW5lZmljaWFyaW9zLmRiICJDYXJnYSBsb3MgYmVuZWZpY2lhcmlvcyBkZSBwcnVlYmEgZW4iICJKREJDIgogICAgICAgIGJlbmVmaWNpYXJpb3MuYXBpIC0+IHN0YWZmLmFwaS5hdXRoU2VydmVyICJWYWxpZGEgdG9rZW5zIGNvbiBsYSBjbGF2ZSBwdWJsaWNhZGEgcG9yIiAiSldLUyIKICAgICAgICBzZ3QuYXBpIC0+IHN0YWZmLmFwaS5hdXRoU2VydmVyICJWYWxpZGEgdG9rZW5zIGNvbiBsYSBjbGF2ZSBwdWJsaWNhZGEgcG9yIiAiSldLUyIKCiAgICAgICAgIyBJbmZyYWVzdHJ1Y3R1cmEgaW5zdGl0dWNpb25hbAogICAgICAgIHNndCAtPiBmaWxlU2VydmVyICJHdWFyZGEgbG9zIFBERiBlc2NhbmVhZG9zIGRlIGxhcyBmaWNoYXMgZW4iICJTMyBBUEkiCiAgICAgICAgc2d0IC0+IGRiSW5zdGl0dWNpb25hbCAiTGVlIHkgZXNjcmliZSB0ZXJyZW5vcyB5IGZpY2hhcyBlbiBzdSBlc3F1ZW1hIGRlIiAiSkRCQyIKICAgICAgICBwb2kgLT4gZGJJbnN0aXR1Y2lvbmFsICJMZWUgeSBlc2NyaWJlIHBsYW5lcyB5IHRhcmVhcyBlbiBzdSBlc3F1ZW1hIGRlIiAiSkRCQyIKICAgICAgICBzdGFmZiAtPiBkYkluc3RpdHVjaW9uYWwgIkxlZSBwZXJzb25hcyB5IGFwbGljYWNpb25lcyBlbiBzdSBlc3F1ZW1hIGRlIiAiSkRCQyIKICAgICAgICBiZW5lZmljaWFyaW9zIC0+IGRiSW5zdGl0dWNpb25hbCAiTGVlIGJlbmVmaWNpYXJpb3MgZW4gc3UgZXNxdWVtYSBkZSIgIkpEQkMiCgogICAgICAgIHByb2QgPSBkZXBsb3ltZW50RW52aXJvbm1lbnQgIlByb2R1Y2Npw7NuIiB7CiAgICAgICAgICAgIG9ucHJlbSA9IGRlcGxveW1lbnROb2RlICJJbmZyYWVzdHJ1Y3R1cmEgb24tcHJlbWlzZSIgIlNlcnZpZG9yZXMgZGUgbGEgaW5zdGl0dWNpw7NuOyBsb3MgZGF0b3MgZGUgYmVuZWZpY2lhcmlvcyBubyBzYWxlbiBkZSBlbGxhLiIgIkNlbnRybyBkZSBkYXRvcyBpbnN0aXR1Y2lvbmFsIiB7CiAgICAgICAgICAgICAgICBhcHAgPSBkZXBsb3ltZW50Tm9kZSAiU2Vydmlkb3IgZGUgYXBsaWNhY2lvbmVzIiAiRWplY3V0YSBsYXMgQVBJIGRlIGxhIHNvbHVjacOzbi4iICJMaW51eCIgewogICAgICAgICAgICAgICAgICAgIHByb3h5ID0gaW5mcmFzdHJ1Y3R1cmVOb2RlICJOZ2lueCIgIlByb3h5IGludmVyc28geSBiYWxhbmNlYWRvciBkZSBjYXJnYSBoYWNpYSBsYXMgaW5zdGFuY2lhcyBkZSBjYWRhIEFQSS4iICJOZ2lueCIKICAgICAgICAgICAgICAgICAgICBzZ3RKdm0gPSBkZXBsb3ltZW50Tm9kZSAiSlZNIGRlIFNHVCIgIkluc3RhbmNpYXMgZGUgbGEgQVBJIGRlIFNHVCwgY2FkYSB1bmEgY29uIHN1IFRvbWNhdCBlbWJlYmlkby4iICJKYXZhIDI1IiAiIiAzIHsKICAgICAgICAgICAgICAgICAgICAgICAgc2d0QXBpID0gY29udGFpbmVySW5zdGFuY2Ugc2d0LmFwaQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICBwb2lKdm0gPSBkZXBsb3ltZW50Tm9kZSAiSlZNIGRlIFBPSSIgIkluc3RhbmNpYSBkZSBsYSBBUEkgZGUgUE9JLiIgIkphdmEgMjUiIHsKICAgICAgICAgICAgICAgICAgICAgICAgcG9pQXBpID0gY29udGFpbmVySW5zdGFuY2UgcG9pLmFwaQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICBzdGFmZkp2bSA9IGRlcGxveW1lbnROb2RlICJKVk0gZGUgU3RhZmYiICJJbnN0YW5jaWEgZGUgbGEgQVBJIGRlIFN0YWZmLiIgIkphdmEgMjUiIHsKICAgICAgICAgICAgICAgICAgICAgICAgc3RhZmZBcGkgPSBjb250YWluZXJJbnN0YW5jZSBzdGFmZi5hcGkKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgYmVuZWZpY2lhcmlvc0p2bSA9IGRlcGxveW1lbnROb2RlICJKVk0gZGUgQmVuZWZpY2lhcmlvcyIgIkluc3RhbmNpYSBkZSBsYSBBUEkgZGUgQmVuZWZpY2lhcmlvcy4iICJKYXZhIDI1IiB7CiAgICAgICAgICAgICAgICAgICAgICAgIGJlbmVmaWNpYXJpb3NBcGkgPSBjb250YWluZXJJbnN0YW5jZSBiZW5lZmljaWFyaW9zLmFwaQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGRhdGEgPSBkZXBsb3ltZW50Tm9kZSAiU2Vydmlkb3IgZGUgYmFzZSBkZSBkYXRvcyIgIkFsb2phIGxhcyBiYXNlcyBkZSBkYXRvcyBkZSBjYWRhIHNlcnZpY2lvLiIgIkxpbnV4IiB7CiAgICAgICAgICAgICAgICAgICAgcG9vbGVyID0gaW5mcmFzdHJ1Y3R1cmVOb2RlICJQZ0JvdW5jZXIiICJBZ3J1cGEgbGFzIGNvbmV4aW9uZXMgZGUgbGFzIGluc3RhbmNpYXMgZW4gbW9kbyB0cmFuc2FjY2nDs24uIiAiUGdCb3VuY2VyIgogICAgICAgICAgICAgICAgICAgIHBvc3RncmVzID0gZGVwbG95bWVudE5vZGUgIlBvc3RncmVTUUwiICJVbmEgYmFzZSBkZSBkYXRvcyBwb3Igc2VydmljaW8sIGNvbiByb2xlcyBzZXBhcmFkb3MgcGFyYSBtaWdyYWNpb25lcyB5IGVqZWN1Y2nDs24uIiAiUG9zdGdyZVNRTCIgewogICAgICAgICAgICAgICAgICAgICAgICBzZ3REYiA9IGNvbnRhaW5lckluc3RhbmNlIHNndC5kYgogICAgICAgICAgICAgICAgICAgICAgICBwb2lEYiA9IGNvbnRhaW5lckluc3RhbmNlIHBvaS5kYgogICAgICAgICAgICAgICAgICAgICAgICBzdGFmZkRiID0gY29udGFpbmVySW5zdGFuY2Ugc3RhZmYuZGIKICAgICAgICAgICAgICAgICAgICAgICAgYmVuZWZpY2lhcmlvc0RiID0gY29udGFpbmVySW5zdGFuY2UgYmVuZWZpY2lhcmlvcy5kYgogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGZpbGVzID0gZGVwbG95bWVudE5vZGUgIlNlcnZpZG9yIGRlIGFyY2hpdm9zIiAiR3VhcmRhIGxvcyBQREYgZGUgbGFzIGZpY2hhcy4iICJMaW51eCIgewogICAgICAgICAgICAgICAgICAgIG9iamVjdFN0b3JlID0gZGVwbG95bWVudE5vZGUgIkFsbWFjZW5hbWllbnRvIGRlIG9iamV0b3MiICJCdWNrZXQgZGUgUERGIGFjY2VzaWJsZSBjb24gZW5sYWNlcyBmaXJtYWRvcy4iICJDb21wYXRpYmxlIGNvbiBTMyIgewogICAgICAgICAgICAgICAgICAgICAgICBzY2FucyA9IGNvbnRhaW5lckluc3RhbmNlIHNndC5zY2FucwogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIG1vZGVsID0gZGVwbG95bWVudE5vZGUgIlNlcnZpZG9yIGRlbCBtb2RlbG8gZGUgdmlzacOzbiIgIlNpcnZlIGVsIG1vZGVsbyBkZSB2aXNpw7NuIGRlbnRybyBkZSBsYSBpbnN0aXR1Y2nDs24sIGRlIG1vZG8gcXVlIGxvcyBQREYgZGUgbGFzIGZpY2hhcyBubyBzYWxlbiBkZSBlbGxhLiIgIkxpbnV4LCBHUFUiIHsKICAgICAgICAgICAgICAgICAgICBtb2RlbFNlcnZlciA9IGRlcGxveW1lbnROb2RlICJ2TExNIiAiU2Vydmlkb3IgZGUgaW5mZXJlbmNpYSBjb24gdW5hIEFQSSBjb21wYXRpYmxlIGNvbiBsYSBkZSBPcGVuQUkuIiAidkxMTSIgewogICAgICAgICAgICAgICAgICAgICAgICB2aXNpb25Nb2RlbCA9IHNvZnR3YXJlU3lzdGVtSW5zdGFuY2UgaWEKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB3ZWIgPSBkZXBsb3ltZW50Tm9kZSAiU2Vydmlkb3Igd2ViIiAiU2lydmUgbGFzIGFwbGljYWNpb25lcyB3ZWIgeSBzdXMgQkZGLiIgIkxpbnV4IiB7CiAgICAgICAgICAgICAgICAgICAgYmZmUHJvY2VzcyA9IGRlcGxveW1lbnROb2RlICJQcm9jZXNvIGRlbCBCRkYiICJVbmEgaW5zdGFuY2lhLCBjb24gbGFzIHNlc2lvbmVzIGVuIG1lbW9yaWE7IGVudHJlZ2EgbG9zIGFyY2hpdm9zIGRlIGxhIGFwbGljYWNpw7NuIHdlYiBhbCBuYXZlZ2Fkb3IuIiAiQnVuIDEuNCIgewogICAgICAgICAgICAgICAgICAgICAgICBiZmYgPSBjb250YWluZXJJbnN0YW5jZSBzZ3QuYmZmCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIHBvaUJmZlByb2Nlc3MgPSBkZXBsb3ltZW50Tm9kZSAiUHJvY2VzbyBkZWwgQkZGIGRlIFBPSSIgIlVuYSBpbnN0YW5jaWEsIGNvbiBsYXMgc2VzaW9uZXMgZW4gbWVtb3JpYTsgZW50cmVnYSBsb3MgYXJjaGl2b3MgZGUgbGEgYXBsaWNhY2nDs24gd2ViIGRlIFBPSSBhbCBuYXZlZ2Fkb3IuIiAiQnVuIDEuNCIgewogICAgICAgICAgICAgICAgICAgICAgICBwb2lCZmYgPSBjb250YWluZXJJbnN0YW5jZSBwb2kuYmZmCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICAgIGJyb3dzZXIgPSBkZXBsb3ltZW50Tm9kZSAiTmF2ZWdhZG9yIiAiTmF2ZWdhZG9yIGNvbiBlbCBxdWUgZWwgYXNpc3RlbnRlLCBlbCBhZ2VudGUgbyBlbCBwbGFuaWZpY2Fkb3IgdXNhbiBsYXMgYXBsaWNhY2lvbmVzIHdlYi4iICJOYXZlZ2Fkb3Igd2ViIiB7CiAgICAgICAgICAgICAgICB3ZWJBcHAgPSBjb250YWluZXJJbnN0YW5jZSBzZ3Qud2ViCiAgICAgICAgICAgICAgICBwb2lXZWJBcHAgPSBjb250YWluZXJJbnN0YW5jZSBwb2kud2ViCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZGV2aWNlID0gZGVwbG95bWVudE5vZGUgIkRpc3Bvc2l0aXZvIGRlbCBhZ2VudGUgZGUgY2FtcG8iICJUZWzDqWZvbm8gY29uIGVsIHF1ZSBlbCBhZ2VudGUgdHJhYmFqYSBlbiBjYW1wby4iICJBbmRyb2lkIiB7CiAgICAgICAgICAgICAgICBtb2JpbGVBcHAgPSBjb250YWluZXJJbnN0YW5jZSBzZ3QubW92aWwKICAgICAgICAgICAgfQoKICAgICAgICAgICAgcHJvZC5vbnByZW0uYXBwLnByb3h5IC0+IHByb2Qub25wcmVtLmFwcC5zZ3RKdm0uc2d0QXBpICJSZWVudsOtYSBsYXMgc29saWNpdHVkZXMgYSIgIkhUVFAiCiAgICAgICAgICAgIHByb2Qub25wcmVtLmFwcC5wcm94eSAtPiBwcm9kLm9ucHJlbS5hcHAucG9pSnZtLnBvaUFwaSAiUmVlbnbDrWEgbGFzIHNvbGljaXR1ZGVzIGEiICJIVFRQIgogICAgICAgICAgICBwcm9kLm9ucHJlbS5hcHAucHJveHkgLT4gcHJvZC5vbnByZW0uYXBwLnN0YWZmSnZtLnN0YWZmQXBpICJSZWVudsOtYSBsYXMgc29saWNpdHVkZXMgYSIgIkhUVFAiCiAgICAgICAgICAgIHByb2Qub25wcmVtLmFwcC5wcm94eSAtPiBwcm9kLm9ucHJlbS5hcHAuYmVuZWZpY2lhcmlvc0p2bS5iZW5lZmljaWFyaW9zQXBpICJSZWVudsOtYSBsYXMgc29saWNpdHVkZXMgYSIgIkhUVFAiCiAgICAgICAgICAgIHByb2Qub25wcmVtLmFwcC5zZ3RKdm0uc2d0QXBpIC0+IHByb2Qub25wcmVtLmRhdGEucG9vbGVyICJBYnJlIGNvbmV4aW9uZXMgYSB0cmF2w6lzIGRlIiAiSkRCQyIKICAgICAgICAgICAgcHJvZC5vbnByZW0uYXBwLnBvaUp2bS5wb2lBcGkgLT4gcHJvZC5vbnByZW0uZGF0YS5wb29sZXIgIkFicmUgY29uZXhpb25lcyBhIHRyYXbDqXMgZGUiICJKREJDIgogICAgICAgICAgICBwcm9kLm9ucHJlbS5hcHAuc3RhZmZKdm0uc3RhZmZBcGkgLT4gcHJvZC5vbnByZW0uZGF0YS5wb29sZXIgIkFicmUgY29uZXhpb25lcyBhIHRyYXbDqXMgZGUiICJKREJDIgogICAgICAgICAgICBwcm9kLm9ucHJlbS5kYXRhLnBvb2xlciAtPiBwcm9kLm9ucHJlbS5kYXRhLnBvc3RncmVzICJNdWx0aXBsZXhhIGNvbmV4aW9uZXMgaGFjaWEiICJQb3N0Z3JlU1FMIgogICAgICAgICAgICBwcm9kLmRldmljZS5tb2JpbGVBcHAgLT4gcHJvZC5vbnByZW0uYXBwLnByb3h5ICJMbGFtYSBhIGxhcyBBUEkgYSB0cmF2w6lzIGRlIiAiSFRUUFMiCiAgICAgICAgICAgIHByb2Qub25wcmVtLndlYi5iZmZQcm9jZXNzLmJmZiAtPiBwcm9kLm9ucHJlbS5hcHAucHJveHkgIkxsYW1hIGEgbGFzIEFQSSB5IGEgc3RhZmYgYSB0cmF2w6lzIGRlIiAiSFRUUFMiCiAgICAgICAgICAgIHByb2Qub25wcmVtLndlYi5wb2lCZmZQcm9jZXNzLnBvaUJmZiAtPiBwcm9kLm9ucHJlbS5hcHAucHJveHkgIkxsYW1hIGEgbGEgQVBJIGRlIFBPSSB5IGEgc3RhZmYgYSB0cmF2w6lzIGRlIiAiSFRUUFMiCiAgICAgICAgfQogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBzeXN0ZW1MYW5kc2NhcGUgIkxhbmRzY2FwZSIgIlBhbm9yYW1hIGRlIGxvcyBzaXN0ZW1hcyBkZSBsYSBpbnN0aXR1Y2nDs24geSBzdXMgdXN1YXJpb3MuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgIH0KCiAgICAgICAgc3lzdGVtQ29udGV4dCBzZ3QgIkNvbnRleHRvIiAiU0dULCBzdXMgdXN1YXJpb3MgeSBsb3Mgc2lzdGVtYXMgY29uIGxvcyBxdWUgc2UgY29tdW5pY2EuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgIH0KCiAgICAgICAgY29udGFpbmVyIHNndCAiQ29udGVuZWRvcmVzIiAiQ29udGVuZWRvcmVzIGRlIFNHVCB5IGxvcyBzaXN0ZW1hcyBxdWUgdXNhbi4iIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgfQoKICAgICAgICBjb250YWluZXIgcG9pICJDb250ZW5lZG9yZXMtUE9JIiAiQ29udGVuZWRvcmVzIGRlIFBPSSB5IGxvcyBzaXN0ZW1hcyBxdWUgdXNhbi4iIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCBzZ3QuYmZmICJDb21wb25lbnRlcy1CRkYiICJDb21wb25lbnRlcyBkZWwgQkZGIGRlIGxhIGFwbGljYWNpw7NuIHdlYiBkZSBTR1QuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgImVsZW1lbnQudGFnPT1CRkYiCiAgICAgICAgICAgIGluY2x1ZGUgc2d0LndlYiBzZ3QuYXBpIGJlbmVmaWNpYXJpb3MuYXBpIHBvaS5hcGkgc3RhZmYuYXBpCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgc2d0LmFwaSAiQ29tcG9uZW50ZXMtTW9uaXRvcmluZyIgIkNvbXBvbmVudGVzIGRlbCBtw7NkdWxvIE1vbml0b3JpbmcgZGUgbGEgQVBJIGRlIFNHVC4iIHsKICAgICAgICAgICAgaW5jbHVkZSAiZWxlbWVudC50YWc9PU1vbml0b3JpbmciCiAgICAgICAgICAgIGluY2x1ZGUgc2d0LmFwaS5zZXJ2aWNlVG9rZW5zIHNndC5iZmYgc2d0Lm1vdmlsIHNndC5kYiBzZ3Quc2NhbnMgcG9pLmFwaSBpYSBldGhlcmV1bQogICAgICAgICAgICBhdXRvTGF5b3V0IGxyIDMwMCAxNTAKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCBzZ3QuYXBpICJDb21wb25lbnRlcy1QbG90cyIgIkNvbXBvbmVudGVzIGRlbCBtw7NkdWxvIFBsb3RzIGRlIGxhIEFQSSBkZSBTR1QuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgImVsZW1lbnQudGFnPT1QbG90cyIKICAgICAgICAgICAgaW5jbHVkZSBzZ3QubW92aWwgc2d0LmJmZiBzZ3QuZGIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCBzZ3QuYXBpICJDb21wb25lbnRlcy1QZW9wbGUiICJDb21wb25lbnRlcyBkZWwgbcOzZHVsbyBQZW9wbGUgZGUgbGEgQVBJIGRlIFNHVC4iIHsKICAgICAgICAgICAgaW5jbHVkZSAiZWxlbWVudC50YWc9PVBlb3BsZSIKICAgICAgICAgICAgaW5jbHVkZSBzZ3QuYXBpLnNlcnZpY2VUb2tlbnMgYmVuZWZpY2lhcmlvcy5hcGkgc3RhZmYuYXBpCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgcG9pLmFwaSAiQ29tcG9uZW50ZXMtUGxhbm5pbmciICJDb21wb25lbnRlcyBkZWwgY29udGV4dG8gUGxhbm5pbmcgZGUgbGEgQVBJIGRlIFBPSS4iIHsKICAgICAgICAgICAgaW5jbHVkZSAiZWxlbWVudC50YWc9PVBsYW5uaW5nIgogICAgICAgICAgICBpbmNsdWRlIHNndC5iZmYgc2d0LmFwaSBwb2kuYmZmIHBvaS5kYgogICAgICAgIH0KCiAgICAgICAgY29tcG9uZW50IHN0YWZmLmFwaSAiQ29tcG9uZW50ZXMtRGlyZWN0b3J5IiAiQ29tcG9uZW50ZXMgZGVsIG3Ds2R1bG8gRGlyZWN0b3J5IGRlIGxhIEFQSSBkZSBTdGFmZi4iIHsKICAgICAgICAgICAgaW5jbHVkZSAiZWxlbWVudC50YWc9PURpcmVjdG9yeSIKICAgICAgICAgICAgaW5jbHVkZSBzZ3QuYXBpIHN0YWZmLmFwaS5sb2dpblByb3ZpZGVyIHN0YWZmLmFwaS5lbGlnaWJpbGl0eSBzdGFmZi5hcGkudG9rZW5DdXN0b21pemVyIHN0YWZmLmFwaS5zdGFmZlBhZ2VzIHN0YWZmLmRiCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgc3RhZmYuYXBpICJDb21wb25lbnRlcy1JZGVudGl0eVByb3ZpZGVyIiAiQ29tcG9uZW50ZXMgZGVsIG3Ds2R1bG8gSWRlbnRpdHkgUHJvdmlkZXIgZGUgbGEgQVBJIGRlIFN0YWZmLiIgewogICAgICAgICAgICBpbmNsdWRlICJlbGVtZW50LnRhZz09SWRlbnRpdHlQcm92aWRlciIKICAgICAgICAgICAgaW5jbHVkZSBzZ3QuYmZmIHNndC5tb3ZpbCBzZ3QuYXBpIHBvaS5iZmYgcG9pLmFwaSBiZW5lZmljaWFyaW9zLmFwaSBzdGFmZi5hcGkuZGlyZWN0b3J5QXBpIHN0YWZmLmRiCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIgMzAwIDE1MAogICAgICAgIH0KCiAgICAgICAgY29tcG9uZW50IGJlbmVmaWNpYXJpb3MuYXBpICJDb21wb25lbnRlcy1CZW5lZmljaWFyaW9zIiAiQ29tcG9uZW50ZXMgZGVsIG3Ds2R1bG8gUmVnaXN0cnkgZGUgbGEgQVBJIGRlIEJlbmVmaWNpYXJpb3MuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgImVsZW1lbnQudGFnPT1SZWdpc3RyeSIKICAgICAgICAgICAgaW5jbHVkZSBzZ3QuYXBpIHNndC5iZmYgYmVuZWZpY2lhcmlvcy5kYiBzdGFmZi5hcGkKICAgICAgICB9CgogICAgICAgIGRlcGxveW1lbnQgKiAiUHJvZHVjY2nDs24iICJEZXNwbGllZ3VlIiAiRGVzcGxpZWd1ZSBvbi1wcmVtaXNlIGRlIGxhIHNvbHVjacOzbi4iIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIHN0eWxlcyB7CiAgICAgICAgICAgIGVsZW1lbnQgIkVsZW1lbnQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2ZmZmZmZgogICAgICAgICAgICAgICAgY29sb3IgIzFmMjkzNwogICAgICAgICAgICAgICAgc3Ryb2tlICMxZjI5MzcKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJQZXJzb24iIHsKICAgICAgICAgICAgICAgIHNoYXBlIFBlcnNvbgogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMWQ0ZWQ4CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU29mdHdhcmUgU3lzdGVtIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMyNTYzZWIKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJDb250YWluZXIiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzYwYTVmYQogICAgICAgICAgICAgICAgY29sb3IgIzBmMTcyYQogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkNvbXBvbmVudCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZGJlYWZlCiAgICAgICAgICAgICAgICBjb2xvciAjMGYxNzJhCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRGF0YWJhc2UiIHsKICAgICAgICAgICAgICAgIHNoYXBlIEN5bGluZGVyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU3RvcmFnZSIgewogICAgICAgICAgICAgICAgc2hhcGUgRm9sZGVyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiV2ViIEJyb3dzZXIiIHsKICAgICAgICAgICAgICAgIHNoYXBlIFdlYkJyb3dzZXIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJNb2JpbGUgQXBwIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBNb2JpbGVEZXZpY2VQb3J0cmFpdAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlBsYW5pZmljYWRvIiB7CiAgICAgICAgICAgICAgICBib3JkZXIgRGFzaGVkCiAgICAgICAgICAgICAgICBvcGFjaXR5IDYwCiAgICAgICAgICAgIH0KICAgICAgICAgICAgcmVsYXRpb25zaGlwICJQbGFuaWZpY2FkbyIgewogICAgICAgICAgICAgICAgZGFzaGVkIHRydWUKICAgICAgICAgICAgICAgIG9wYWNpdHkgNjAKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KfQ=="
+  },
+  "views" : {
+    "componentViews" : [ {
+      "containerId" : "7",
+      "description" : "Componentes del BFF de la aplicación web de SGT.",
+      "elements" : [ {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "11",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "12",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "48",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "62",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "77",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes-BFF",
+      "name" : "Component View: SGT - BFF de SGT",
+      "order" : 5,
+      "relationships" : [ {
+        "id" : "109"
+      }, {
+        "id" : "111"
+      }, {
+        "id" : "112"
+      }, {
+        "id" : "120"
+      }, {
+        "id" : "121"
+      }, {
+        "id" : "122"
+      }, {
+        "id" : "123"
+      }, {
+        "id" : "125"
+      }, {
+        "id" : "131"
+      }, {
+        "id" : "137"
+      }, {
+        "id" : "146"
+      }, {
+        "id" : "177"
+      }, {
+        "id" : "216"
+      }, {
+        "id" : "222"
+      }, {
+        "id" : "257"
+      }, {
+        "id" : "287"
+      } ]
+    }, {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 150,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "containerId" : "13",
+      "description" : "Componentes del módulo Monitoring de la API de SGT.",
+      "elements" : [ {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "14",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "15",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "16",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "17",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "18",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "19",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "20",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "21",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "22",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "23",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "24",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "25",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "26",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "27",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "28",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "29",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "30",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "43",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "44",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "48",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "83",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "86",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes-Monitoring",
+      "name" : "Component View: SGT - API de SGT",
+      "order" : 6,
+      "relationships" : [ {
+        "id" : "105"
+      }, {
+        "id" : "108"
+      }, {
+        "id" : "132"
+      }, {
+        "id" : "149"
+      }, {
+        "id" : "157"
+      }, {
+        "id" : "158"
+      }, {
+        "id" : "159"
+      }, {
+        "id" : "160"
+      }, {
+        "id" : "161"
+      }, {
+        "id" : "162"
+      }, {
+        "id" : "163"
+      }, {
+        "id" : "164"
+      }, {
+        "id" : "165"
+      }, {
+        "id" : "166"
+      }, {
+        "id" : "167"
+      }, {
+        "id" : "169"
+      }, {
+        "id" : "170"
+      }, {
+        "id" : "172"
+      }, {
+        "id" : "174"
+      }, {
+        "id" : "179"
+      }, {
+        "id" : "180"
+      }, {
+        "id" : "181"
+      }, {
+        "id" : "184"
+      }, {
+        "id" : "185"
+      }, {
+        "id" : "186"
+      }, {
+        "id" : "187"
+      }, {
+        "id" : "188"
+      }, {
+        "id" : "189"
+      }, {
+        "id" : "190"
+      }, {
+        "id" : "191"
+      }, {
+        "id" : "192"
+      }, {
+        "id" : "193"
+      }, {
+        "id" : "194"
+      } ]
+    }, {
+      "containerId" : "13",
+      "description" : "Componentes del módulo Plots de la API de SGT.",
+      "elements" : [ {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "31",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "32",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "33",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "34",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "35",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "36",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "37",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "38",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "44",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes-Plots",
+      "name" : "Component View: SGT - API de SGT",
+      "order" : 7,
+      "relationships" : [ {
+        "id" : "107"
+      }, {
+        "id" : "135"
+      }, {
+        "id" : "197"
+      }, {
+        "id" : "198"
+      }, {
+        "id" : "199"
+      }, {
+        "id" : "200"
+      }, {
+        "id" : "201"
+      }, {
+        "id" : "202"
+      }, {
+        "id" : "203"
+      }, {
+        "id" : "204"
+      }, {
+        "id" : "205"
+      }, {
+        "id" : "206"
+      } ]
+    }, {
+      "containerId" : "13",
+      "description" : "Componentes del módulo People de la API de SGT.",
+      "dimensions" : {
+        "height" : 1748,
+        "width" : 2480
+      },
+      "elements" : [ {
+        "id" : "14",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "39",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "40",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "41",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "42",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "62",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "77",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes-People",
+      "name" : "Component View: SGT - API de SGT",
+      "order" : 8,
+      "paperSize" : "A5_Landscape",
+      "relationships" : [ {
+        "id" : "207"
+      }, {
+        "id" : "208"
+      }, {
+        "id" : "209"
+      }, {
+        "id" : "210"
+      }, {
+        "id" : "211"
+      }, {
+        "id" : "213"
+      }, {
+        "id" : "219"
+      }, {
+        "id" : "226"
+      }, {
+        "id" : "287"
+      } ]
+    }, {
+      "containerId" : "48",
+      "description" : "Componentes del contexto Planning de la API de POI.",
+      "dimensions" : {
+        "height" : 3819,
+        "width" : 3530
+      },
+      "elements" : [ {
+        "id" : "7",
+        "x" : 1600,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 2575,
+        "y" : 0
+      }, {
+        "id" : "47",
+        "x" : 300,
+        "y" : 3000
+      }, {
+        "id" : "49",
+        "x" : 1275,
+        "y" : 700
+      }, {
+        "id" : "50",
+        "x" : 2575,
+        "y" : 700
+      }, {
+        "id" : "51",
+        "x" : 1925,
+        "y" : 700
+      }, {
+        "id" : "52",
+        "x" : 300,
+        "y" : 1400
+      }, {
+        "id" : "53",
+        "x" : 950,
+        "y" : 1400
+      }, {
+        "id" : "54",
+        "x" : 1600,
+        "y" : 1400
+      }, {
+        "id" : "55",
+        "x" : 2250,
+        "y" : 1400
+      }, {
+        "id" : "56",
+        "x" : 2900,
+        "y" : 1400
+      }, {
+        "id" : "57",
+        "x" : 950,
+        "y" : 2200
+      }, {
+        "id" : "58",
+        "x" : 1600,
+        "y" : 2200
+      }, {
+        "id" : "59",
+        "x" : 2575,
+        "y" : 2200
+      }, {
+        "id" : "60",
+        "x" : 2250,
+        "y" : 3000
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes-Planning",
+      "name" : "Component View: POI - API de POI",
+      "order" : 9,
+      "paperSize" : "A2_Landscape",
+      "relationships" : [ {
+        "id" : "133"
+      }, {
+        "id" : "148"
+      }, {
+        "id" : "155"
+      }, {
+        "id" : "176"
+      }, {
+        "id" : "236"
+      }, {
+        "id" : "238"
+      }, {
+        "id" : "239"
+      }, {
+        "id" : "240",
+        "position" : 70
+      }, {
+        "id" : "241"
+      }, {
+        "id" : "242"
+      }, {
+        "id" : "243"
+      }, {
+        "id" : "244",
+        "position" : 30
+      }, {
+        "id" : "245"
+      }, {
+        "id" : "246"
+      }, {
+        "id" : "247"
+      }, {
+        "id" : "248"
+      }, {
+        "id" : "249"
+      }, {
+        "id" : "250"
+      }, {
+        "id" : "251"
+      }, {
+        "id" : "253",
+        "position" : 70
+      }, {
+        "id" : "254"
+      }, {
+        "id" : "255"
+      } ]
+    }, {
+      "containerId" : "62",
+      "description" : "Componentes del módulo Directory de la API de Staff.",
+      "elements" : [ {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "63",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "64",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "65",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "66",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "68",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "70",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "71",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "72",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "75",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes-Directory",
+      "name" : "Component View: Staff - API de Staff",
+      "order" : 10,
+      "relationships" : [ {
+        "id" : "221"
+      }, {
+        "id" : "259"
+      }, {
+        "id" : "260"
+      }, {
+        "id" : "261"
+      }, {
+        "id" : "262"
+      }, {
+        "id" : "265"
+      }, {
+        "id" : "267"
+      }, {
+        "id" : "274"
+      }, {
+        "id" : "275"
+      }, {
+        "id" : "277"
+      } ]
+    }, {
+      "automaticLayout" : {
+        "applied" : true,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 150,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "containerId" : "62",
+      "description" : "Componentes del módulo Identity Provider de la API de Staff.",
+      "dimensions" : {
+        "height" : 2930,
+        "width" : 5501
+      },
+      "elements" : [ {
+        "id" : "6",
+        "x" : 219,
+        "y" : 163
+      }, {
+        "id" : "7",
+        "x" : 219,
+        "y" : 163
+      }, {
+        "id" : "13",
+        "x" : 219,
+        "y" : 163
+      }, {
+        "id" : "47",
+        "x" : 219,
+        "y" : 163
+      }, {
+        "id" : "48",
+        "x" : 219,
+        "y" : 163
+      }, {
+        "id" : "64",
+        "x" : 4810,
+        "y" : 1792
+      }, {
+        "id" : "67",
+        "x" : 1810,
+        "y" : 1483
+      }, {
+        "id" : "68",
+        "x" : 3310,
+        "y" : 2175
+      }, {
+        "id" : "69",
+        "x" : 2560,
+        "y" : 1788
+      }, {
+        "id" : "70",
+        "x" : 4060,
+        "y" : 2175
+      }, {
+        "id" : "71",
+        "x" : 3310,
+        "y" : 1725
+      }, {
+        "id" : "72",
+        "x" : 3310,
+        "y" : 825
+      }, {
+        "id" : "73",
+        "x" : 3310,
+        "y" : 1275
+      }, {
+        "id" : "74",
+        "x" : 4060,
+        "y" : 1275
+      }, {
+        "id" : "75",
+        "x" : 4810,
+        "y" : 317
+      }, {
+        "id" : "77",
+        "x" : 219,
+        "y" : 163
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes-IdentityProvider",
+      "name" : "Component View: Staff - API de Staff",
+      "order" : 11,
+      "relationships" : [ {
+        "id" : "106"
+      }, {
+        "id" : "114",
+        "vertices" : [ {
+          "x" : 985,
+          "y" : 1104
+        }, {
+          "x" : 1510,
+          "y" : 1238
+        } ]
+      }, {
+        "id" : "127",
+        "vertices" : [ {
+          "x" : 1510,
+          "y" : 1783
+        } ]
+      }, {
+        "id" : "133"
+      }, {
+        "id" : "140"
+      }, {
+        "id" : "149",
+        "vertices" : [ {
+          "x" : 760,
+          "y" : 2054
+        } ]
+      }, {
+        "id" : "177"
+      }, {
+        "id" : "216"
+      }, {
+        "id" : "228",
+        "vertices" : [ {
+          "x" : 1143,
+          "y" : 1088
+        } ]
+      }, {
+        "id" : "230",
+        "vertices" : [ {
+          "x" : 1510,
+          "y" : 2392
+        } ]
+      }, {
+        "id" : "237"
+      }, {
+        "id" : "256"
+      }, {
+        "id" : "264",
+        "vertices" : [ {
+          "x" : 2560,
+          "y" : 2163
+        } ]
+      }, {
+        "id" : "265"
+      }, {
+        "id" : "266",
+        "vertices" : [ {
+          "x" : 3760,
+          "y" : 2100
+        } ]
+      }, {
+        "id" : "267",
+        "vertices" : [ {
+          "x" : 4060,
+          "y" : 2100
+        } ]
+      }, {
+        "id" : "268",
+        "vertices" : [ {
+          "x" : 3010,
+          "y" : 1713
+        } ]
+      }, {
+        "id" : "269"
+      }, {
+        "id" : "270"
+      }, {
+        "id" : "271"
+      }, {
+        "id" : "272"
+      }, {
+        "id" : "273"
+      }, {
+        "id" : "274"
+      }, {
+        "id" : "275"
+      }, {
+        "id" : "276"
+      }, {
+        "id" : "277",
+        "vertices" : [ {
+          "x" : 4510,
+          "y" : 1200
+        } ]
+      }, {
+        "id" : "278"
+      }, {
+        "id" : "279"
+      }, {
+        "id" : "280",
+        "vertices" : [ {
+          "x" : 4810,
+          "y" : 683
+        } ]
+      }, {
+        "id" : "286"
+      }, {
+        "id" : "292",
+        "vertices" : [ {
+          "x" : 1335,
+          "y" : 857
+        } ]
+      } ]
+    }, {
+      "containerId" : "77",
+      "description" : "Componentes del módulo Registry de la API de Beneficiarios.",
+      "elements" : [ {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "62",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "78",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "79",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "80",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "81",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "82",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes-Beneficiarios",
+      "name" : "Component View: Beneficiarios - API de Beneficiarios",
+      "order" : 12,
+      "relationships" : [ {
+        "id" : "128"
+      }, {
+        "id" : "133"
+      }, {
+        "id" : "139"
+      }, {
+        "id" : "215"
+      }, {
+        "id" : "222"
+      }, {
+        "id" : "281"
+      }, {
+        "id" : "282"
+      }, {
+        "id" : "283"
+      }, {
+        "id" : "285"
+      } ]
+    } ],
+    "configuration" : {
+      "branding" : { },
+      "lastSavedView" : "Componentes-IdentityProvider",
+      "metadataSymbols" : "SquareBrackets",
+      "styles" : {
+        "elements" : [ {
+          "background" : "#dbeafe",
+          "color" : "#0f172a",
+          "tag" : "Component"
+        }, {
+          "background" : "#60a5fa",
+          "color" : "#0f172a",
+          "tag" : "Container"
+        }, {
+          "shape" : "Cylinder",
+          "tag" : "Database"
+        }, {
+          "background" : "#ffffff",
+          "color" : "#1f2937",
+          "stroke" : "#1f2937",
+          "tag" : "Element"
+        }, {
+          "shape" : "MobileDevicePortrait",
+          "tag" : "Mobile App"
+        }, {
+          "background" : "#1d4ed8",
+          "color" : "#ffffff",
+          "shape" : "Person",
+          "tag" : "Person"
+        }, {
+          "border" : "Dashed",
+          "opacity" : 60,
+          "tag" : "Planificado"
+        }, {
+          "background" : "#2563eb",
+          "color" : "#ffffff",
+          "tag" : "Software System"
+        }, {
+          "shape" : "Folder",
+          "tag" : "Storage"
+        }, {
+          "shape" : "WebBrowser",
+          "tag" : "Web Browser"
+        } ],
+        "relationships" : [ {
+          "dashed" : true,
+          "opacity" : 60,
+          "tag" : "Planificado"
+        } ]
+      },
+      "terminology" : { }
+    },
+    "containerViews" : [ {
+      "description" : "Contenedores de SGT y los sistemas que usan.",
+      "dimensions" : {
+        "height" : 3920,
+        "width" : 4250
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 400,
+        "y" : 1000
+      }, {
+        "id" : "2",
+        "x" : 400,
+        "y" : 2400
+      }, {
+        "id" : "5",
+        "x" : 1200,
+        "y" : 2400
+      }, {
+        "id" : "6",
+        "x" : 1200,
+        "y" : 700
+      }, {
+        "id" : "7",
+        "x" : 2100,
+        "y" : 2400
+      }, {
+        "id" : "13",
+        "x" : 2100,
+        "y" : 700
+      }, {
+        "id" : "43",
+        "x" : 2850,
+        "y" : 1700
+      }, {
+        "id" : "44",
+        "x" : 2100,
+        "y" : 50
+      }, {
+        "id" : "45",
+        "x" : 3800,
+        "y" : 1100
+      }, {
+        "id" : "61",
+        "x" : 2100,
+        "y" : 3250
+      }, {
+        "id" : "76",
+        "x" : 3800,
+        "y" : 2000
+      }, {
+        "id" : "83",
+        "x" : 3800,
+        "y" : 300
+      }, {
+        "id" : "86",
+        "x" : 3800,
+        "y" : 2900
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "Contenedores",
+      "name" : "Container View: SGT",
+      "order" : 3,
+      "paperSize" : "A2_Landscape",
+      "relationships" : [ {
+        "id" : "101"
+      }, {
+        "id" : "106"
+      }, {
+        "id" : "108"
+      }, {
+        "id" : "110"
+      }, {
+        "id" : "113"
+      }, {
+        "id" : "116"
+      }, {
+        "id" : "129"
+      }, {
+        "id" : "133"
+      }, {
+        "id" : "141"
+      }, {
+        "id" : "150"
+      }, {
+        "id" : "168"
+      }, {
+        "id" : "171"
+      }, {
+        "id" : "178"
+      }, {
+        "id" : "182"
+      }, {
+        "id" : "195"
+      }, {
+        "id" : "217"
+      }, {
+        "id" : "223"
+      }, {
+        "id" : "235"
+      }, {
+        "id" : "291"
+      }, {
+        "id" : "87"
+      }, {
+        "id" : "89"
+      }, {
+        "id" : "91"
+      }, {
+        "id" : "94"
+      }, {
+        "id" : "97"
+      } ],
+      "softwareSystemId" : "4"
+    }, {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "description" : "Contenedores de POI y los sistemas que usan.",
+      "elements" : [ {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "46",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "47",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "48",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "60",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "61",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "Contenedores-POI",
+      "name" : "Container View: POI",
+      "order" : 4,
+      "relationships" : [ {
+        "id" : "100"
+      }, {
+        "id" : "104"
+      }, {
+        "id" : "119"
+      }, {
+        "id" : "152"
+      }, {
+        "id" : "229"
+      }, {
+        "id" : "232"
+      }, {
+        "id" : "237"
+      }, {
+        "id" : "252"
+      }, {
+        "id" : "258"
+      }, {
+        "id" : "90"
+      }, {
+        "id" : "97"
+      }, {
+        "id" : "98"
+      } ],
+      "softwareSystemId" : "45"
+    } ],
+    "deploymentViews" : [ {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "description" : "Despliegue on-premise de la solución.",
+      "elements" : [ {
+        "id" : "298",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "299",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "300",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "301",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "302",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "303",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "304",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "306",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "307",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "310",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "311",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "314",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "315",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "316",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "317",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "319",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "321",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "323",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "325",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "326",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "327",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "329",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "330",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "331",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "333",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "334",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "335",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "340",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "341",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "344",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "345",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "348",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "350",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "351",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "environment" : "Producción",
+      "key" : "Despliegue",
+      "name" : "Deployment View: Producción",
+      "order" : 13,
+      "relationships" : [ {
+        "id" : "305"
+      }, {
+        "id" : "308"
+      }, {
+        "id" : "309"
+      }, {
+        "id" : "312"
+      }, {
+        "id" : "313"
+      }, {
+        "id" : "318"
+      }, {
+        "id" : "320"
+      }, {
+        "id" : "322"
+      }, {
+        "id" : "324"
+      }, {
+        "id" : "328"
+      }, {
+        "id" : "332"
+      }, {
+        "id" : "336"
+      }, {
+        "id" : "337"
+      }, {
+        "id" : "338"
+      }, {
+        "id" : "339"
+      }, {
+        "id" : "342"
+      }, {
+        "id" : "343"
+      }, {
+        "id" : "346"
+      }, {
+        "id" : "347"
+      }, {
+        "id" : "349"
+      }, {
+        "id" : "352"
+      }, {
+        "id" : "353"
+      }, {
+        "id" : "354"
+      }, {
+        "id" : "355"
+      }, {
+        "id" : "356"
+      }, {
+        "id" : "357"
+      }, {
+        "id" : "358"
+      }, {
+        "id" : "359"
+      }, {
+        "id" : "360"
+      }, {
+        "id" : "361"
+      }, {
+        "id" : "362"
+      }, {
+        "id" : "363"
+      }, {
+        "id" : "364"
+      }, {
+        "id" : "365"
+      } ]
+    } ],
+    "systemContextViews" : [ {
+      "description" : "SGT, sus usuarios y los sistemas con los que se comunica.",
+      "dimensions" : {
+        "height" : 3153,
+        "width" : 3750
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 400,
+        "y" : 600
+      }, {
+        "id" : "2",
+        "x" : 400,
+        "y" : 1600
+      }, {
+        "id" : "4",
+        "x" : 1300,
+        "y" : 1050
+      }, {
+        "id" : "45",
+        "x" : 2300,
+        "y" : 950
+      }, {
+        "id" : "61",
+        "x" : 1300,
+        "y" : 2150
+      }, {
+        "id" : "76",
+        "x" : 2300,
+        "y" : 1600
+      }, {
+        "id" : "83",
+        "x" : 2300,
+        "y" : 300
+      }, {
+        "id" : "84",
+        "x" : 1300,
+        "y" : 100
+      }, {
+        "id" : "85",
+        "x" : 2300,
+        "y" : 2450
+      }, {
+        "id" : "86",
+        "x" : 3300,
+        "y" : 300
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "Contexto",
+      "name" : "System Context View: SGT",
+      "order" : 2,
+      "paperSize" : "A2_Landscape",
+      "relationships" : [ {
+        "id" : "101"
+      }, {
+        "id" : "119"
+      }, {
+        "id" : "144"
+      }, {
+        "id" : "153"
+      }, {
+        "id" : "183"
+      }, {
+        "id" : "196"
+      }, {
+        "id" : "235"
+      }, {
+        "id" : "291"
+      }, {
+        "id" : "293"
+      }, {
+        "id" : "294",
+        "position" : 93
+      }, {
+        "id" : "295"
+      }, {
+        "id" : "296"
+      }, {
+        "id" : "297"
+      }, {
+        "id" : "88"
+      }, {
+        "id" : "90"
+      }, {
+        "id" : "94"
+      }, {
+        "id" : "97"
+      } ],
+      "softwareSystemId" : "4"
+    } ],
+    "systemLandscapeViews" : [ {
+      "description" : "Panorama de los sistemas de la institución y sus usuarios.",
+      "dimensions" : {
+        "height" : 3153,
+        "width" : 3750
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 199,
+        "y" : 663
+      }, {
+        "id" : "2",
+        "x" : 199,
+        "y" : 1663
+      }, {
+        "id" : "3",
+        "x" : 3099,
+        "y" : 1013
+      }, {
+        "id" : "4",
+        "x" : 1099,
+        "y" : 1113
+      }, {
+        "id" : "45",
+        "x" : 2099,
+        "y" : 1013
+      }, {
+        "id" : "61",
+        "x" : 1099,
+        "y" : 2213
+      }, {
+        "id" : "76",
+        "x" : 2099,
+        "y" : 1663
+      }, {
+        "id" : "83",
+        "x" : 2099,
+        "y" : 363
+      }, {
+        "id" : "84",
+        "x" : 1099,
+        "y" : 163
+      }, {
+        "id" : "85",
+        "x" : 2099,
+        "y" : 2513
+      }, {
+        "id" : "86",
+        "x" : 3099,
+        "y" : 363
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "Landscape",
+      "name" : "System Landscape View",
+      "order" : 1,
+      "relationships" : [ {
+        "id" : "101"
+      }, {
+        "id" : "104"
+      }, {
+        "id" : "119"
+      }, {
+        "id" : "144"
+      }, {
+        "id" : "153"
+      }, {
+        "id" : "183"
+      }, {
+        "id" : "196"
+      }, {
+        "id" : "235"
+      }, {
+        "id" : "291"
+      }, {
+        "id" : "293"
+      }, {
+        "id" : "294",
+        "position" : 93
+      }, {
+        "id" : "295"
+      }, {
+        "id" : "296"
+      }, {
+        "id" : "297"
+      }, {
+        "id" : "88"
+      }, {
+        "id" : "90"
+      }, {
+        "id" : "94"
+      }, {
+        "id" : "97"
+      }, {
+        "id" : "99"
+      } ]
+    } ]
+  }
+}

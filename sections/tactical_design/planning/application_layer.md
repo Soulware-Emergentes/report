@@ -1,4 +1,4 @@
-La capa de aplicación tiene un servicio de comandos y uno de consultas por agregado. Los handlers que asignan números (objetivos, actividades y tareas) se ejecutan con aislamiento SERIALIZABLE: el número sale de lo que el padre ya tiene, y si dos definiciones concurrentes leen el mismo último número, la base de datos rechaza una de ellas al confirmar. TrackTaskHandler y RecordTaskCompletionHandler cargan el plan con un bloqueo de escritura, de modo que dos tareas del mismo plan que se definen o completan a la vez se aplican una después de la otra.
+La capa de aplicación tiene un servicio de comandos y uno de consultas por agregado. El handler que define tareas se ejecuta con aislamiento SERIALIZABLE: el número de la tarea sale de la última tarea de su actividad, y si dos definiciones concurrentes leen el mismo último número, la base de datos rechaza una de ellas al confirmar. RegisterPlanHandler no lo necesita, porque numera los objetivos y las actividades dentro de un plan nuevo, y el código único del plan rechaza dos registros del mismo plan. TrackTaskHandler y RecordTaskCompletionHandler cargan el plan con un bloqueo de escritura, de modo que dos tareas del mismo plan que se definen o completan a la vez se aplican una después de la otra.
 
 <div style="width: 100%; overflow-x: auto;">
 <table style="width: 100%; border-collapse: collapse; border: 1px solid #333; font-family: Arial, sans-serif; font-size: 12px; table-layout: fixed; overflow-wrap: anywhere; word-break: break-word;">
@@ -15,29 +15,15 @@ La capa de aplicación tiene un servicio de comandos y uno de consultas por agre
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">PlanCommandService</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Service</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Punto de entrada de escritura de planes, objetivos y actividades, y de las tareas abiertas de cada actividad.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- definePlanHandler<br>- defineObjectiveHandler<br>- defineActivityHandler<br>- trackTaskHandler<br>- recordTaskCompletionHandler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ define(DefinePlan): PlanId<br>+ defineObjective(DefineObjective): void<br>+ defineActivity(DefineActivity): void<br>+ trackTask(TrackTask): void<br>+ recordTaskCompletion(RecordTaskCompletion): void</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Punto de entrada de escritura de planes y de las tareas abiertas de cada actividad.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- registerPlanHandler<br>- trackTaskHandler<br>- recordTaskCompletionHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ register(RegisterPlan): PlanId<br>+ trackTask(TrackTask): void<br>+ recordTaskCompletion(RecordTaskCompletion): void</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefinePlan</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RegisterPlan</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define un plan operativo.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ code: PlanCode<br>+ name: Name<br>+ description: Description</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineObjective</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define un objetivo bajo un plan.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ planId: PlanId<br>+ objectiveId: ObjectiveId<br>+ name: Name<br>+ description: Description</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineActivity</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define una actividad bajo un objetivo del plan.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ planId: PlanId<br>+ objectiveId: ObjectiveId<br>+ activityId: ActivityId<br>+ name, description<br>+ measurementUnit: MeasurementUnit<br>+ target: Target</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Registra un plan aprobado con todos sus objetivos y actividades.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ code: PlanCode<br>+ name: Name<br>+ description: Description<br>+ objectives: List&lt;ObjectiveOutline&gt;</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
@@ -55,25 +41,11 @@ La capa de aplicación tiene un servicio de comandos y uno de consultas por agre
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefinePlanHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RegisterPlanHandler</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define el plan si ningún otro tiene su código.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Registra el plan entero si ningún otro tiene su código, numerando sus objetivos y actividades en el orden recibido.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- planRepository: PlanRepository</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(DefinePlan): PlanId</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineObjectiveHandler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define el objetivo con el siguiente número del plan.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- planRepository: PlanRepository</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(DefineObjective): void</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineActivityHandler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define la actividad con el siguiente número del objetivo.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- planRepository: PlanRepository</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(DefineActivity): void</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(RegisterPlan): PlanId</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TrackTaskHandler</td>
@@ -281,7 +253,7 @@ Las capacidades del contexto atienden las siguientes historias de usuario:
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">EP-03: validación y aprobación de fichas</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">DefinePlan, DefineObjective, DefineActivity, DefineBeneficiaryFollowUpTask, TrackTask y RecordTaskCompletion</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">RegisterPlan, DefineBeneficiaryFollowUpTask, TrackTask y RecordTaskCompletion</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">EP-04: seguimiento de objetivos estratégicos institucionales</td>
         </tr>
     </tbody>

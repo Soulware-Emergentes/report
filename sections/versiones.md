@@ -29,6 +29,12 @@ Esta sección resume las modificaciones relevantes realizadas al informe durante
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Crispin Ramos, Daniel Franco<br>Esteban Román, Henry Kalet<br>Orozco Torres, Álvaro Joaquín<br>Vilca Saboya, Diego Alejandro</td>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Incorporación del Capítulo VII para la entrega TB2.<br>Capítulo VI: Solution UX Design<br>- Applications UX/UI Design: mock-ups y User Flow Diagrams por rol<br>- Applications Prototyping: prototipos interactivos y videos<br>Capítulo VII: Product Implementation, Validation &amp; Deployment<br>- Software Configuration Management: Development Environment, Source Code Management, Style Guide &amp; Conventions y Deployment Configuration<br>- Sprint 1: Sprint Planning, Sprint Backlog, evidencias de desarrollo, pruebas, ejecución, documentación de servicios y despliegue, y Team Collaboration Insights<br>Actualización de los diagramas y la documentación técnica de los Capítulos IV y V al código actual.<br>Anexo A: videos de TP1, entrevistas y prototipos.<br>Actualización de Carátula, Registro de Versiones, Project Report Collaboration Insights y Conclusiones.</td>
             </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">4.0.0</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">2026-12-02</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Incorporación del Sprint 2 al Capítulo VII.<br>Capítulo VII: Product Implementation, Validation &amp; Deployment<br>- Sprint 2: Sprint Planning, Sprint Backlog, evidencias de desarrollo, pruebas, ejecución, documentación de servicios y despliegue, y Team Collaboration Insights<br>Actualización de Registro de Versiones.</td>
+            </tr>
         </tbody>
     </table>
 </div>

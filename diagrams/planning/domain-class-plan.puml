@@ -9,10 +9,9 @@ package "planning.domain" {
         - name : Name
         - description : Description
         - objectives : List<Objective>
-        + {static} define(id, code, name, description, sameCode) : Plan
+        + {static} register(id, code, name, description, objectives, sameCode) : Plan
         + {static} reconstitute(id, code, name, description, objectives) : Plan
-        + defineObjective(id, name, description) : void
-        + defineActivity(...) : void
+        - defineObjective(id, name, description) : Objective
         + trackTask(activityId, taskId) : void
         + recordTaskCompletion(activityId, taskId) : void
         + isComplete() : boolean
@@ -95,6 +94,21 @@ package "planning.domain" {
         + units : long
     }
 
+    class ObjectiveOutline <<Value Object>> {
+        + id : ObjectiveId
+        + name : Name
+        + description : Description
+        + activities : List<ActivityOutline>
+    }
+
+    class ActivityOutline <<Value Object>> {
+        + id : ActivityId
+        + name : Name
+        + description : Description
+        + measurementUnit : MeasurementUnit
+        + target : Target
+    }
+
     interface PlanRepository <<Repository>> {
         + save(plan) : Plan
         + getById(id) : Plan
@@ -107,14 +121,16 @@ package "planning.domain" {
 
 Plan "1" *-left- "1" PlanId : identified by >
 Plan "1" *-right- "1" PlanCode : coded as >
-Plan "1" *-down- "0..*" Objective : sets out >
+Plan "1" *-down- "1..*" Objective : sets out >
 Objective "1" *-left- "1" ObjectiveId : identified by >
 Objective "1" *-right- "1" ObjectiveCode : coded as >
-Objective "1" *-down- "0..*" Activity : pursued through >
+Objective "1" *-down- "1..*" Activity : pursued through >
 Activity "1" *-left- "1" ActivityId : identified by >
 Activity "1" *-right- "1" ActivityCode : coded as >
 Activity "1" *-- "1" MeasurementUnit : measured in >
 Activity "1" *-- "1" Target : aims at >
 Activity "1" o-- "0..*" TaskId : keeps open >
 PlanRepository "1" --> "0..*" Plan : stores >
+Plan ..> ObjectiveOutline : registered from >
+ObjectiveOutline "1" *-- "1..*" ActivityOutline : outlines >
 @enduml

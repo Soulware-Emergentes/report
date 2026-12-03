@@ -1,8 +1,14 @@
-El equipo usa Git como sistema de control de versiones y GitHub como plataforma, bajo la organización Soulware-Emergentes. Cada API tiene su propio repositorio, que incluye el proyecto y sus pruebas, y el informe tiene uno aparte:
+El equipo usa Git como sistema de control de versiones y GitHub como plataforma, bajo la organización Soulware-Emergentes. Cada API, BFF y aplicación tiene su propio repositorio, que incluye el proyecto y sus pruebas, y el informe tiene uno aparte:
 - SGT API: https://github.com/Soulware-Emergentes/sgt
 - POI API: https://github.com/Soulware-Emergentes/poi
 - Staff (identity provider y directorio): https://github.com/Soulware-Emergentes/staff
 - Beneficiarios API: https://github.com/Soulware-Emergentes/beneficiarios
+- BFF de SGT: https://github.com/Soulware-Emergentes/backend-for-frontend
+- BFF de POI: https://github.com/Soulware-Emergentes/poi-bff
+- Aplicación web de SGT: https://github.com/Soulware-Emergentes/web-application
+- Aplicación web de POI: https://github.com/Soulware-Emergentes/poi-web
+- Aplicación móvil: https://github.com/Soulware-Emergentes/mobile-app
+- Landing page: https://github.com/Soulware-Emergentes/landing
 - Informe del proyecto: https://github.com/Soulware-Emergentes/report
 
 El flujo de trabajo sigue GitFlow, según el modelo de Vincent Driessen. Cada repositorio mantiene dos ramas permanentes:
