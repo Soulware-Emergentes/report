@@ -4,9 +4,9 @@ Las sesiones se realizan sobre la aplicación web en ejecución y sobre la aplic
 
 Se pide a cada entrevistado que piense en voz alta mientras trabaja, de modo que quede registrado qué buscaba, dónde esperaba encontrarlo y qué creía que iba a ocurrir antes de cada acción. Por cada tarea se consigna si la completó sin ayuda, con ayuda o si no la completó, el tiempo empleado, los puntos de duda y las expresiones textuales de los momentos de dificultad.
 
-Los segmentos entrevistados son los mismos del Capítulo II, puesto que son los que operan la solución. Las tareas asignadas a cada uno corresponden a los recorridos documentados en el Capítulo VI.
+Los segmentos entrevistados son los mismos del Capítulo II, puesto que son los que operan la solución, y se conserva la misma cantidad de sesiones: seis en total, tres por segmento. Las tareas asignadas a cada uno corresponden a los recorridos documentados en el Capítulo VI.
 
-**Segmento 1: Agente de campo**
+**Segmento 1: Agentes de campo**
 
 Tareas asignadas, correspondientes a los recorridos UF-W01, UF-W04, UF-W05 y UF-W08:
 - Ingresar al sistema con credenciales institucionales y describir, sin abrir nada, qué cree que puede hacer y qué no.
@@ -26,9 +26,9 @@ Preguntas posteriores a las tareas:
 - Si mañana le dijeran que debe usar esto en lugar de lo que usa hoy, ¿qué es lo primero que reclamaría?
 - ¿Qué es lo que no debería fallar nunca?
 
-**Segmento 2: Asistente de gerencia general**
+**Segmento 2: Funcionarios administrativos**
 
-Tareas asignadas, correspondientes a los recorridos UF-W01, UF-W06 y UF-W08:
+Tareas asignadas al funcionario que opera el sistema con el rol de asistente de gerencia general, correspondientes a los recorridos UF-W01, UF-W06 y UF-W08:
 - Ingresar al sistema y señalar, antes de abrir ningún registro, cuál atendería primero y por qué.
 - Revisar una ficha contrastando los campos que el sistema leyó del documento con el documento mismo, y resolver si la aprueba.
 - Atender una ficha cuyo documento fue alterado después de su entrega, sin que se le anticipe esa condición.
