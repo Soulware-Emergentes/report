@@ -43,7 +43,7 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -106,7 +106,7 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=397">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -169,7 +169,7 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=667">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -232,7 +232,7 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=982">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -295,7 +295,7 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=1206">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -358,7 +358,7 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=1479">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
