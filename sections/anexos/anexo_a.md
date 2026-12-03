@@ -4,6 +4,8 @@ Enlaces privados de los videos del proyecto, publicados en Microsoft Stream. Cad
 - [Exposición de la entrega TB2](https://upcedupe-my.sharepoint.com/:v:/g/personal/u20231a778_upc_edu_pe/IQC7_JnggS6SQ6-KYbX_IKS0AdJEMYkTI7iqkiHsKVShGt4?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&e=6za9x8)
 - [Entrevistas de Needfinding](https://upcedupe-my.sharepoint.com/:v:/g/personal/u202310210_upc_edu_pe/IQDoW5jNib-XRo6vXxarolKhAZTR0RJpyPWy4wGtPAMX_6g?e=HMrxue)
 - [Navegación de los prototipos](https://upcedupe-my.sharepoint.com/:v:/g/personal/u202310210_upc_edu_pe/IQBtG5oadjsDQ62zfPdxv4FNAU6oJBJP7_xyhLSiat7Tk1c?e=OmShNO&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D)
+- [Entrevistas de validación](https://upcedupe-my.sharepoint.com/:v:/g/personal/u202310210_upc_edu_pe/IQD-ox3iQ48KSI0TnXR426nHAWO8M6EQ_CLeMJRLH_ISpkI?e=i0N1Cv)
+- [Video About-The-Team](https://upcedupe-my.sharepoint.com/:v:/g/personal/u20221e247_upc_edu_pe/IQDP1XS1KvnMSKbfwIITzm2xAZ5c_DIsvtlVBNoFBOvbR1A?e=czyUQx&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D)
 
 {{page_break}}
 
