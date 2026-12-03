@@ -87,6 +87,12 @@ Esta sección resume las modificaciones relevantes realizadas al informe durante
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Crispin Ramos, Daniel Franco<br>Esteban Román, Henry Kalet<br>Orozco Torres, Álvaro Joaquín<br>Vilca Saboya, Diego Alejandro</td>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Incorporación del Capítulo VII para la entrega TB2.<br>Capítulo VI: Solution UX Design<br>- Applications UX/UI Design: mock-ups y User Flow Diagrams por rol<br>- Applications Prototyping: prototipos interactivos y videos<br>Capítulo VII: Product Implementation, Validation &amp; Deployment<br>- Software Configuration Management: Development Environment, Source Code Management, Style Guide &amp; Conventions y Deployment Configuration<br>- Sprint 1: Sprint Planning, Sprint Backlog, evidencias de desarrollo, pruebas, ejecución, documentación de servicios y despliegue, y Team Collaboration Insights<br>Actualización de los diagramas y la documentación técnica de los Capítulos IV y V al código actual.<br>Anexo A: videos de TP1, entrevistas y prototipos.<br>Actualización de Carátula, Registro de Versiones, Project Report Collaboration Insights y Conclusiones.</td>
             </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">4.0.0</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">2026-12-02</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Incorporación del Sprint 2 al Capítulo VII.<br>Capítulo VII: Product Implementation, Validation &amp; Deployment<br>- Sprint 2: Sprint Planning, Sprint Backlog, evidencias de desarrollo, pruebas, ejecución, documentación de servicios y despliegue, y Team Collaboration Insights<br>Actualización de Registro de Versiones.</td>
+            </tr>
         </tbody>
     </table>
 </div>
@@ -2177,6 +2183,23 @@ Las mejoras por segmento objetivo son las siguientes.
 - Dispone de los datos necesarios para tomar decisiones en un solo lugar.
 - Obtiene el avance del POI y del PEI sin elaborar el reporte manualmente cada quincena.
 
+**Tecnologías emergentes**
+
+La propuesta se apoya en dos tecnologías emergentes, cada una al servicio de una de las mejoras anteriores:
+- Blockchain: SGT calcula una huella criptográfica del PDF de cada ficha de campo, resume las huellas de un lote en una sola raíz y la registra en una transacción de la red pública Ethereum. Como esa transacción no puede alterarse ni borrarse, cualquiera puede comprobar después que el documento que guarda el sistema es el mismo que se entregó, sin depender de la confianza en quien administra la base de datos. Es la base de la certeza sobre la integridad de los documentos.
+- Inteligencia artificial: un modelo de visión lee el escaneo de cada ficha entregada y extrae el documento del beneficiario, las fechas de evaluación y aseguramiento y los insumos utilizados. El funcionario administrativo pasa de transcribir cada ficha a verificar lo que el modelo extrajo, y el sistema reintenta la lectura cuando esta falla.
+
+**Uso propuesto de n8n**
+
+n8n es una plataforma de automatización de flujos de trabajo que conecta servicios mediante webhooks, tareas programadas y llamadas a APIs, configurados de forma visual. SGT se desarrolló sin n8n, pero su uso encaja en los bordes del sistema: en los procesos de notificación, monitoreo y recepción de documentos que dependen de herramientas externas como el correo, la mensajería o el almacenamiento compartido. Las reglas del negocio permanecen en los servicios, y n8n solo consume los eventos y las APIs que estos ya exponen, autenticado ante Staff como un cliente de servicio.
+
+Los procesos en los que se usaría son los siguientes:
+- Aviso al agente de campo cuando su ficha cambia de estado: SGT invoca un webhook al aprobar o rechazar una ficha, y n8n envía al agente un correo o un mensaje con el código de la ficha y el motivo, sin que deba ingresar a la aplicación para enterarse.
+- Alertas sobre el anclaje y la lectura: n8n consulta periódicamente los lotes de anclaje fallidos, las fichas cuya lectura falló tras sus reintentos y el saldo de la billetera que paga las transacciones, y avisa al responsable técnico antes de que se acumulen fichas sin anclar o sin leer.
+- Recepción de los planes aprobados: n8n vigila la carpeta compartida donde la gerencia deja los libros Excel de los planes aprobados, valida su formato y avisa al planificador para que los registre en POI.
+
+La justificación es que estos procesos cambian con más frecuencia que el dominio y dependen de herramientas ajenas a la institución. Construirlos dentro de los servicios acoplaría el dominio a esas herramientas y exigiría código nuevo por cada canal o integración. Con n8n se configuran y se ajustan sin modificar el backend, y los servicios siguen siendo la única fuente de verdad.
+
 
 <div style="page-break-after: always;"></div>
 
@@ -2937,7 +2960,7 @@ Finalmente, la comunicación entre SGT y el contexto de IA, planificada, será a
 
 ### Software Architecture System Landscape Diagram
 
-Representa el panorama global de la solución con respecto a los usuarios y la organización que lo utiliza. En esta vista se identifican el agente de campo y el asistente de Gerencia General, y los sistemas de la institución con los que trabajan: SGT, POI, Staff y Beneficiarios, además del modelo de IA planificado.
+Representa el panorama global de la solución con respecto a los usuarios y la organización que lo utiliza. En esta vista se identifican el agente de campo, el asistente de Gerencia General y el planificador, y los sistemas de la institución con los que trabajan: SGT, POI, Staff y Beneficiarios, además del modelo de visión que lee las fichas. Fuera de la institución queda la red Ethereum, la cadena de bloques pública en la que SGT ancla las huellas de los PDF.
 
 <img src="assets/strategic_design/architecture/landscape/landscape.png" alt="Landscape" style="display: block; width: 100%; height: auto; margin: 0 auto;">
 
@@ -2946,7 +2969,7 @@ Representa el panorama global de la solución con respecto a los usuarios y la o
 
 ### Software Architecture Context Level Diagrams
 
-Este diagrama representa la situación a gran escala de la arquitectura de la solución planteada. En este caso, tenemos el sistema SGT en el centro del diagrama: lo utilizan ambos usuarios, que inician sesión a través de Staff, y se comunica con los sistemas de POI, Beneficiarios y Staff, y con el modelo de IA planificado. Además, el diagrama muestra la infraestructura institucional que comparten los sistemas: el File Server, donde SGT guarda los PDF escaneados de las fichas, y la Base de Datos Institucional, un único motor con un esquema lógico aislado por servicio.
+Este diagrama representa la situación a gran escala de la arquitectura de la solución planteada. En este caso, tenemos el sistema SGT en el centro del diagrama: lo utilizan ambos usuarios, que inician sesión a través de Staff, y se comunica con los sistemas de POI, Beneficiarios y Staff, con el modelo de visión que lee los campos críticos de cada ficha y con la red Ethereum, donde ancla las huellas de los PDF. Además, el diagrama muestra la infraestructura institucional que comparten los sistemas: el File Server, donde SGT guarda los PDF escaneados de las fichas, y la Base de Datos Institucional, un único motor con un esquema lógico aislado por servicio.
 
 <img src="assets/strategic_design/architecture/context_level/contexto.png" alt="Diagrama de Contexto" style="display: block; width: 100%; height: auto; margin: 0 auto;">
 
@@ -2955,18 +2978,23 @@ Este diagrama representa la situación a gran escala de la arquitectura de la so
 
 ### Software Architecture Container Level Diagrams
 
-Ahondamos al diagrama de contenedores. Dentro del sistema SGT contamos con dos interfaces, la aplicación móvil y la aplicación web, que obtienen el token de la persona de Staff y se comunican con la API de SGT, que contiene la lógica de negocio de terrenos y fichas. La aplicación web también consulta los planes y tareas directamente en la API de POI, y busca a los beneficiarios por su documento en la API de Beneficiarios con un segundo token de persona que obtiene de Staff sin volver a pedir las credenciales.
+Ahondamos al diagrama de contenedores. Dentro del sistema SGT contamos con dos interfaces, la aplicación móvil y la aplicación web. La aplicación móvil obtiene el token de la persona de Staff y se comunica con la API de SGT, que contiene la lógica de negocio de terrenos y fichas. La aplicación web pasa por el BFF de SGT, que inicia sesión con Staff, guarda los tokens de la persona en el servidor y llama con ellos a la API de SGT, a la de Beneficiarios para buscar a los beneficiarios por su documento y a la de POI para listar las visitas de seguimiento del agente de campo.
 
-Los PDF de las fichas se guardan en un almacén de objetos compatible con S3: las aplicaciones los suben y descargan directamente con enlaces firmados que emite la API de SGT, de modo que los archivos no pasan por la API. La API de SGT guarda terrenos y fichas en su propia base de datos PostgreSQL con PostGIS, y se comunica por REST con POI, Beneficiarios y el directorio de Staff usando tokens de servicio que obtiene de Staff. Cada servicio tiene su propia base de datos.
+Los PDF de las fichas se guardan en un almacén de objetos compatible con S3: las aplicaciones los suben y descargan directamente con enlaces firmados que emite la API de SGT, de modo que los archivos no pasan por la API. La API de SGT guarda terrenos y fichas en su propia base de datos PostgreSQL con PostGIS, y se comunica por REST con POI, Beneficiarios y el directorio de Staff usando tokens de servicio que obtiene de Staff. Cada servicio tiene su propia base de datos. Para cada ficha, la API de SGT envía las primeras páginas del PDF al modelo de visión, que devuelve los campos críticos para el revisor, y ancla la huella SHA-256 del PDF en la red Ethereum, en lotes que registran la raíz de un árbol de Merkle con una transacción.
 
 <img src="assets/strategic_design/architecture/container_level/contenedores.png" alt="Diagrama de contenedores" style="display: block; width: 100%; height: auto; margin: 0 auto;">
+
+POI tiene su propia aplicación web, con la que el planificador registra los planes aprobados a partir de un libro de Excel y el asistente de Gerencia General consulta su avance. Igual que en SGT, la aplicación web de POI pasa por su propio BFF, un cliente confidencial de Staff que guarda los tokens de la persona y llama a la API de POI con ellos, de modo que el navegador solo guarda la cookie de sesión.
+
+<img src="assets/strategic_design/architecture/container_level/contenedores-poi.png" alt="Diagrama de contenedores de POI" style="display: block; width: 100%; height: auto; margin: 0 auto;">
+
 
 
 <div style="page-break-after: always;"></div>
 
 ### Software Architecture Deployment Diagrams
 
-Finalmente, el diagrama de despliegue contempla la infraestructura on-premise de la institución, en línea con la decisión de DRV-02. Cada API se despliega como una aplicación Spring Boot ejecutable, con su Tomcat embebido, en el servidor de aplicaciones, detrás de Nginx como proxy inverso y balanceador de carga; la API de SGT puede ejecutarse en varias instancias. Las bases de datos de cada servicio residen en PostgreSQL en el servidor de base de datos, con PgBouncer agrupando las conexiones de las instancias. Los PDF se guardan en el almacenamiento de objetos del servidor de archivos, y la aplicación web se sirve como archivos estáticos.
+Finalmente, el diagrama de despliegue contempla la infraestructura on-premise de la institución, en línea con la decisión de DRV-02. Cada API se despliega como una aplicación Spring Boot ejecutable, con su Tomcat embebido, en el servidor de aplicaciones, detrás de Nginx como proxy inverso y balanceador de carga; la API de SGT puede ejecutarse en varias instancias. Las bases de datos de cada servicio residen en PostgreSQL en el servidor de base de datos, con PgBouncer agrupando las conexiones de las instancias. Los PDF se guardan en el almacenamiento de objetos del servidor de archivos, y cada aplicación web se sirve desde su BFF en el servidor web. El modelo de visión se sirve con vLLM en un servidor propio con GPU, de modo que los PDF de las fichas no salen de la institución.
 
 <img src="assets/strategic_design/architecture/deployment/despliegue.png" alt="Diagrama de despliegues" style="display: block; width: 100%; height: auto; margin: 0 auto;">
 
@@ -2977,9 +3005,9 @@ Finalmente, el diagrama de despliegue contempla la infraestructura on-premise de
 
 ## Bounded Context: Monitoring
 
-Monitoring es el módulo de sgt que sigue a cada beneficiario a través de las fichas de evaluación que el agente de campo entrega al terminar una visita. Una ficha llega como un PDF escaneado y queda asociada a una tarea del POI; el asistente de gerencia general la revisa y la aprueba o la rechaza. Cada paso de la ficha se refleja en poi: la entrega de la ficha ocupa la tarea, la aprobación la completa y el rechazo la devuelve a la lista de pendientes.
+Monitoring es el módulo de sgt que sigue a cada beneficiario a través de las fichas de evaluación que el agente de campo entrega al terminar una visita. Una ficha llega como un PDF escaneado y queda asociada a una tarea del POI; el asistente de gerencia general la revisa y la aprueba o la rechaza. Cada paso de la ficha se refleja en poi: la entrega de la ficha ocupa la tarea, la aprobación la completa y el rechazo la devuelve a la lista de pendientes. Al enviarse, un modelo de visión lee el PDF para que el revisor parta de una sugerencia, y su huella se ancla en una cadena de bloques pública para que cualquier alteración posterior del PDF o de su registro en sgt se pueda detectar.
 
-El módulo depende de dos contextos más. De People toma las identidades de las personas que intervienen (el documento legal del beneficiario, el agente de campo y el asistente de gerencia general). De Planning, en poi, consume el registro de tareas a través de una interfaz de dominio, de modo que el modelo de la ficha nunca conoce el protocolo con el que se habla con poi.
+El módulo depende de dos contextos más. De People toma las identidades de las personas que intervienen (el documento legal del beneficiario, el agente de campo y el asistente de gerencia general). De Planning, en poi, consume el registro de tareas a través de una interfaz de dominio, de modo que el modelo de la ficha nunca conoce el protocolo con el que se habla con poi. Del mismo modo, el modelo de visión y la cadena de bloques quedan detrás de las interfaces FieldSheetReader y Blockchain.
 
 
 <h3 id="monitoring-domain-layer">Domain Layer</h3>
@@ -2989,6 +3017,10 @@ El núcleo del módulo es el agregado FieldSheet. Guarda la evidencia de la visi
 Además de su identidad técnica, cada ficha recibe al enviarse un código de negocio con el formato FI-0032-2026: su número entre las fichas enviadas en el año y ese año. La numeración vuelve a empezar en 1 cada año y llega hasta 9999. El agregado calcula el código a partir de la última ficha enviada en el mismo año, que recibe como parámetro.
 
 El ciclo de vida avanza en un solo sentido. Una ficha se envía (SUBMITTED); si poi acepta la entrega pasa a DELIVERED, y si la rechaza porque la tarea no existe o ya tiene una entrega queda anulada (VOIDED). Solo una ficha entregada se aprueba (APPROVED) o se rechaza (REJECTED), y una ficha rechazada no se reabre: una evaluación corregida se envía como una ficha nueva.
+
+Al enviarse, la ficha empieza también la lectura automática de su PDF, que sigue un ciclo propio. Un modelo de visión lee el beneficiario, los insumos y las fechas, y el agregado guarda esa lectura como una sugerencia que el revisor compara con el PDF antes de aprobar con lo que el PDF realmente dice. Un intento que no llega al lector se reintenta hasta tres veces antes de darse por fallido, y una lectura fallida, o la de una ficha enviada antes de que existiera la lectura, solo vuelve a empezar cuando alguien la pide.
+
+La ficha guarda además la huella SHA-256 que tiene su PDF al enviarse. Al aprobarla, el agregado la compara con la huella que el PDF tiene en ese momento y rechaza la aprobación si el PDF cambió, porque lo que el revisor confirmaría ya no es la evidencia que envió el agente de campo.
 
 <div style="width: 100%; overflow-x: auto;">
 <table style="width: 100%; border-collapse: collapse; border: 1px solid #333; font-family: Arial, sans-serif; font-size: 12px; table-layout: fixed; overflow-wrap: anywhere; word-break: break-word;">
@@ -3006,8 +3038,8 @@ El ciclo de vida avanza en un solo sentido. Una ficha se envía (SUBMITTED); si 
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheet</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Aggregate Root</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Representa la evaluación de un beneficiario enviada por un agente de campo y la revisión que recibe.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- id: FieldSheetId<br>- code: FieldSheetCode<br>- taskCode: TaskCode<br>- status: FieldSheetStatus<br>- beneficiaryLegalDocument: BeneficiaryLegalDocument<br>- usedSupplies: List&lt;Supply&gt;<br>- evaluationDate: EvaluationDate<br>- securementDate: SecurementDate<br>- scan: FieldSheetScan<br>- submittedBy: FieldAgentId<br>- submissionDate: SubmissionDate<br>- reviewedBy: GeneralManagementAssistantId<br>- reviewDate: ReviewDate</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ submit(id, taskCode, scan, submittedBy, submissionDate, lastOfYear): FieldSheet<br>+ reconstitute(...): FieldSheet<br>+ approve(reviewer, reviewDate, beneficiaryLegalDocument, usedSupplies, evaluationDate, securementDate): void<br>+ reject(reviewer, reviewDate): void<br>+ recordDeliveryAccepted(): void<br>+ recordDeliveryRefused(): void<br>+ relinkTo(taskCode): void</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- id: FieldSheetId<br>- code: FieldSheetCode<br>- taskCode: TaskCode<br>- status: FieldSheetStatus<br>- beneficiaryLegalDocument: BeneficiaryLegalDocument<br>- usedSupplies: List&lt;Supply&gt;<br>- evaluationDate: EvaluationDate<br>- securementDate: SecurementDate<br>- readingProgress: ReadingProgress<br>- scan: FieldSheetScan<br>- scanFingerprint: ScanFingerprint<br>- submittedBy: FieldAgentId<br>- submissionDate: SubmissionDate<br>- reviewedBy: GeneralManagementAssistantId<br>- reviewDate: ReviewDate</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ submit(id, taskCode, scan, scanFingerprint, submittedBy, submissionDate, lastOfYear): FieldSheet<br>+ reconstitute(...): FieldSheet<br>+ approve(reviewer, reviewDate, beneficiaryLegalDocument, usedSupplies, evaluationDate, securementDate, currentFingerprint): void<br>+ reject(reviewer, reviewDate): void<br>+ recordDeliveryAccepted(): void<br>+ recordDeliveryRefused(): void<br>+ recordReadingAttempt(outcome): void<br>+ requestReading(): void<br>+ relinkTo(taskCode): void<br>+ getReading(): Optional&lt;FieldSheetReading&gt;</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetId</td>
@@ -3035,6 +3067,13 @@ El ciclo de vida avanza en un solo sentido. Una ficha se envía (SUBMITTED); si 
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Event</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Anuncia que se rechazó una ficha y que su tarea necesita una nueva entrega.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fieldSheetId: FieldSheetId<br>+ occurredOn: Instant</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetReadingStarted</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Event</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Anuncia que empieza un intento de lectura del PDF: al enviarse la ficha, tras un intento fallido o cuando alguien vuelve a pedir la lectura.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fieldSheetId: FieldSheetId<br>+ scanKey: ScanKey<br>+ occurredOn: Instant</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
@@ -3073,11 +3112,39 @@ El ciclo de vida avanza en un solo sentido. Una ficha se envía (SUBMITTED); si 
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ScanFingerprint</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Huella SHA-256 del PDF, tomada al enviar la ficha; un PDF cuya huella ya no coincide se alteró después del envío.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ value: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetStatus</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object (enum)</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Etapa de la revisión en la que se encuentra la ficha.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">SUBMITTED<br>DELIVERED<br>APPROVED<br>REJECTED<br>VOIDED</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ReadingProgress</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object (interfaz sellada)</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Etapa de la lectura automática del PDF, con una clase por etapa que lleva solo lo que esa etapa tiene.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">NotRequested<br>Started(attempts: int)<br>Done(reading: FieldSheetReading)<br>Failed</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ Started.next(): Started</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetReading</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Lo que el modelo de visión leyó en el PDF, como sugerencia para el revisor; lo que no pudo leerse queda vacío.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ beneficiaryLegalDocument: BeneficiaryLegalDocument<br>+ usedSupplies: List&lt;Supply&gt;<br>+ evaluationDate: EvaluationDate<br>+ securementDate: SecurementDate</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ nothingRead(): FieldSheetReading</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ReadingOutcome</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Resultado de un intento de lectura: lo que se leyó, aunque sea nada, o una falla del lector.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ reading: FieldSheetReading</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ failure(): ReadingOutcome<br>+ read(): Optional&lt;FieldSheetReading&gt;</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Supply</td>
@@ -3175,7 +3242,7 @@ El ciclo de vida avanza en un solo sentido. Una ficha se envía (SUBMITTED); si 
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Service</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Consulta el almacén de objetos al que el agente de campo sube el PDF.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ inspect(key): FieldSheetScan</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ inspect(key): FieldSheetScan<br>+ fingerprint(key): ScanFingerprint</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TaskLedger</td>
@@ -3184,17 +3251,114 @@ El ciclo de vida avanza en un solo sentido. Una ficha se envía (SUBMITTED); si 
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ registerDelivery(taskCode, fieldSheetId, executionDate): DeliveryOutcome<br>+ relink(taskCode, fromTaskCode, fieldSheetId): RelinkOutcome<br>+ complete(taskCode, fieldSheetId): void<br>+ reopen(taskCode, fieldSheetId): void</td>
         </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetReader</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Service</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Lee lo que dice el PDF de una ficha para que el revisor parta de una sugerencia y no de un formulario vacío.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ read(key): ReadingOutcome</td>
+        </tr>
     </tbody>
 </table>
 </div>
 
 FieldSheet referencia a las personas por las identidades que publica People: BeneficiaryLegalDocument para el beneficiario, FieldAgentId para quien envía la ficha y GeneralManagementAssistantId para quien la revisa. Esas clases se detallan en el contexto People.
 
+El segundo agregado, AnchorBatch, hace que esas huellas sean a prueba de manipulación también dentro de sgt. Cada cierto tiempo, las huellas de las fichas aún no ancladas se agrupan en un lote; el lote calcula la raíz del árbol de Merkle sobre ellas y la registra en una cadena de bloques pública con una sola transacción. Una huella cambiada en la base de datos de sgt ya no lleva a la raíz que guarda la cadena, que nadie puede cambiar, y el lote conserva todas sus huellas para volver a calcular la raíz y compararla.
+
+Un lote se envía con su transacción (Sent) y queda confirmado (Confirmed) cuando la transacción se mina en un bloque, o fallido (Failed) si se revierte o la cadena la descarta. Una transacción que la cadena todavía no conoce se espera durante diez minutos antes de darla por descartada. Las huellas de un lote fallido vuelven a anclarse en el lote siguiente.
+
+<div style="width: 100%; overflow-x: auto;">
+<table style="width: 100%; border-collapse: collapse; border: 1px solid #333; font-family: Arial, sans-serif; font-size: 12px; table-layout: fixed; overflow-wrap: anywhere; word-break: break-word;">
+    <thead>
+        <tr>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 21%;">Clase</th>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 13%;">Categoría</th>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 16%;">Propósito</th>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 25%;">Atributos</th>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 25%;">Métodos</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorBatch</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Aggregate Root</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Huellas de varias fichas ancladas juntas en una cadena de bloques, con una transacción que registra la raíz del árbol de Merkle sobre ellas.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ DROP_AFTER: Duration<br>- id: AnchorBatchId<br>- fingerprints: List&lt;AnchoredFingerprint&gt;<br>- root: FingerprintRoot<br>- transaction: AnchorTransaction<br>- sentAt: Instant<br>- progress: AnchoringProgress</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ send(id, fingerprints, root, transaction, sentAt): AnchorBatch<br>+ reconstitute(...): AnchorBatch<br>+ recordProgress(progress): void<br>+ recordUnknownToChain(now): void</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorBatchId</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Aggregate Id</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Identifica un lote anclado.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ value: UUID</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchoredFingerprint</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Huella del PDF de una ficha, tal como la ancla un lote.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fieldSheetId: FieldSheetId<br>+ fingerprint: ScanFingerprint</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FingerprintRoot</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Raíz SHA-256 del árbol de Merkle sobre las huellas del lote; cambiar cualquiera de ellas la cambia.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ value: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorTransaction</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Transacción que registra la raíz del lote en la cadena de bloques.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ hash: TransactionHash<br>+ chainId: long</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TransactionHash</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Hash con el que la cadena de bloques identifica una transacción, con el formato 0x y 64 caracteres hexadecimales.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ value: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchoringProgress</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object (interfaz sellada)</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Etapa de la transacción en la cadena, con una clase por etapa que lleva solo lo que esa etapa tiene.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Sent<br>Confirmed(blockNumber: long, minedAt: Instant)<br>Failed</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorBatchRepository</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Repository</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Persiste y recupera agregados AnchorBatch.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ save(batch): AnchorBatch<br>+ getById(id): AnchorBatch<br>+ findSent(): List&lt;AnchorBatch&gt;</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FingerprintTree</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Service</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Calcula la raíz del árbol de Merkle sobre las huellas de un lote, en su orden.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ rootOf(fingerprints): FingerprintRoot</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Blockchain</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Service</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cadena de bloques pública en la que sgt ancla las raíces desde su propia cuenta; lo que registra una transacción lo lee cualquiera y no lo cambia nadie.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ anchor(root): AnchorTransaction<br>+ progressOf(transaction): Optional&lt;AnchoringProgress&gt;<br>+ rootRecordedBy(transaction): Optional&lt;FingerprintRoot&gt;</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
 <div style="page-break-after: always;"></div>
 
-TaskLedger y ScanStore son interfaces del dominio que la capa de infraestructura implementa. TaskLedger trata la negativa de poi como una respuesta válida, y cada operación identifica a la ficha que hizo la entrega, de modo que repetir un paso que ya llegó a poi no cambia nada.
+TaskLedger, ScanStore, FieldSheetReader, FingerprintTree y Blockchain son interfaces del dominio que la capa de infraestructura implementa. TaskLedger trata la negativa de poi como una respuesta válida, y cada operación identifica a la ficha que hizo la entrega, de modo que repetir un paso que ya llegó a poi no cambia nada.
 
-Las reglas de negocio del módulo se protegen con las siguientes excepciones. Todas heredan de BusinessRuleViolationException, salvo FieldSheetNotFoundException, que hereda de EntityNotFoundException.
+Las reglas de negocio del módulo se protegen con las siguientes excepciones. Todas heredan de BusinessRuleViolationException, salvo FieldSheetNotFoundException y AnchorBatchNotFoundException, que heredan de EntityNotFoundException.
 
 <div style="width: 100%; overflow-x: auto;">
 <table style="width: 100%; border-collapse: collapse; border: 1px solid #333; font-family: Arial, sans-serif; font-size: 14px; table-layout: fixed; overflow-wrap: anywhere; word-break: break-word;">
@@ -3314,6 +3478,86 @@ Las reglas de negocio del módulo se protegen con las siguientes excepciones. To
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">La respuesta de poi a una reasignación nombra otra ficha solo cuando hubo intercambio.</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">InvalidReadingAttemptsException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Una lectura en curso cuenta al menos un intento.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingReadingException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">El resultado de un intento de lectura siempre se indica.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">ReadingNotRequestableException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Solo se vuelve a pedir la lectura de una ficha cuya lectura falló o nunca se pidió.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingScanFingerprintException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Toda ficha nueva tiene la huella de su PDF, y una aprobación indica la huella que el PDF tiene al aprobarse.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">InvalidScanFingerprintException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">La huella de un PDF es un SHA-256 de 64 caracteres hexadecimales en minúscula.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">AlteredScanException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">No se aprueba una ficha cuyo PDF cambió después de enviarse.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">EmptyAnchorBatchException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Un lote ancla al menos una huella.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">DuplicateAnchoredFieldSheetException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Un lote ancla la huella de cada ficha una sola vez.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingAnchoredFieldSheetException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Toda huella anclada indica su ficha.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingFingerprintRootException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Todo lote tiene la raíz de sus huellas.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">InvalidFingerprintRootException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">La raíz de un lote es un SHA-256 de 64 caracteres hexadecimales en minúscula.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingAnchorTransactionException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Todo lote tiene la transacción que lo ancla, con su hash.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">InvalidTransactionHashException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">El hash de una transacción tiene el formato 0x y 64 caracteres hexadecimales en minúscula.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">InvalidChainIdException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">El identificador de la cadena es positivo.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingSendDateException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Todo lote registra cuándo se envió su transacción, y cada consulta a la cadena indica cuándo se hizo.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingAnchoringProgressException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Todo lote indica en qué etapa está su transacción.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">InvalidBlockNumberException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">El número de bloque de una transacción minada no es negativo.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingMiningDateException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Un anclaje confirmado indica cuándo se minó su bloque.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingAnchorBatchIdException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Todo lote tiene identidad.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">AnchorBatchNotFoundException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Las operaciones sobre un lote se refieren a un lote registrado.</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">RelinkRefusedException</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Una reasignación que poi rechaza no cambia la tarea de la ficha.</td>
         </tr>
@@ -3346,7 +3590,7 @@ Las reglas de negocio del módulo se protegen con las siguientes excepciones. To
 
 <h3 id="monitoring-interface-layer">Interface Layer</h3>
 
-La capa de interfaz de Monitoring tiene dos tipos de entrada: un controlador REST que atiende a la aplicación web y a la aplicación móvil, y tres consumidores de eventos que reaccionan a los eventos del agregado FieldSheet.
+La capa de interfaz de Monitoring tiene tres tipos de entrada: un controlador REST que atiende a la aplicación web y a la aplicación móvil, cuatro consumidores de eventos que reaccionan a los eventos del agregado FieldSheet y una tarea programada que ancla las huellas de los PDF.
 
 Todas las solicitudes llevan el token de acceso de una persona emitido por staff. El componente compartido CallerArgumentResolver entrega a cada controlador un Caller construido con el sujeto y los roles del token, y el mapper de cada contexto exige el rol con el que se ejecuta la operación; un llamador que no actúa en ese rol recibe una respuesta 403.
 
@@ -3386,6 +3630,11 @@ Todas las solicitudes llevan el token de acceso de una persona emitido por staff
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Cualquier rol</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">GET /api/v1/field-sheets/{fieldSheetId}/integrity</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Compara la huella registrada del PDF con la que tiene ahora y, si su lote está confirmado, verifica la raíz contra la cadena de bloques.</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Cualquier rol</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/field-sheets/{fieldSheetId}/approval</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Aprueba la ficha con los datos confirmados.</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">general-management-assistant</td>
@@ -3393,6 +3642,11 @@ Todas las solicitudes llevan el token de acceso de una persona emitido por staff
         <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/field-sheets/{fieldSheetId}/rejection</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Rechaza la ficha.</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">general-management-assistant</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/field-sheets/{fieldSheetId}/reading</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Vuelve a pedir la lectura automática de la ficha.</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">general-management-assistant</td>
         </tr>
         <tr>
@@ -3423,14 +3677,14 @@ Todas las solicitudes llevan el token de acceso de una persona emitido por staff
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Controller</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Expone las operaciones de fichas como recursos REST.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetCommandService: FieldSheetCommandService<br>- fieldSheetQueryService: FieldSheetQueryService</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ scanUpload(): ScanLinkResponse<br>+ submit(request, caller): FieldSheetResponse<br>+ page(status, code, taskCode, submittedFrom, submittedTo, sort, direction, page, size): FieldSheetsPageResponse<br>+ fieldSheet(fieldSheetId): FieldSheetResponse<br>+ scan(fieldSheetId): ScanLinkResponse<br>+ approve(fieldSheetId, request, caller): FieldSheetResponse<br>+ reject(fieldSheetId, caller): FieldSheetResponse<br>+ relink(fieldSheetId, request): FieldSheetResponse</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ scanUpload(): ScanLinkResponse<br>+ submit(request, caller): FieldSheetResponse<br>+ page(status, code, taskCode, submittedFrom, submittedTo, sort, direction, page, size): FieldSheetsPageResponse<br>+ fieldSheet(fieldSheetId): FieldSheetResponse<br>+ scan(fieldSheetId): ScanLinkResponse<br>+ approve(fieldSheetId, request, caller): FieldSheetResponse<br>+ reject(fieldSheetId, caller): FieldSheetResponse<br>+ integrity(fieldSheetId): ScanIntegrityResponse<br>+ requestReading(fieldSheetId, caller): FieldSheetResponse<br>+ relink(fieldSheetId, request): FieldSheetResponse</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetWireMapper</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Wire Mapper</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Traduce solicitudes en comandos y criterios, exige el rol del llamador y traduce resultados en respuestas.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ toSubmitFieldSheet(request, caller): SubmitFieldSheet<br>+ toApproveFieldSheet(...): ApproveFieldSheet<br>+ toRejectFieldSheet(fieldSheetId, caller): RejectFieldSheet<br>+ toRelinkFieldSheet(fieldSheetId, request): RelinkFieldSheet<br>+ toFieldSheetsPage(...): FieldSheetsPage<br>+ toFieldSheetResponse(result): FieldSheetResponse<br>+ toFieldSheetsPageResponse(result): FieldSheetsPageResponse<br>+ toScanLinkResponse(result): ScanLinkResponse</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ toSubmitFieldSheet(request, caller): SubmitFieldSheet<br>+ toApproveFieldSheet(...): ApproveFieldSheet<br>+ toRejectFieldSheet(fieldSheetId, caller): RejectFieldSheet<br>+ toRequestFieldSheetReading(fieldSheetId, caller): RequestFieldSheetReading<br>+ toRelinkFieldSheet(fieldSheetId, request): RelinkFieldSheet<br>+ toScanIntegrityOfFieldSheet(fieldSheetId): ScanIntegrityOfFieldSheet<br>+ toFieldSheetsPage(...): FieldSheetsPage<br>+ toFieldSheetResponse(result): FieldSheetResponse<br>+ toFieldSheetsPageResponse(result): FieldSheetsPageResponse<br>+ toScanIntegrityResponse(result): ScanIntegrityResponse<br>+ toScanLinkResponse(result): ScanLinkResponse</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">SubmitFieldSheetRequest</td>
@@ -3464,7 +3718,7 @@ Todas las solicitudes llevan el token de acceso de una persona emitido por staff
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetResponse</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Response</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Detalle de una ficha.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ id, code, taskCode, status<br>+ beneficiaryDocumentType, beneficiaryDocumentNumber<br>+ usedSupplies: List&lt;SupplyResponse&gt;<br>+ evaluationDate, securementDate<br>+ submittedBy, submissionDate, reviewedBy, reviewDate</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ id, code, taskCode, status<br>+ beneficiaryDocumentType, beneficiaryDocumentNumber<br>+ usedSupplies: List&lt;SupplyResponse&gt;<br>+ evaluationDate, securementDate<br>+ readingStatus, readingAttempts<br>+ reading: ReadingResponse<br>+ scanFingerprint<br>+ anchoring: AnchoringResponse<br>+ submittedBy, submissionDate, reviewedBy, reviewDate</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
@@ -3496,6 +3750,27 @@ Todas las solicitudes llevan el token de acceso de una persona emitido por staff
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ReadingResponse</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Response</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Lo que leyó el modelo de visión en el PDF.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ beneficiaryDocumentType, beneficiaryDocumentNumber<br>+ usedSupplies: List&lt;SupplyResponse&gt;<br>+ evaluationDate, securementDate</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchoringResponse</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Response</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Lote que ancló la huella de la ficha y su avance en la cadena.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ status, transactionHash<br>+ chainId, blockNumber<br>+ minedAt</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ScanIntegrityResponse</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Response</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Resultado de la verificación de integridad del PDF y de su anclaje.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ recordedFingerprint, currentFingerprint<br>+ scanIntact: Boolean<br>+ anchoring: AnchoringResponse<br>+ anchorVerified: Boolean</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetSubmittedHandler</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Event Handler</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Al enviarse una ficha, ejecuta su entrega a poi.</td>
@@ -3516,11 +3791,29 @@ Todas las solicitudes llevan el token de acceso de una persona emitido por staff
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetCommandService: FieldSheetCommandService</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ on(FieldSheetRejected): void</td>
         </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetReadingStartedHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Event Handler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Al empezar un intento de lectura, ejecuta la lectura del PDF.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetCommandService: FieldSheetCommandService</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ on(FieldSheetReadingStarted): void</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorBatchSchedule</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Schedule</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ancla cada cierto tiempo las huellas pendientes, de a un lote de hasta 256, y sigue los lotes enviados hasta que la cadena los mina o los descarta.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- anchorBatchCommandService: AnchorBatchCommandService<br>- anchorBatchQueryService: AnchorBatchQueryService</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ anchor(): void<br>+ track(): void</td>
+        </tr>
     </tbody>
 </table>
 </div>
 
 Los consumidores de eventos se registran con @ApplicationModuleListener de Spring Modulith. El evento se guarda en la tabla de publicación de eventos dentro de la misma transacción que cambió la ficha, y el consumidor se ejecuta después de confirmarla; si falla, la publicación queda pendiente y se vuelve a intentar.
+
+AnchorBatchSchedule usa @Scheduled de Spring con un retraso fijo: la primera ejecución llega un intervalo después del arranque, diez minutos por defecto para anclar y treinta segundos para seguir los lotes, y cada ejecución siguiente un intervalo después de que terminó la anterior. Así las ejecuciones nunca se superponen y, con una sola instancia del servicio, dos lotes nunca anclan la misma ficha. La tarea no lleva el token de ninguna persona: consulta las huellas pendientes con AnchorBatchQueryService y pasa el resultado al comando AnchorFingerprints.
+
+Una aprobación cuyo PDF cambió desde el envío se rechaza con AlteredScanException, que el controlador responde con el estado 422, como las demás violaciones de reglas de negocio.
 
 
 <div style="page-break-after: always;"></div>
@@ -3547,8 +3840,8 @@ SubmitFieldSheetHandler se ejecuta con aislamiento SERIALIZABLE, porque el códi
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetCommandService</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Service</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Punto de entrada de escritura del módulo.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- submitFieldSheetHandler<br>- approveFieldSheetHandler<br>- rejectFieldSheetHandler<br>- relinkFieldSheetHandler<br>- deliverFieldSheetHandler<br>- completeTaskHandler<br>- reopenTaskHandler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ submit(SubmitFieldSheet): FieldSheetId<br>+ approve(ApproveFieldSheet): void<br>+ reject(RejectFieldSheet): void<br>+ relink(RelinkFieldSheet): void<br>+ deliver(DeliverFieldSheet): void<br>+ completeTask(CompleteTask): void<br>+ reopenTask(ReopenTask): void</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- submitFieldSheetHandler<br>- approveFieldSheetHandler<br>- rejectFieldSheetHandler<br>- relinkFieldSheetHandler<br>- deliverFieldSheetHandler<br>- completeTaskHandler<br>- reopenTaskHandler<br>- readFieldSheetHandler<br>- requestFieldSheetReadingHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ submit(SubmitFieldSheet): FieldSheetId<br>+ approve(ApproveFieldSheet): void<br>+ reject(RejectFieldSheet): void<br>+ relink(RelinkFieldSheet): void<br>+ deliver(DeliverFieldSheet): void<br>+ completeTask(CompleteTask): void<br>+ reopenTask(ReopenTask): void<br>+ read(ReadFieldSheet): void<br>+ requestReading(RequestFieldSheetReading): void</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">SubmitFieldSheet</td>
@@ -3600,17 +3893,31 @@ SubmitFieldSheetHandler se ejecuta con aislamiento SERIALIZABLE, porque el códi
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ReadFieldSheet</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Hace un intento de lectura del PDF de una ficha con el modelo de visión.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fieldSheetId: FieldSheetId<br>+ scanKey: ScanKey</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RequestFieldSheetReading</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Vuelve a pedir la lectura de una ficha cuya lectura falló o nunca se pidió.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fieldSheetId: FieldSheetId</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">SubmitFieldSheetHandler</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Verifica que el PDF esté subido y registra la ficha con el código siguiente a la última ficha del año.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Verifica que el PDF esté subido, toma su huella y registra la ficha con el código siguiente a la última ficha del año.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetRepository: FieldSheetRepository<br>- scanStore: ScanStore</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(SubmitFieldSheet): FieldSheetId</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ApproveFieldSheetHandler</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Registra la aprobación con los datos que confirmó el revisor.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetRepository: FieldSheetRepository</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Registra la aprobación con los datos que confirmó el revisor, después de comprobar que el PDF no cambió desde su envío.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetRepository: FieldSheetRepository<br>- scanStore: ScanStore</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(ApproveFieldSheet): void</td>
         </tr>
         <tr>
@@ -3649,11 +3956,25 @@ SubmitFieldSheetHandler se ejecuta con aislamiento SERIALIZABLE, porque el códi
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(ReopenTask): void</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ReadFieldSheetHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Lee el PDF y registra cómo fue el intento. Lee antes de cargar la ficha, porque la lectura tarda segundos y así no pisa una revisión hecha mientras tanto.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetRepository: FieldSheetRepository<br>- fieldSheetReader: FieldSheetReader</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(ReadFieldSheet): void</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RequestFieldSheetReadingHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Vuelve a empezar la lectura de la ficha desde su primer intento.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetRepository: FieldSheetRepository</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(RequestFieldSheetReading): void</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetQueryService</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Service</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Punto de entrada de lectura sobre fichas y sus PDF.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetProjection: FieldSheetProjection<br>- scanLinkProjection: ScanLinkProjection</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ page(FieldSheetsPage): FieldSheetsPageResult<br>+ byId(FieldSheetById): FieldSheetResult<br>+ uploadSlot(ScanUploadSlot): ScanLinkResult<br>+ scan(ScanOfFieldSheet): ScanLinkResult</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- fieldSheetProjection: FieldSheetProjection<br>- scanLinkProjection: ScanLinkProjection<br>- scanStore: ScanStore<br>- fingerprintTree: FingerprintTree<br>- blockchain: Blockchain</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ page(FieldSheetsPage): FieldSheetsPageResult<br>+ byId(FieldSheetById): FieldSheetResult<br>+ uploadSlot(ScanUploadSlot): ScanLinkResult<br>+ scan(ScanOfFieldSheet): ScanLinkResult<br>+ integrity(ScanIntegrityOfFieldSheet): ScanIntegrityResult</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetsPage</td>
@@ -3684,10 +4005,17 @@ SubmitFieldSheetHandler se ejecuta con aislamiento SERIALIZABLE, porque el códi
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ScanIntegrityOfFieldSheet</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Criteria</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Integridad del PDF de una ficha y de su anclaje.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fieldSheetId: UUID</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetResult</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Result</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Detalle de una ficha con lo que confirmó su revisión.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ id, code, taskCode, status<br>+ beneficiaryDocumentType, beneficiaryDocumentNumber<br>+ usedSupplies: List&lt;SupplyResult&gt;<br>+ evaluationDate, securementDate<br>+ submittedBy, submissionDate<br>+ reviewedBy, reviewDate</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Detalle de una ficha con lo que confirmó su revisión, lo que leyó el modelo de visión y el lote que ancló su huella.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ id, code, taskCode, status<br>+ beneficiaryDocumentType, beneficiaryDocumentNumber<br>+ usedSupplies: List&lt;SupplyResult&gt;<br>+ evaluationDate, securementDate<br>+ readingStatus: String<br>+ readingAttempts: Integer<br>+ reading: ReadingResult<br>+ scanFingerprint: String<br>+ anchoring: AnchoringResult<br>+ submittedBy, submissionDate<br>+ reviewedBy, reviewDate</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
@@ -3712,6 +4040,34 @@ SubmitFieldSheetHandler se ejecuta con aislamiento SERIALIZABLE, porque el códi
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ReadingResult</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Result</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Lo que leyó el modelo de visión en el PDF.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ beneficiaryDocumentType, beneficiaryDocumentNumber<br>+ usedSupplies: List&lt;SupplyResult&gt;<br>+ evaluationDate, securementDate</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchoringResult</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Result</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Lote que ancló la huella de una ficha y su avance en la cadena.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ status, transactionHash: String<br>+ chainId: long<br>+ blockNumber: Long<br>+ minedAt: Instant</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ScanIntegrityResult</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Result</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Comparación de la huella registrada con la que el PDF tiene ahora, y verificación del anclaje contra la cadena.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ recordedFingerprint, currentFingerprint: String<br>+ scanIntact: Boolean<br>+ anchoring: AnchoringResult<br>+ anchorVerified: Boolean</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RecordedScanResult</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Result</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Lo que sgt registró sobre el PDF de una ficha y el lote que lo ancló, para verificar su integridad.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ scanKey, scanFingerprint, anchoredFingerprint: String<br>+ batchRoot: String<br>+ batchFingerprints: List&lt;String&gt;<br>+ anchoring: AnchoringResult</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ScanLinkResult</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Result</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Enlace firmado y temporal a un PDF en el almacén de objetos.</td>
@@ -3723,7 +4079,7 @@ SubmitFieldSheetHandler se ejecuta con aislamiento SERIALIZABLE, porque el códi
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Projection</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Puerto de lectura de las fichas almacenadas.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ findPage(FieldSheetsPage): FieldSheetsPageResult<br>+ findById(FieldSheetById): Optional&lt;FieldSheetResult&gt;<br>+ findScanKey(ScanOfFieldSheet): Optional&lt;String&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ findPage(FieldSheetsPage): FieldSheetsPageResult<br>+ findById(FieldSheetById): Optional&lt;FieldSheetResult&gt;<br>+ findRecordedScan(ScanIntegrityOfFieldSheet): Optional&lt;RecordedScanResult&gt;<br>+ findScanKey(ScanOfFieldSheet): Optional&lt;String&gt;</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ScanLinkProjection</td>
@@ -3738,7 +4094,95 @@ SubmitFieldSheetHandler se ejecuta con aislamiento SERIALIZABLE, porque el códi
 
 <div style="page-break-after: always;"></div>
 
-Tres comandos se ejecutan como reacción a los eventos del agregado, a través de los consumidores de eventos del módulo. FieldSheetSubmitted desencadena DeliverFieldSheet, FieldSheetApproved desencadena CompleteTask y FieldSheetRejected desencadena ReopenTask. Así, la comunicación con poi ocurre después de confirmar la transacción que cambió la ficha, y una falla de poi se reintenta sin deshacer el envío ni la revisión.
+Cuatro comandos se ejecutan como reacción a los eventos del agregado, a través de los consumidores de eventos del módulo. FieldSheetSubmitted desencadena DeliverFieldSheet, FieldSheetApproved desencadena CompleteTask, FieldSheetRejected desencadena ReopenTask y FieldSheetReadingStarted desencadena ReadFieldSheet. Así, la comunicación con poi ocurre después de confirmar la transacción que cambió la ficha, y una falla de poi se reintenta sin deshacer el envío ni la revisión.
+
+El anclaje de las huellas tiene su propio servicio de comandos, sobre el agregado AnchorBatch, y su propio servicio de consultas. AnchorFingerprintsHandler envía la transacción antes de guardar el lote: si guardarlo falla, la raíz queda en la cadena sin registrar en sgt y sus huellas salen en el lote siguiente, lo que gasta una transacción de más sin perder nada. Cada manejador carga un solo agregado, por lo que las huellas pendientes no las busca el comando sino la consulta UnanchoredFingerprints, cuyo resultado se pasa al comando.
+
+<div style="width: 100%; overflow-x: auto;">
+<table style="width: 100%; border-collapse: collapse; border: 1px solid #333; font-family: Arial, sans-serif; font-size: 12px; table-layout: fixed; overflow-wrap: anywhere; word-break: break-word;">
+    <thead>
+        <tr>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 21%;">Clase</th>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 13%;">Categoría</th>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 16%;">Propósito</th>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 25%;">Atributos</th>
+            <th style="border: 1px solid #333; padding: 6px 8px; text-align: left; width: 25%;">Métodos</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorBatchCommandService</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Service</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Punto de entrada de escritura sobre los lotes anclados.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- anchorFingerprintsHandler<br>- trackAnchorBatchesHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ anchor(AnchorFingerprints): AnchorBatchId<br>+ track(TrackAnchorBatches): void</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorFingerprints</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ancla en un solo lote las huellas indicadas, en su orden.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fingerprints: List&lt;AnchoredFingerprint&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TrackAnchorBatches</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Consulta a la cadena el avance de los lotes enviados.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorFingerprintsHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Calcula la raíz de las huellas, la envía a la cadena en una transacción y guarda el lote como enviado.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- anchorBatchRepository: AnchorBatchRepository<br>- fingerprintTree: FingerprintTree<br>- blockchain: Blockchain</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(AnchorFingerprints): AnchorBatchId</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TrackAnchorBatchesHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Registra en cada lote enviado lo que responde la cadena: lo confirma si se minó, lo da por fallido si se revirtió y cuenta el tiempo de los que la cadena aún no conoce.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- anchorBatchRepository: AnchorBatchRepository<br>- blockchain: Blockchain</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(TrackAnchorBatches): void</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorBatchQueryService</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Service</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Punto de entrada de lectura sobre las huellas pendientes de anclar.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- unanchoredFingerprintProjection: UnanchoredFingerprintProjection</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ unanchored(UnanchoredFingerprints): UnanchoredFingerprintsResult</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">UnanchoredFingerprints</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Criteria</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Huellas de las fichas que ningún lote enviado o confirmado ancló, hasta un límite, en orden de envío.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ limit: int</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">UnanchoredFingerprintsResult</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Result</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Huellas pendientes de anclar.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fingerprints: List&lt;UnanchoredFingerprintResult&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">UnanchoredFingerprintResult</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Query Result</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Huella de una ficha pendiente de anclar.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ fieldSheetId: UUID<br>+ fingerprint: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">UnanchoredFingerprintProjection</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Projection</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Puerto de lectura de las huellas pendientes de anclar.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ findUnanchored(UnanchoredFingerprints): UnanchoredFingerprintsResult</td>
+        </tr>
+    </tbody>
+</table>
+</div>
 
 Las capacidades del módulo atienden las siguientes historias de usuario:
 
@@ -3768,6 +4212,14 @@ Las capacidades del módulo atienden las siguientes historias de usuario:
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">SGT-6: verificar el documento digitalizado</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">ReadFieldSheet y RequestFieldSheetReading</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">SGT-5: revisar los campos críticos extraídos al validar una ficha</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">ScanIntegrityOfFieldSheet, AnchorFingerprints y TrackAnchorBatches</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">SGT-6: verificar la integridad del documento digitalizado</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">DeliverFieldSheet, CompleteTask y ReopenTask</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">EP-04: seguimiento de objetivos estratégicos institucionales</td>
         </tr>
@@ -3780,7 +4232,7 @@ Las capacidades del módulo atienden las siguientes historias de usuario:
 
 <h3 id="monitoring-infrastructure-layer">Infrastructure Layer</h3>
 
-La capa de infraestructura implementa los puertos del dominio y de la aplicación contra tres sistemas: la base de datos PostgreSQL de sgt, el almacén de objetos compatible con S3 que guarda los PDF y la API REST de poi.
+La capa de infraestructura implementa los puertos del dominio y de la aplicación contra cinco sistemas: la base de datos PostgreSQL de sgt, el almacén de objetos compatible con S3 que guarda los PDF, la API REST de poi, el modelo de visión que lee los PDF y la cadena de bloques en la que se anclan sus huellas.
 
 <div style="width: 100%; overflow-x: auto;">
 <table style="width: 100%; border-collapse: collapse; border: 1px solid #333; font-family: Arial, sans-serif; font-size: 12px; table-layout: fixed; overflow-wrap: anywhere; word-break: break-word;">
@@ -3804,16 +4256,23 @@ La capa de infraestructura implementa los puertos del dominio y de la aplicació
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetEntity</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">JPA Entity</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Fila de la tabla field_sheets con sus insumos.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">id, code, taskCode, status<br>beneficiaryDocumentType, beneficiaryDocumentNumber<br>evaluationDate, securementDate<br>scanKey, scanSize<br>submittedBy, submissionDate, reviewedBy, reviewDate<br>supplies: List&lt;SupplyRow&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Fila de la tabla field_sheets con sus insumos confirmados y leídos.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">id, code, taskCode, status<br>beneficiaryDocumentType, beneficiaryDocumentNumber<br>evaluationDate, securementDate<br>reading: ReadingColumns<br>scanKey, scanSize, scanFingerprint<br>submittedBy, submissionDate, reviewedBy, reviewDate<br>supplies, readSupplies: List&lt;SupplyRow&gt;</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Getters</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">SupplyRow</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">JPA Embeddable</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Fila de la tabla field_sheet_supplies.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Fila de las tablas field_sheet_supplies y field_sheet_read_supplies.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">name: String<br>amount: BigDecimal<br>unit: String</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Getters</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ReadingColumns</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Record</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Agrupa las columnas de field_sheets que guardan la lectura automática y los insumos leídos, para pasarlas entre el adaptador y la entidad.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">status: String<br>attempts: Integer<br>beneficiaryDocumentType, beneficiaryDocumentNumber<br>evaluationDate, securementDate<br>supplies: List&lt;SupplyRow&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">FieldSheetJpaRepository</td>
@@ -3825,9 +4284,9 @@ La capa de infraestructura implementa los puertos del dominio y de la aplicació
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">JdbcFieldSheetProjection</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Projection Adapter</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa FieldSheetProjection con consultas SQL sobre field_sheets y field_sheet_supplies.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa FieldSheetProjection con consultas SQL sobre field_sheets, sus insumos y los lotes que anclaron su huella.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- jdbc: NamedParameterJdbcTemplate</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ findPage(FieldSheetsPage): FieldSheetsPageResult<br>+ findById(FieldSheetById): Optional&lt;FieldSheetResult&gt;<br>+ findScanKey(ScanOfFieldSheet): Optional&lt;String&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ findPage(FieldSheetsPage): FieldSheetsPageResult<br>+ findById(FieldSheetById): Optional&lt;FieldSheetResult&gt;<br>+ findRecordedScan(ScanIntegrityOfFieldSheet): Optional&lt;RecordedScanResult&gt;<br>+ findScanKey(ScanOfFieldSheet): Optional&lt;String&gt;</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ObjectStoreConfiguration</td>
@@ -3839,9 +4298,9 @@ La capa de infraestructura implementa los puertos del dominio y de la aplicació
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ObjectStoreScanStore</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Service Adapter</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa ScanStore consultando los metadatos del objeto subido.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa ScanStore consultando los metadatos del objeto subido, y toma su huella leyendo sus bytes por partes a través de SHA-256, sin cargar el PDF entero en memoria.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- client: S3Client<br>- bucket: String</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ inspect(key): FieldSheetScan</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ inspect(key): FieldSheetScan<br>+ fingerprint(key): ScanFingerprint</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ObjectStoreScanLinkProjection</td>
@@ -3856,6 +4315,69 @@ La capa de infraestructura implementa los puertos del dominio y de la aplicació
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa TaskLedger contra la API de tareas de poi, autenticándose con un token de servicio.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- client: RestClient</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ registerDelivery(taskCode, fieldSheetId, executionDate): DeliveryOutcome<br>+ relink(taskCode, fromTaskCode, fieldSheetId): RelinkOutcome<br>+ complete(taskCode, fieldSheetId): void<br>+ reopen(taskCode, fieldSheetId): void</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">VisionModelFieldSheetReader</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Service Adapter</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa FieldSheetReader con un modelo de visión a través de la API de chat completions de OpenAI: convierte las dos primeras páginas del PDF en imágenes y pide una respuesta que siga un esquema JSON.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- client: RestClient<br>- store: S3Client<br>- bucket: String<br>- model: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ read(key): ReadingOutcome</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">JpaAnchorBatchRepositoryAdapter</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Repository Adapter</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa AnchorBatchRepository con JPA, traduciendo entre el agregado y su entidad.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- delegate: AnchorBatchJpaRepository<br>- publisher: ApplicationEventPublisher</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ save(batch): AnchorBatch<br>+ getById(id): AnchorBatch<br>+ findSent(): List&lt;AnchorBatch&gt;</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorBatchEntity</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">JPA Entity</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Fila de la tabla anchor_batches con sus huellas.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">id, root, transactionHash, chainId<br>sentAt, status, blockNumber, minedAt<br>fingerprints: List&lt;AnchoredFingerprintRow&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Getters</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchoredFingerprintRow</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">JPA Embeddable</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Fila de la tabla anchor_batch_fingerprints.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">fieldSheetId: UUID<br>fingerprint: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Getters</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">AnchorBatchJpaRepository</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Spring Data Repository</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Acceso JPA a anchor_batches.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ findByStatus(status): List&lt;AnchorBatchEntity&gt;</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">JdbcUnanchoredFingerprintProjection</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Projection Adapter</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa UnanchoredFingerprintProjection con una consulta SQL que busca las fichas con huella sin un lote enviado o confirmado que la ancle.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- jdbc: NamedParameterJdbcTemplate</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ findUnanchored(UnanchoredFingerprints): UnanchoredFingerprintsResult</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">MerkleFingerprintTree</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Service Adapter</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa FingerprintTree con un árbol de Merkle SHA-256 construido como el de Certificate Transparency (RFC 6962).</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ rootOf(fingerprints): FingerprintRoot</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">EthereumConfiguration</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Configuration</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Crea el cliente JSON-RPC del nodo de Ethereum y la cuenta de sgt a partir de su clave privada.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ ethereumNode(rpcUrl): Web3j<br>+ ethereumAccount(privateKey): Credentials</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">EthereumBlockchain</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Service Adapter</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Implementa Blockchain con web3j sobre una cadena compatible con Ethereum.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- node: Web3j<br>- account: Credentials</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ anchor(root): AnchorTransaction<br>+ progressOf(transaction): Optional&lt;AnchoringProgress&gt;<br>+ rootRecordedBy(transaction): Optional&lt;FingerprintRoot&gt;</td>
         </tr>
     </tbody>
 </table>
@@ -3892,6 +4414,12 @@ HttpTaskLedger traduce las negativas de poi en respuestas del dominio (REFUSED) 
 </table>
 </div>
 
+VisionModelFieldSheetReader habla con el modelo de visión a través de la API de chat completions de OpenAI, la misma que responden Ollama y vLLM al servir un modelo localmente y los servicios que alojan los mismos modelos de pesos abiertos, por lo que el modelo que lee es configuración: una URL base, una clave y un nombre de modelo. Cada campo de la respuesta se valida por separado, y uno que no se sostiene, como un número de documento con el formato equivocado, se deja vacío en lugar de adivinarlo. Un PDF que no se puede leer o una respuesta que no es JSON cuentan como una lectura sin resultado; un modelo o un almacén que no responden cuentan como un intento fallido.
+
+EthereumBlockchain ancla cada raíz con la transacción más simple que admite Ethereum: una transacción de la cuenta de sgt a sí misma, sin mover ether, cuyos datos son los 32 bytes de la raíz. No se despliega ningún contrato; la cadena guarda los datos con la transacción y cualquiera los lee a partir de su hash. La comisión sigue EIP-1559, con un límite de gas de 30000. Como toda cadena de Ethereum responde la misma API JSON-RPC, una cadena local de Anvil, la red de pruebas Sepolia y la red principal solo se distinguen por la URL del nodo y la clave privada de la cuenta.
+
+MerkleFingerprintTree construye el árbol como lo hace Certificate Transparency (RFC 6962): una hoja es el SHA-256 de 0x00 seguido de la huella, un nodo interno es el SHA-256 de 0x01 seguido de sus dos hijos, y el último nodo de un nivel impar sube sin pareja. Cualquiera que tenga las huellas de un lote en orden reconstruye su raíz con estas reglas, sin depender de sgt.
+
 
 <div style="page-break-after: always;"></div>
 
@@ -3903,6 +4431,8 @@ El siguiente diagrama de componentes del modelo C4 muestra los componentes de Mo
 
 FieldSheetController recibe las solicitudes de la aplicación móvil y de la aplicación web y las dirige a FieldSheetCommandService o a FieldSheetQueryService. Los comandos aplican las reglas del modelo de dominio y guardan la ficha con JpaFieldSheetRepositoryAdapter, que publica los eventos del agregado. Los consumidores de eventos reciben esos eventos después de confirmada la transacción y envían a FieldSheetCommandService los comandos que informan a poi a través de HttpTaskLedger, que obtiene su token de OAuth2ServiceTokens. Los PDF se suben y descargan directamente en el almacén de objetos con enlaces firmados que emite ObjectStoreScanLinkProjection.
 
+Al empezar la lectura de una ficha, FieldSheetCommandService lee su PDF con VisionModelFieldSheetReader, que lo descarga del almacén de objetos y lo envía al modelo de visión. AnchorBatchSchedule consulta a AnchorBatchQueryService las huellas pendientes y envía a AnchorBatchCommandService el comando que las ancla: el servicio calcula su raíz con MerkleFingerprintTree, la envía a la red Ethereum con EthereumBlockchain y guarda el lote con JpaAnchorBatchRepositoryAdapter. FieldSheetQueryService usa esos mismos componentes para verificar la integridad de un PDF y de su anclaje.
+
 
 <div style="page-break-after: always;"></div>
 
@@ -3910,11 +4440,19 @@ FieldSheetController recibe las solicitudes de la aplicación móvil y de la apl
 
 <h4 id="monitoring-class-diagram">Bounded Context Domain Layer Class Diagrams</h4>
 
-El siguiente diagrama de clases UML muestra la capa de dominio de Monitoring, junto con las identidades que toma del lenguaje publicado de People. Se elaboró en LucidChart.
+La capa de dominio de Monitoring se presenta en dos diagramas de clases UML, uno por agregado, junto con las identidades que toman del lenguaje publicado de People y del propio módulo. Se elaboraron en LucidChart.
 
-<img src="assets/tactical_design/monitoring/code_level/class_diagram/domain.png" alt="Diagrama de clases de la capa de dominio de monitoring" style="display: block; width: 85%; height: auto; margin: 0 auto;">
+El primer diagrama muestra el agregado FieldSheet.
 
-FieldSheet compone todos sus objetos de valor: la identidad, el código de ficha, el código de tarea, el estado, el PDF escaneado y los insumos confirmados. Las fechas aparecen como atributos tipados con sus objetos de valor, sin clase propia en el diagrama. FieldSheetCode compone el año de envío en el que se numera. Las personas se referencian por identidad, con multiplicidad 0..1 para el beneficiario y el revisor, porque solo se conocen tras la revisión. Las interfaces TaskLedger y ScanStore expresan lo que el dominio necesita de poi y del almacén de objetos sin depender de su implementación.
+<img src="assets/tactical_design/monitoring/code_level/class_diagram/domain.png" alt="Diagrama de clases del agregado FieldSheet" style="display: block; width: 100%; height: auto; margin: 0 auto;">
+
+FieldSheet compone todos sus objetos de valor: la identidad, el código de ficha, el código de tarea, el estado, el PDF escaneado, su huella, el avance de la lectura automática y los insumos confirmados. Las fechas aparecen como atributos tipados con sus objetos de valor, sin clase propia en el diagrama. FieldSheetCode compone el año de envío en el que se numera. La huella tiene multiplicidad 0..1 porque las fichas enviadas antes de que se tomaran huellas no la tienen. ReadingProgress es una interfaz sellada con una clase por etapa, y solo la etapa Done guarda lo que se leyó. Las personas se referencian por identidad, con multiplicidad 0..1 para el beneficiario y el revisor, porque solo se conocen tras la revisión. Las interfaces TaskLedger, ScanStore y FieldSheetReader expresan lo que el dominio necesita de poi, del almacén de objetos y del modelo de visión sin depender de su implementación.
+
+El segundo diagrama muestra el agregado AnchorBatch.
+
+<img src="assets/tactical_design/monitoring/code_level/class_diagram/domain-anchor.png" alt="Diagrama de clases del agregado AnchorBatch" style="display: block; width: 100%; height: auto; margin: 0 auto;">
+
+AnchorBatch compone las huellas que ancla, en el orden en que se calculó su raíz, la raíz, la transacción que la registró en la cadena de bloques y el avance de esa transacción. Cada huella anclada referencia a su ficha por identidad, porque la ficha pertenece al agregado FieldSheet. AnchoringProgress es una interfaz sellada con una clase por etapa, y solo la etapa Confirmed guarda el bloque y el momento en que se minó la transacción. Las interfaces FingerprintTree y Blockchain expresan el cálculo de la raíz y la cadena de bloques sin depender de su implementación.
 
 
 <div style="page-break-after: always;"></div>
@@ -3923,9 +4461,13 @@ FieldSheet compone todos sus objetos de valor: la identidad, el código de ficha
 
 El siguiente diagrama de base de datos muestra las tablas de Monitoring en la base de datos PostgreSQL de sgt. Se elaboró en LucidChart a partir de las migraciones Flyway del servicio.
 
-<img src="assets/tactical_design/monitoring/code_level/db_diagram/schema.png" alt="Diagrama de base de datos de monitoring" style="display: block; width: 80%; height: auto; margin: 0 auto;">
+<img src="assets/tactical_design/monitoring/code_level/db_diagram/schema.png" alt="Diagrama de base de datos de monitoring" style="display: block; width: 90%; height: auto; margin: 0 auto;">
 
-La tabla field_sheets guarda una fila por ficha, con el código único FI-número-año, el código de la tarea de poi y la ubicación y el tamaño del PDF en el almacén de objetos. Las personas se guardan como identidades sin clave foránea, porque pertenecen a otros sistemas. Las restricciones CHECK repiten las reglas del agregado: el revisor y la fecha de revisión aparecen juntos, el tipo y el número del documento del beneficiario aparecen juntos, y una ficha aprobada tiene beneficiario y fecha de evaluación. La tabla field_sheet_supplies guarda los insumos de cada ficha en orden, con clave primaria compuesta por la ficha y la posición, y se elimina en cascada con su ficha.
+La tabla field_sheets guarda una fila por ficha, con el código único FI-número-año, el código de la tarea de poi, la ubicación, el tamaño y la huella SHA-256 del PDF en el almacén de objetos, y el avance de su lectura automática junto con lo que se leyó. Las personas se guardan como identidades sin clave foránea, porque pertenecen a otros sistemas. Las restricciones CHECK repiten las reglas del agregado: el revisor y la fecha de revisión aparecen juntos, el tipo y el número del documento del beneficiario aparecen juntos, una ficha aprobada tiene beneficiario y fecha de evaluación, solo una lectura en curso cuenta intentos y solo una lectura terminada guarda lo que se leyó. La huella admite nulos porque las fichas enviadas antes de que se tomaran huellas no la tienen.
+
+Las tablas field_sheet_supplies y field_sheet_read_supplies guardan en orden los insumos que confirmó el revisor y los que leyó el modelo de visión, con clave primaria compuesta por la ficha y la posición, y se eliminan en cascada con su ficha.
+
+La tabla anchor_batches guarda una fila por lote anclado: la raíz del árbol de Merkle, el hash único de la transacción, la cadena en la que se envió, cuándo se envió y su estado. El bloque y el momento de minado aparecen juntos y solo en un lote confirmado. Un índice parcial sobre los lotes enviados sirve a la consulta que los sigue hasta que la cadena los mina o los descarta. La tabla anchor_batch_fingerprints guarda en orden las huellas de cada lote, cada ficha una sola vez por lote, con un índice por ficha para encontrar el lote que ancló cada una.
 
 
 <div style="page-break-after: always;"></div>
@@ -4846,7 +5388,7 @@ sgt se comunica con este contexto cada vez que una ficha cambia de estado: regis
 
 <h3 id="planning-domain-layer">Domain Layer</h3>
 
-El contexto tiene dos agregados. Plan contiene sus objetivos y las actividades de cada objetivo, y numera a ambos en el orden en que se definen, de modo que ningún código se elige a mano. Las tareas forman un agregado aparte, Task, porque cada actividad tiene miles de ellas y cada una cambia por su cuenta a medida que llegan las entregas; una tarea referencia a su actividad por identidad.
+El contexto tiene dos agregados. Plan contiene sus objetivos y las actividades de cada objetivo. Un plan se registra entero, tal como se aprobó: con todos sus objetivos y las actividades de cada uno, numerados en el orden en que llegan, de modo que ningún código se elige a mano y el plan no queda a medio definir. Después de registrado, sus objetivos y actividades no cambian; solo avanzan con sus tareas. Las tareas forman un agregado aparte, Task, porque cada actividad tiene miles de ellas y cada una cambia por su cuenta a medida que llegan las entregas; una tarea referencia a su actividad por identidad.
 
 Task es una clase abstracta: cada tipo de tarea es una subclase que indica para qué se define, y todas reciben su entrega de la misma forma. BeneficiaryFollowUpTask es la visita de seguimiento a un beneficiario. El ciclo de vida de una tarea va de PENDING a DELIVERED al registrarse una entrega, y de DELIVERED a COMPLETED si la revisión la confirma o de vuelta a PENDING si la rechaza. Cada paso nombra la entrega a la que se refiere, de modo que un paso anunciado otra vez no cambia nada.
 
@@ -4871,7 +5413,7 @@ Los códigos son jerárquicos y forman la identidad de negocio: el plan se ident
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Aggregate Root</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Plan operativo institucional con sus objetivos y actividades.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- id: PlanId<br>- code: PlanCode<br>- name: Name<br>- description: Description<br>- objectives: List&lt;Objective&gt;</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ define(id, code, name, description, sameCode): Plan<br>+ reconstitute(id, code, name, description, objectives): Plan<br>+ defineObjective(id, name, description): void<br>+ defineActivity(objectiveId, id, name, description, measurementUnit, target): void<br>+ trackTask(activityId, taskId): void<br>+ recordTaskCompletion(activityId, taskId): void<br>+ isComplete(): boolean<br>- activity(activityId): Activity</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ register(id, code, name, description, objectives, sameCode): Plan<br>+ reconstitute(id, code, name, description, objectives): Plan<br>- defineObjective(id, name, description): Objective<br>+ trackTask(activityId, taskId): void<br>+ recordTaskCompletion(activityId, taskId): void<br>+ isComplete(): boolean<br>- activity(activityId): Activity</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Objective</td>
@@ -4993,6 +5535,20 @@ Los códigos son jerárquicos y forman la identidad de negocio: el plan se ident
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ObjectiveOutline</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Objetivo tal como llega en el plan aprobado, con sus actividades en orden, antes de recibir código.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ id: ObjectiveId<br>+ name: Name<br>+ description: Description<br>+ activities: List&lt;ActivityOutline&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ActivityOutline</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Actividad tal como llega en el plan aprobado, antes de recibir código.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ id: ActivityId<br>+ name: Name<br>+ description: Description<br>+ measurementUnit: MeasurementUnit<br>+ target: Target</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TaskDefined</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Event</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Anuncia que se definió una tarea bajo una actividad, que queda abierta hasta que la tarea se complete.</td>
@@ -5062,6 +5618,14 @@ Las reglas de negocio del contexto se protegen con las siguientes excepciones. L
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Dos planes no comparten código.</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">PlanWithoutObjectivesException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Un plan se registra con al menos un objetivo.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">ObjectiveWithoutActivitiesException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Un objetivo se registra con al menos una actividad.</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingNameException, BlankNameException</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Todo plan, objetivo y actividad tiene nombre.</td>
         </tr>
@@ -5122,7 +5686,7 @@ Las reglas de negocio del contexto se protegen con las siguientes excepciones. L
 
 <h3 id="planning-interface-layer">Interface Layer</h3>
 
-La capa de interfaz de Planning tiene dos controladores REST y dos consumidores de eventos. PlanController atiende a las personas que administran el plan desde la aplicación web; TaskController atiende tanto a personas como a sgt, que registra y revisa las entregas de las tareas con un token de servicio. Los consumidores reciben los eventos de las tareas y actualizan el avance del plan.
+La capa de interfaz de Planning tiene dos controladores REST y dos consumidores de eventos. PlanController atiende a las personas que registran y consultan los planes desde poi-web, la aplicación web de poi, a través de su BFF; TaskController atiende tanto a personas como a sgt, que registra y revisa las entregas de las tareas con un token de servicio. Los consumidores reciben los eventos de las tareas y actualizan el avance del plan.
 
 La autorización depende del tipo de token. Los recursos de planes y la colección /api/v1/tasks exigen el token de una persona. Las rutas bajo /api/v1/tasks/ exigen un token de servicio con el scope tasks.read para las lecturas y tasks.write para las escrituras, que es el que staff otorga a sgt.
 
@@ -5143,17 +5707,7 @@ La autorización depende del tipo de token. Los recursos de planes y la colecci�
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/plans</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Define un plan.</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Persona</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/plans/{planId}/objectives</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Define un objetivo del plan.</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Persona</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/plans/{planId}/objectives/{objectiveId}/activities</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Define una actividad del objetivo.</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Registra un plan aprobado con todos sus objetivos y actividades. Exige actuar como planificador.</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Persona</td>
         </tr>
         <tr>
@@ -5217,9 +5771,9 @@ La autorización depende del tipo de token. Los recursos de planes y la colecci�
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">PlanController</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Controller</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Expone planes, objetivos y actividades como recursos REST.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Expone los planes como recursos REST: los lista y registra uno entero.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- planCommandService: PlanCommandService<br>- planQueryService: PlanQueryService</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ all(): PlansResponse<br>+ define(request): PlanResponse<br>+ defineObjective(planId, request): ObjectiveResponse<br>+ defineActivity(planId, objectiveId, request): ActivityResponse</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ all(): PlansResponse<br>+ register(request, caller): PlanResponse</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TaskController</td>
@@ -5243,23 +5797,23 @@ La autorización depende del tipo de token. Los recursos de planes y la colecci�
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Métodos estáticos to*</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefinePlanRequest</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RegisterPlanRequest</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Request</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cuerpo de la definición de un plan.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ code, name, description: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cuerpo del registro de un plan.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ code, name, description: String<br>+ objectives: List&lt;ObjectiveRequest&gt;</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineObjectiveRequest</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ObjectiveRequest</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Request</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cuerpo de la definición de un objetivo.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ name, description: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Objetivo del plan con sus actividades.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ name, description: String<br>+ activities: List&lt;ActivityRequest&gt;</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineActivityRequest</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ActivityRequest</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Request</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cuerpo de la definición de una actividad.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Actividad de un objetivo del plan.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ name, description, measurementUnit: String<br>+ target: long</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
@@ -5344,7 +5898,7 @@ Los consumidores de eventos se registran con @ApplicationModuleListener de Sprin
 
 <h3 id="planning-application-layer">Application Layer</h3>
 
-La capa de aplicación tiene un servicio de comandos y uno de consultas por agregado. Los handlers que asignan números (objetivos, actividades y tareas) se ejecutan con aislamiento SERIALIZABLE: el número sale de lo que el padre ya tiene, y si dos definiciones concurrentes leen el mismo último número, la base de datos rechaza una de ellas al confirmar. TrackTaskHandler y RecordTaskCompletionHandler cargan el plan con un bloqueo de escritura, de modo que dos tareas del mismo plan que se definen o completan a la vez se aplican una después de la otra.
+La capa de aplicación tiene un servicio de comandos y uno de consultas por agregado. El handler que define tareas se ejecuta con aislamiento SERIALIZABLE: el número de la tarea sale de la última tarea de su actividad, y si dos definiciones concurrentes leen el mismo último número, la base de datos rechaza una de ellas al confirmar. RegisterPlanHandler no lo necesita, porque numera los objetivos y las actividades dentro de un plan nuevo, y el código único del plan rechaza dos registros del mismo plan. TrackTaskHandler y RecordTaskCompletionHandler cargan el plan con un bloqueo de escritura, de modo que dos tareas del mismo plan que se definen o completan a la vez se aplican una después de la otra.
 
 <div style="width: 100%; overflow-x: auto;">
 <table style="width: 100%; border-collapse: collapse; border: 1px solid #333; font-family: Arial, sans-serif; font-size: 12px; table-layout: fixed; overflow-wrap: anywhere; word-break: break-word;">
@@ -5361,29 +5915,15 @@ La capa de aplicación tiene un servicio de comandos y uno de consultas por agre
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">PlanCommandService</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Service</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Punto de entrada de escritura de planes, objetivos y actividades, y de las tareas abiertas de cada actividad.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- definePlanHandler<br>- defineObjectiveHandler<br>- defineActivityHandler<br>- trackTaskHandler<br>- recordTaskCompletionHandler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ define(DefinePlan): PlanId<br>+ defineObjective(DefineObjective): void<br>+ defineActivity(DefineActivity): void<br>+ trackTask(TrackTask): void<br>+ recordTaskCompletion(RecordTaskCompletion): void</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Punto de entrada de escritura de planes y de las tareas abiertas de cada actividad.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- registerPlanHandler<br>- trackTaskHandler<br>- recordTaskCompletionHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ register(RegisterPlan): PlanId<br>+ trackTask(TrackTask): void<br>+ recordTaskCompletion(RecordTaskCompletion): void</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefinePlan</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RegisterPlan</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define un plan operativo.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ code: PlanCode<br>+ name: Name<br>+ description: Description</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineObjective</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define un objetivo bajo un plan.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ planId: PlanId<br>+ objectiveId: ObjectiveId<br>+ name: Name<br>+ description: Description</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineActivity</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define una actividad bajo un objetivo del plan.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ planId: PlanId<br>+ objectiveId: ObjectiveId<br>+ activityId: ActivityId<br>+ name, description<br>+ measurementUnit: MeasurementUnit<br>+ target: Target</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Registra un plan aprobado con todos sus objetivos y actividades.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ code: PlanCode<br>+ name: Name<br>+ description: Description<br>+ objectives: List&lt;ObjectiveOutline&gt;</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
@@ -5401,25 +5941,11 @@ La capa de aplicación tiene un servicio de comandos y uno de consultas por agre
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefinePlanHandler</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RegisterPlanHandler</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define el plan si ningún otro tiene su código.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Registra el plan entero si ningún otro tiene su código, numerando sus objetivos y actividades en el orden recibido.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- planRepository: PlanRepository</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(DefinePlan): PlanId</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineObjectiveHandler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define el objetivo con el siguiente número del plan.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- planRepository: PlanRepository</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(DefineObjective): void</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineActivityHandler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Command Handler</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Define la actividad con el siguiente número del objetivo.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- planRepository: PlanRepository</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(DefineActivity): void</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ handle(RegisterPlan): PlanId</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TrackTaskHandler</td>
@@ -5627,7 +6153,7 @@ Las capacidades del contexto atienden las siguientes historias de usuario:
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">EP-03: validación y aprobación de fichas</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">DefinePlan, DefineObjective, DefineActivity, DefineBeneficiaryFollowUpTask, TrackTask y RecordTaskCompletion</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">RegisterPlan, DefineBeneficiaryFollowUpTask, TrackTask y RecordTaskCompletion</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">EP-04: seguimiento de objetivos estratégicos institucionales</td>
         </tr>
     </tbody>
@@ -5747,7 +6273,7 @@ El siguiente diagrama de componentes del modelo C4 muestra los componentes de Pl
 
 <img src="assets/tactical_design/planning/component_level/components.png" alt="Diagrama de componentes de Planning" style="display: block; width: 100%; height: auto; margin: 0 auto;">
 
-PlanController atiende a la aplicación web, y TaskController atiende tanto a la aplicación web como a la API de SGT, que registra y revisa las entregas de las tareas. Los servicios de comandos aplican las reglas del modelo de dominio y guardan los agregados con los adaptadores JPA; los servicios de consulta leen con proyecciones JDBC. Los adaptadores JPA publican los eventos de las tareas, y sus consumidores envían al servicio de comandos de planes las tareas que se definen y se completan, para que el plan lleve su avance.
+PlanController atiende al BFF de POI, con el que la aplicación web de POI lista los planes y registra uno entero; BeneficiaryFollowUpController atiende al BFF de SGT, que lista las visitas de seguimiento del agente de campo, y TaskController atiende a la API de SGT, que registra y revisa las entregas de las tareas. Los servicios de comandos aplican las reglas del modelo de dominio y guardan los agregados con los adaptadores JPA; los servicios de consulta leen con proyecciones JDBC. Los adaptadores JPA publican los eventos de las tareas, y sus consumidores envían al servicio de comandos de planes las tareas que se definen y se completan, para que el plan lleve su avance.
 
 
 <div style="page-break-after: always;"></div>
@@ -5758,7 +6284,7 @@ PlanController atiende a la aplicación web, y TaskController atiende tanto a la
 
 La capa de dominio de Planning se presenta en dos diagramas de clases UML, uno por agregado. Se elaboraron en LucidChart.
 
-El primer diagrama muestra el agregado Plan. Plan compone sus objetivos y cada objetivo compone sus actividades, con multiplicidad 0..* porque se definen después del plan.
+El primer diagrama muestra el agregado Plan. Plan compone sus objetivos y cada objetivo compone sus actividades, con multiplicidad 1..* porque un plan se registra entero, con al menos un objetivo y cada objetivo con al menos una actividad. ObjectiveOutline y ActivityOutline son el plan tal como llega aprobado, antes de que Plan numere sus objetivos y actividades.
 
 <img src="assets/tactical_design/planning/code_level/class_diagram/domain-plan.png" alt="Diagrama de clases del agregado Plan" style="display: block; width: 85%; height: auto; margin: 0 auto;">
 
@@ -6721,7 +7247,7 @@ El siguiente diagrama de componentes del modelo C4 muestra los componentes de Id
 
 <img src="assets/tactical_design/identityprovider/component_level/components.png" alt="Diagrama de componentes de Identity Provider" style="display: block; width: 100%; height: auto; margin: 0 auto;">
 
-El servidor de autorización atiende el inicio de sesión de la aplicación web y de la aplicación móvil, y la emisión de tokens de servicio a la API de SGT. Para cada solicitud busca la aplicación en ProjectedRegisteredClientRepository, autentica a la persona con DirectoryAuthenticationProvider, valida su acceso con EligibilityValidator y arma el token con StaffTokenCustomizer. Los datos de las personas y sus grupos se obtienen de DirectoryApiService. Las páginas de staff muestran el formulario de inicio de sesión con el nombre de la aplicación que lo pidió y el hub con las aplicaciones que la persona puede abrir, que leen de JdbcClientProjection.
+El servidor de autorización atiende el inicio de sesión de los BFF de SGT y de POI, ambos clientes confidenciales que renuevan los tokens de la persona, y de la aplicación móvil, y la emisión de tokens de servicio a la API de SGT. Para cada solicitud busca la aplicación en ProjectedRegisteredClientRepository, autentica a la persona con DirectoryAuthenticationProvider, valida su acceso con EligibilityValidator y arma el token con StaffTokenCustomizer. Los datos de las personas y sus grupos se obtienen de DirectoryApiService. Las páginas de staff muestran el formulario de inicio de sesión con el nombre de la aplicación que lo pidió y el hub con las aplicaciones que la persona puede abrir, que leen de JdbcClientProjection.
 
 
 <h3 id="identityprovider-code-level">Bounded Context Software Architecture Code Level Diagrams</h3>
@@ -9054,11 +9580,17 @@ Los productos de software que el equipo usa a lo largo del ciclo de vida de la s
 
 ### Source Code Management
 
-El equipo usa Git como sistema de control de versiones y GitHub como plataforma, bajo la organización Soulware-Emergentes. Cada API tiene su propio repositorio, que incluye el proyecto y sus pruebas, y el informe tiene uno aparte:
+El equipo usa Git como sistema de control de versiones y GitHub como plataforma, bajo la organización Soulware-Emergentes. Cada API, BFF y aplicación tiene su propio repositorio, que incluye el proyecto y sus pruebas, y el informe tiene uno aparte:
 - SGT API: https://github.com/Soulware-Emergentes/sgt
 - POI API: https://github.com/Soulware-Emergentes/poi
 - Staff (identity provider y directorio): https://github.com/Soulware-Emergentes/staff
 - Beneficiarios API: https://github.com/Soulware-Emergentes/beneficiarios
+- BFF de SGT: https://github.com/Soulware-Emergentes/backend-for-frontend
+- BFF de POI: https://github.com/Soulware-Emergentes/poi-bff
+- Aplicación web de SGT: https://github.com/Soulware-Emergentes/web-application
+- Aplicación web de POI: https://github.com/Soulware-Emergentes/poi-web
+- Aplicación móvil: https://github.com/Soulware-Emergentes/mobile-app
+- Landing page: https://github.com/Soulware-Emergentes/landing
 - Informe del proyecto: https://github.com/Soulware-Emergentes/report
 
 El flujo de trabajo sigue GitFlow, según el modelo de Vincent Driessen. Cada repositorio mantiene dos ramas permanentes:
@@ -11118,48 +11650,1614 @@ SGT
 
 <h4 id="sprint-2-planning">Sprint Planning 2</h4>
 
+El Sprint 2 continúa sobre los servicios web y la aplicación web construidos en el Sprint 1. En ese sprint las fichas de campo y las tareas del POI quedaron disponibles solo a través de las APIs de SGT y POI, sin pantallas en la aplicación web. En el Sprint Planning Meeting el equipo eligió llevar ese flujo a la aplicación web: el agente de campo consulta las visitas de seguimiento que POI le asigna y sube la ficha escaneada de cada una, y la asistente de gerencia general la revisa frente a su escaneo. También se incluyeron mejoras al mapa de terrenos.
+
+<div style="width: 100%; max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 14px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sprint #</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sprint 2</td>
+            </tr>
+            <tr>
+                <th colspan="2" style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Sprint Planning Background</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Date</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">2026-11-16</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Time</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">09:00 PM</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Location</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Reunión virtual</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Prepared By</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Attendees (to planning meeting)</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Crispin Ramos, Daniel Franco / Esteban Roman, Henry Kalet / Orozco Torres, Álvaro Joaquín / Reaño Delgadillo, Henry Paolo / Vilca Saboya, Diego Alejandro</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sprint 1 Review Summary</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Se presentaron el inicio y cierre de sesión con Staff, el mapa y el registro de terrenos en la aplicación web, y las APIs de terrenos, fichas, tareas y padrón, desplegadas en Render como entorno dev. Las fichas de campo y las tareas del POI quedaron disponibles solo a través de las APIs, sin pantallas en la aplicación web.</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sprint 1 Retrospective Summary</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">El sprint priorizó los servicios web que sostienen las fichas y las tareas, por lo que su uso desde la aplicación web quedó pendiente. Para el Sprint 2 se acordó completar cada flujo de punta a punta, desde la API hasta la pantalla, antes de sumar nuevas historias.</td>
+            </tr>
+            <tr>
+                <th colspan="2" style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Sprint Goal &amp; User Stories</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sprint 2 Goal</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nuestro foco está en el flujo de las fichas de campo en la aplicación web: el agente de campo sube la ficha de cada visita de seguimiento que POI le asigna y la asistente de gerencia general la revisa frente a su escaneo. Creemos que esto permite que ambos trabajen sobre las mismas tareas del POI sin intercambiar documentos por fuera del sistema. Se confirmará cuando una ficha subida desde la aplicación web quede entregada en su tarea de POI y pueda revisarse desde el listado de fichas.</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sprint 2 Velocity</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">17</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sum of Story Points</td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">17 (SGT-2: 5, SGT-3: 8, SGT-4: 2, SGT-8: 2)</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 
 <div style="page-break-after: always;"></div>
 
 <h4 id="sprint-2-backlog">Sprint Backlog 2</h4>
 
+El Sprint Backlog 2 descompone las historias de usuario del Sprint 2 en las tareas que el equipo realizó para implementarlas en los servicios web y la aplicación web.
+
+<div style="width: 100%; margin: 0 auto; font-family: Arial, sans-serif; font-size: 12px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th colspan="2" style="border: 1px solid #333; padding: 8px 10px; text-align: left;">User Story</th>
+                <th colspan="6" style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Work-Item / Task</th>
+            </tr>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Id</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Title</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Id</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Title</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Description</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Estimation (Hours)</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Assigned To</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-2</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Enviar coordenadas de georreferenciación de terreno mediante archivo</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T01</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Detalle del terreno en el mapa</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Al hacer clic sobre un terreno, el mapa muestra su detalle con el nombre del propietario tomado del padrón de beneficiarios.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-2</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Enviar coordenadas de georreferenciación de terreno mediante archivo</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T02</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Búsqueda de terrenos por documento</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El mapa ubica el terreno de un beneficiario a partir de su documento legal.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Buscar y filtrar las tareas registradas</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T03</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Responsable de cada tarea</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Cada tarea de POI nombra a la persona de Staff responsable de realizarla. Los planificadores y analistas ven todas las tareas y pueden filtrarlas por responsable, y un miembro ve solo las suyas.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Buscar y filtrar las tareas registradas</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T04</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Rol de miembro en POI</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">POI reconoce el rol member, y Staff lo otorga a cada persona del entorno dev mediante un grupo al que todas pertenecen.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Subir la ficha diligenciada para su almacenamiento y verificación de integridad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T05</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Seguimientos de beneficiarios en POI</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">POI define, lista y consulta los seguimientos de beneficiarios en su propio recurso, con el beneficiario identificado por su documento legal.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Subir la ficha diligenciada para su almacenamiento y verificación de integridad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T06</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Token de POI en el BFF</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El BFF obtiene en silencio un token de POI como miembro y reenvía a POI las llamadas de la aplicación web.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Subir la ficha diligenciada para su almacenamiento y verificación de integridad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T07</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Visitas de seguimiento en la aplicación web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El agente de campo lista las visitas que POI le asigna, con el nombre de cada beneficiario del padrón, filtros por documento, código y estado, y el acceso a la subida o a la revisión de su ficha.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Subir la ficha diligenciada para su almacenamiento y verificación de integridad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T08</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Pantalla de subida de fichas</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">La pantalla muestra la visita con su beneficiario y su terreno junto al PDF adjunto, y sube la ficha tras un diálogo de confirmación.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Subir la ficha diligenciada para su almacenamiento y verificación de integridad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T09</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Almacén local de escaneos</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El almacén de escaneos de desarrollo pasa de MinIO a Garage, levantado en Docker con un script.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Buscar y filtrar las fichas registradas</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T10</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Listado de fichas en la aplicación web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Las fichas se listan por páginas con filtros por código, tarea, estado y fechas de envío.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Buscar y filtrar las fichas registradas</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T11</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Revisión de fichas frente a su escaneo</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">La asistente de gerencia general abre una ficha entregada junto a su PDF y la aprueba o rechaza; el resto la ve en modo lectura.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Revisar los campos críticos extraídos al validar una ficha</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T12</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Lectura de fichas con un modelo de visión</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Al enviarse una ficha, SGT lee su PDF con un modelo de visión compatible con la API de OpenAI y guarda lo que leyó; la lectura se reintenta si el modelo no responde y la asistente puede volver a pedirla.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Revisar los campos críticos extraídos al validar una ficha</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T13</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Revisión a partir de la lectura</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">La revisión de una ficha en la aplicación web parte de lo que leyó el modelo de visión, muestra la visita de seguimiento de POI que la ficha entrega y pide confirmar la aprobación.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Revisar los campos críticos extraídos al validar una ficha</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T14</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Asistentes como analistas en POI</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Staff permite que la asistente de gerencia general lea POI como analista y busque beneficiarios en el padrón, y el BFF de SGT le pide su token de POI con ese rol.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Verificar la integridad del documento digitalizado al validar una ficha</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T15</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Huella del PDF al enviar la ficha</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT guarda la huella SHA-256 del PDF al enviarse la ficha y no permite aprobar una ficha cuyo PDF cambió desde entonces.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Verificar la integridad del documento digitalizado al validar una ficha</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T16</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Anclaje de huellas en Ethereum</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Una tarea programada ancla en lotes las huellas pendientes, registrando la raíz de su árbol de Merkle en una cadena compatible con Ethereum, y sigue cada transacción hasta que se mina o se descarta.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Verificar la integridad del documento digitalizado al validar una ficha</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T17</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Verificación de integridad de una ficha</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT compara la huella registrada con la que el PDF tiene ahora y, si su lote está confirmado, la raíz recalculada con la que guarda la cadena.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Consultar el avance del PEI y del POI según las tareas registradas</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T18</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Registro del plan entero en POI</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">POI registra un plan aprobado con todos sus objetivos y actividades en una sola solicitud, que solo acepta un planificador o un administrador.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Consultar el avance del PEI y del POI según las tareas registradas</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T19</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">BFF de POI</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi-bff inicia sesión con Staff como cliente confidencial, guarda los tokens de la persona y reenvía a POI las llamadas de su aplicación web.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Consultar el avance del PEI y del POI según las tareas registradas</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">T20</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Aplicación web de POI</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi-web lista los planes con su avance y registra un plan a partir de una plantilla de Excel que lee y valida en el navegador antes de enviarlo.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Orozco Torres, Álvaro Joaquín</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Done</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 
 <div style="page-break-after: always;"></div>
 
 <h4 id="sprint-2-dev-evidence">Development Evidence for Sprint Review</h4>
 
+Durante el Sprint 2 el equipo avanzó en ocho repositorios de la organización Soulware-Emergentes: la aplicación web, su BFF (backend-for-frontend), los servicios web SGT, POI y Staff, la nueva aplicación móvil, y la nueva aplicación web de POI con su BFF. Como en el Sprint 1, el trabajo de cada producto se hizo en ramas feature y se integró en develop mediante pull requests.
+
+En POI cada tarea nombra ahora a la persona de Staff responsable de realizarla, y el seguimiento de beneficiarios identifica al beneficiario por su documento legal en lugar de un identificador del padrón; ambos cambios se aplican con la migración V6. POI reconoce además el rol member, que tiene quien puede recibir tareas. Las tareas de todo tipo se siguen listando en /api/v1/tasks con los datos comunes a todas, mientras que los seguimientos de beneficiarios tienen su propio recurso, /api/v1/beneficiary-follow-ups, para definirlos, listarlos y consultarlos con su beneficiario. Los planificadores y analistas ven todas las tareas y pueden filtrarlas por responsable; un miembro ve solo las suyas, y una tarea ajena se le responde como no encontrada.
+
+Staff otorga el rol member de POI a cada persona del entorno dev mediante un grupo Everyone al que todas pertenecen, y permite que el BFF de SGT pida un token de POI actuando como miembro. El hub de aplicaciones ahora muestra un cliente solo a quien tiene un rol en la API de su propia aplicación, de modo que el acceso del BFF a POI no hace aparecer la aplicación web a quien solo tiene un rol en POI. Después del inicio de sesión en SGT, el BFF obtiene ese token en silencio, igual que el del padrón de beneficiarios, y reenvía a POI las llamadas de la aplicación web bajo /api/poi. El token es opcional, así que una persona sin el rol member igual inicia sesión.
+
+En SGT, el almacén de escaneos de fichas del entorno local pasó de MinIO, cuya edición comunitaria fue archivada, a Garage. El script scripts/scans/start-garage.sh levanta un nodo de Garage en Docker, crea el bucket field-sheets, importa la clave de desarrollo y permite que la aplicación web suba y abra escaneos desde su origen. El cliente S3 de SGT no cambió; solo cambió su configuración.
+
+En la aplicación web, el mapa muestra el detalle de un terreno al hacer clic sobre él, con el nombre de su propietario tomado del padrón, y permite ubicar un terreno por el documento legal de su beneficiario. El agente de campo cuenta con la lista de las visitas de seguimiento que POI le asigna, con el nombre de cada beneficiario obtenido del padrón en una sola consulta, filtros por documento, código y estado, y su fecha de ejecución. Desde una visita pendiente, o desde el listado de fichas, abre la pantalla de subida, que muestra a la izquierda la visita con su beneficiario y su terreno en un mapa pequeño, y a la derecha el PDF adjunto. Un diálogo de confirmación le pide revisar que la ficha sea legible antes de subirla, y al volver un aviso enlaza a la ficha enviada. Las visitas entregadas o completadas enlazan, en cambio, a la revisión de su ficha.
+
+Las fichas se listan por páginas con filtros por código, tarea, estado y fechas de envío. La asistente de gerencia general abre una ficha entregada junto a su PDF, confirma lo que indica y la aprueba o rechaza; el resto de usuarios la ve en modo lectura, sin evaluar o con su evaluación una vez aprobada. Además, todos los selectores dibujan su flecha con el mismo margen que su texto.
+
+SGT lee ahora cada ficha al enviarla. Un modelo de visión, al que SGT llama con la API de chat completions de OpenAI, lee las dos primeras páginas del PDF y devuelve el documento del beneficiario, las fechas de evaluación y de aseguramiento y los insumos usados; cada campo se valida por separado y el que no se sostiene queda vacío. La lectura se reintenta hasta tres veces si el modelo no responde, y la asistente de gerencia general puede volver a pedirla cuando falla. En la aplicación web, la revisión de una ficha parte de lo que se leyó, muestra la visita de seguimiento de POI que la ficha entrega y pide confirmar la aprobación en un diálogo. Para mostrar esa visita, Staff permite que la asistente de gerencia general lea POI como analista y busque beneficiarios en el padrón, y el BFF de SGT le pide su token de POI actuando como analista; la asistente ve además todas las visitas de seguimiento, no solo las propias.
+
+SGT toma también la huella SHA-256 de cada PDF al enviarse la ficha, y no permite aprobar una ficha cuyo PDF cambió desde entonces. Cada diez minutos, una tarea programada agrupa las huellas aún no ancladas en un lote, calcula la raíz de su árbol de Merkle y la registra en una cadena de bloques compatible con Ethereum con una sola transacción, que luego sigue hasta que se mina o se descarta. El recurso /api/v1/field-sheets/{fieldSheetId}/integrity compara la huella registrada con la que el PDF tiene en ese momento y, si su lote está confirmado, vuelve a calcular la raíz y la compara con la que guarda la cadena.
+
+POI cuenta con su propia aplicación web, poi-web, y su propio BFF, poi-bff, en dos repositorios nuevos. El planificador descarga desde poi-web una plantilla de Excel, la llena con el plan aprobado, sus objetivos y sus actividades, y la sube; la aplicación lee el libro en el navegador y muestra el plan con los códigos que POI le asignará, o cada problema encontrado por hoja y fila, antes de enviarlo. POI registra el plan entero en una sola solicitud, POST /api/v1/plans, que solo acepta un planificador o un administrador, y deja de definir objetivos y actividades por separado. Staff registra a poi-bff como cliente confidencial en lugar del cliente público que iba a usar la aplicación de POI. La lista de planes muestra cada plan con sus objetivos, sus actividades, sus metas y lo que está completo. Una persona con varios roles en POI entra con el de mayor alcance, porque poi-bff pide su token como administrador, planificador o analista, en ese orden, y quien solo tiene el rol member ve una pantalla que le indica que no tiene acceso.
+
+POI distingue además las tareas genéricas, que no tienen beneficiario, de los seguimientos, con la migración V7, y ambas cuentan para el avance de su actividad. poi-web incorpora un tablero que muestra, para el plan, el avance frente a sus metas, el estado de sus tareas, las entregas acumuladas y diarias en gráficos y un resumen por actividad. Su interfaz adopta el panel de cuenta, el cambio de idioma y el menú lateral como cajón en pantallas pequeñas definidos para la aplicación web de SGT.
+
+Staff define con qué roles se abre cada aplicación desde el hub, en la tabla client_launch_roles de su migración V6. Así, POI aparece en el hub solo a planificadores, analistas y administradores, y no a quien únicamente tiene el rol member que el BFF de SGT necesita.
+
+En la aplicación web, la revisión de una ficha indica si su PDF sigue intacto y si su huella ya está anclada en la cadena de bloques. El menú lateral reemplaza la vista de sesión por un panel de cuenta con el cambio de idioma y el cierre de sesión, y en pantallas pequeñas se convierte en un cajón; la revisión de una ficha se ajusta a la pantalla y una ficha rechazada indica que no tiene evaluación. El mapa de terrenos se ofrece solo al agente de campo, el único rol al que SGT responde los terrenos. SGT, a su vez, limita las fichas según quien consulta: la asistente de gerencia general ve todas y el agente de campo solo las que envió, de modo que una ficha ajena, su PDF o su integridad se le responden como no encontrados.
+
+Para probar las pantallas y los tableros con datos cercanos a los reales, se preparó un conjunto de datos en español para Staff, Beneficiarios, SGT y POI: el plan 2026-2030 con sus objetivos, actividades y tareas, 120 beneficiarios con sus terrenos, 24 personas del personal y 108 fichas en todos sus estados, cada una con su propio PDF escaneado. Al cierre del sprint, develop se integró en main en cada repositorio para el despliegue de producción.
+
+Por último, se creó el repositorio mobile-app con la configuración inicial del proyecto Android.
+
+La siguiente tabla reúne los commits de implementación de cada repositorio, con la rama en la que se hicieron.
+
+<div style="width: 100%; margin: 0 auto; font-family: Arial, sans-serif; font-size: 12px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Repository</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Branch</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Id</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Message</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Message Body</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Committed on (Date)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/map-improvements</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d9b7efc</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(plots): show a plot's details when it is clicked on the map, its owner named from the registry</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">30/11/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/map-improvements</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">b70eb67</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(plots): find a plot on the map by its beneficiary's legal document</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">30/11/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">48682d5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #6 from Soulware-Emergentes/feature/map-improvements</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/map improvements</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">30/11/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheets</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d4dd9a1</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">style(forms): draw every dropdown's chevron inset from its border</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The browser's own arrow sat pressed against the right border. Selects now draw a chevron 1rem in, the same inset as their text, and keep their text clear of it.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheets</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">cf38a97</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">refactor(plots): share the basemap and design-token colours between maps</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheets</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">31e2f85</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(beneficiaries): name the holders of several documents in one registry lookup</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheets</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">ea922f8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): list field sheets and review them against their scan</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Field sheets are listed a page at a time, filtered by code, task, status and submission dates. A general management assistant opens a delivered one beside its PDF, confirms what it states and approves or rejects it; anyone else sees it as it stands: not evaluated yet, or its evaluation once approved.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheets</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">235e0de</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): hand field sheets in from the field agent's follow-up visits in poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A field agent lists the follow-up visits poi plans for them, with each beneficiary's name from the registry, and opens the upload screen from a pending one, or from the field sheets list to pick a visit there. The screen shows the visit's beneficiary and plot on a small map, and the attached PDF beside the form; a confirmation dialog reminds them to check it is legible, then uploads it. Back where they came from, a notice links to the submitted field sheet. Delivered and completed visits link to their field sheet's review instead.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">21f530a</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #7 from Soulware-Emergentes/feature/field-sheets</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/field sheets</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8b09892</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): confirm an approval in a dialog</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The note on what approving does moves from a banner under the form into a confirmation asked once the form is valid.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">54a3aa2</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): fill a review from the AI reading of its scan</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The review offers an AI summary button worded by the reading's status: generate it, wait while it is generated, apply it to the form or retry it. While generated, the field sheet is asked for again until the reading is over. A done reading fills the fields still blank, and each field shows whether it still says what was read from the PDF or was corrected.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">654b9d6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show the poi follow-up visit a field sheet delivers in its review</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">So a reviewer can tell the field sheet records that visit: who it was planned for, by name from the registry, its description and status, and whether it was given to the field agent who submitted the field sheet. A lookup the registry refuses shows as an error, not as a beneficiary missing from it.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">7c59915</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(follow-ups): list every follow-up visit in poi to assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">An assistant reaches the follow-up visits too, sees every one in any status, can narrow them by activity as well, and reviews the field sheet delivered for each instead of uploading one.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">087f524</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(field-sheets): go back from a review to the list it was opened from</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4525b9b</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #9 from Soulware-Emergentes/feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/field sheet reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-tasks</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">19bc7aa</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign people into poi as members and proxy /api/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">After the sgt login, the BFF gets a poi token silently, like the beneficiarios one, asking to act as a member, so the web app can list the tasks the person is responsible for. The token is optional: someone without the member role still signs in.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">27e5abf</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #4 from Soulware-Emergentes/feature/poi-member-tasks</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign people into poi as members and proxy /api/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5331849</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign general management assistants into poi as analysts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The poi role is asked for by the role the person acts as in sgt: a general management assistant acts as an analyst, to read every follow-up visit while reviewing field sheets; anyone else as a member.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">58aef88</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #5 from Soulware-Emergentes/feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign general management assistants into poi as analysts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/follow-up-task-beneficiary-and-responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e56f054</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(security): recognize poi's member role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A member is someone tasks may be assigned to; acting as one, a person reads only the tasks they are responsible for.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/follow-up-task-beneficiary-and-responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4d36293</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(tasks): follow-ups name their beneficiary's legal document and a responsible person, read per kind and per caller</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A beneficiary follow-up names the beneficiary by legal document instead of a registry id, and every task names the person responsible for carrying it out (V6 migration).<br>Tasks of every kind stay listed under /api/v1/tasks with what every kind has, for poi's own dashboard. Each kind gets its own resource with what it adds: /api/v1/beneficiary-follow-ups defines follow-ups and lists and reads them with their beneficiary.<br>Planners and analysts see every task and may narrow it to one responsible person; a member sees only their own, and another person's reads as not found.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">07c848a</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #3 from Soulware-Emergentes/feature/follow-up-task-beneficiary-and-responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/follow up task beneficiary and responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f8eac6c</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): give every dev person poi's member role and let sgt's BFF reach poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A member may have tasks planned for them in poi. The role is held through an Everyone group every person belongs to, and sgt-bff-dev may now ask for a poi-api-dev token acting as a member.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d8ace2b</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(hub): put a client on the hub only for a role on its own application's API</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A client reaching another application's API, as sgt's BFF reaches poi, no longer shows to someone whose only role is on that other API.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">71ea91d</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/feature/poi-member-role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/poi member role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4bcd664</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): let general management assistants read poi as analysts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Reviewing a field sheet means checking it against the follow-up visit it delivers, whoever was given it, and a member reads only their own; an analyst reads every one.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">be4966e</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): let general management assistants look up beneficiaries</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Reviewing a field sheet names the beneficiary its follow-up visit was planned for, from the registry.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">00c599e</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #9 from Soulware-Emergentes/feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/poi analyst assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/garage-scan-store</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">99ee2c3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(scans): run the local scan store on Garage instead of MinIO</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">MinIO's community edition is archived. scripts/scans/start-garage.sh starts a single-node Garage in Docker, creates the field-sheets bucket, imports the dev key .env.example names and lets the web app's origin upload and open scans. sgt's S3 client is unchanged; only its configuration moves.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">7233ff3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #7 from Soulware-Emergentes/feature/garage-scan-store</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(scans): run the local scan store on Garage instead of MinIO</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d630c94</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): read each submitted field sheet's scan with a vision model</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Submitting a field sheet starts the reading of its scan: an OpenAI-compatible vision model reads the beneficiary's document, the evaluation and securement dates and the supplies used. The reading's progress is a sealed value object (NotRequested, Started with its attempts, Done with the reading, Failed), retried automatically up to three times. Field sheets submitted before readings existed are left NotRequested.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">013e182</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show a field sheet's reading in its detail</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The detail answers where the reading of the scan stands, how many attempts it made while under way, and once done what the scan was read to say, so the reviewer can start from it. The field sheets page does not carry it.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">66bef38</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): let assistants request a field sheet's reading again</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A general management assistant starts the reading by hand when it failed, or for a field sheet submitted before scans were read; a reading under way or done is not requested again.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e94a730</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/field sheet reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/mobile-app</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">448a8de</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore: initial Android project setup</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">01/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c5f9d96</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #8 from Soulware-Emergentes/develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/sgt-mobile-client</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d878cfb</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(identityprovider): register sgt's mobile app, signed in through the BFF on its deep link</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">64647e9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore: initial commit</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">20328d4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore: initial commit</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c0f90c5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #10 from Soulware-Emergentes/develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">88f718e</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): fingerprint scans on submission and anchor them on the blockchain</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A field sheet's scanned PDF is fingerprinted with SHA-256 as it is submitted, streamed from the object store. A scheduled job anchors the fingerprints not yet anchored as one batch: the root of their Merkle tree goes into the data of a transaction on an Ethereum chain, set by its RPC URL and the key of the account that pays for it. A second job tracks each batch sent until the chain mines or drops it, and the field sheets of a dropped batch are anchored again.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">9ca392c</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): refuse approving a field sheet whose scan changed after submission</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Approving fingerprints the scan again and refuses with 422 when it no longer matches the fingerprint taken at submission. A field sheet submitted before scans were fingerprinted has nothing to compare against and is approved unchecked.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d20c5f0</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): check a field sheet's scan integrity against its fingerprint and the blockchain</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">GET /field-sheets/{id}/integrity fingerprints the scan as the store holds it now and compares it with the one taken at submission. Once its batch is mined, it also rebuilds the batch's root from the fingerprints sgt recorded and compares it with the root the transaction left on the chain, which catches a record altered in sgt's own database. A field sheet's detail shows its fingerprint and the anchoring of it.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-integrity</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">75dfc9e</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show whether a field sheet's scan is intact and anchored on the blockchain</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Beside the PDF, a badge says whether the scan is still the one submitted and how far its fingerprint has been recorded on the blockchain: not yet, being recorded, verified or contradicted. A scan altered since submission, or one submitted before fingerprints were taken, says so instead. Once mined, the block and its date show, with a link to the transaction where the chain has an explorer.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">88c1ac6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #11 from Soulware-Emergentes/feature/field-sheet-integrity</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show whether a field sheet's scan is intact and a…</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">69bed6c</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">test(field-sheets): wait for an anchoring transaction's receipt before reading it as mined</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Anvil mines each transaction as it arrives, but on a slower machine its receipt is not served yet when asked for right after sending, so the transaction still reads as sent.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">bb0c91b</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #9 from Soulware-Emergentes/feature/field-sheet-anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/field sheet anchoring</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/i18n</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">644b4f6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(shell): replace the session view with an account panel to switch language and sign out</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The foot of the sidebar shows who is signed in, by name and by the role they act as, translated in the app, with a switch between English and Spanish that applies at once, and an icon to sign out. The view listing the tokens' claims goes, and anyone but a field agent lands on the field sheets instead.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/i18n</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">af2d569</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show a reviewed field sheet's confirmed evaluation as tiles and a supplies table</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The beneficiary document and the two dates sit in tiles with their read marks beside the label, and the supplies in a table of name, amount and unit, under a heading that says when it was reviewed.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/i18n</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">ea9304f</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): fit a field sheet's review to the screen, actions and status note in the header</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Back, reject and approve move up beside the title, and what the status means moves from a banner into a note under an info button by the status badge, so both cards reach the foot of the screen. On a wide screen the page no longer grows past it: the evaluation card scrolls inside itself when its data runs longer.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/i18n</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">2249175</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): say a rejected field sheet has no evaluation instead of awaiting one</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A rejected field sheet showed the placeholder of one not reviewed yet. It now says it was rejected, when, and that a corrected evaluation comes in as a new field sheet for the same task.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/i18n</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">05f8e8a</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(shell): turn the sidebar into a drawer on small screens</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Below the md breakpoint a top bar with a menu button takes the sidebar's place, and the sidebar opens over the view as a drawer, always expanded. It closes from its own button, the backdrop, Escape, or on moving to another view.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">15b113d</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #12 from Soulware-Emergentes/feature/i18n</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/i18n</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">ae9cb4c</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #13 from Soulware-Emergentes/develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/whole-plan-registration</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">ca673b7</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(plans): register a plan whole, with its objectives and activities, in one request</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/whole-plan-registration</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">049d9ee</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(tasks): plan generic tasks, with no beneficiary, alongside follow-ups</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/whole-plan-registration</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">ca21d14</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(db): add a realistic dataset of the 2026-2030 plan and its tasks</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">6a28388</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(app): set up DEPRO's design tokens, translations tooling and the BFF proxy</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e8b42a8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(identity): sign people in with staff through the BFF, in their language, and hold them in a shell while their session lasts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">153d8c9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(plans): show every registered plan as a tree and let planners register one from its workbook</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">01ad951</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(dashboard): show how a plan is going against its targets, where its tasks stand and how deliveries come in</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">53a6860</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(bff): log people into poi with staff and call poi's API for them, holding only a session cookie in the browser</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">6d9b555</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(deploy): add a Dockerfile and Render blueprint for the BFF</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c2ae7c9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(bff): sign someone holding several poi roles in as the one that allows the most</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">348a77f</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #4 from Soulware-Emergentes/feature/whole-plan-registration</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/whole plan registration</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">edf0354</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #1 from Soulware-Emergentes/feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">055d757</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #1 from Soulware-Emergentes/feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">7586b36</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">test(identity): refuse the beneficiary registry to someone holding only poi's member role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">General management assistants now look up beneficiaries, so the one this test logged in no longer had no role there.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">cc7dc84</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): log people into poi through its BFF, a confidential client like sgt's</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">648939e</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(hub): open poi from the hub only for the roles it serves, not the member role everyone holds</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f209870</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">chore(db): add a realistic dataset of poi's and sgt's people and registrations</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f43fb8b</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #10 from Soulware-Emergentes/feature/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Feature/poi bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">a586b2d</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #2 from Soulware-Emergentes/develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix/map-field-agents-only</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">61695d4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(plots): show the plot map to field agents only, as sgt only answers them</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">9b62b8f</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #14 from Soulware-Emergentes/fix/map-field-agents-only</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(plots): show the plot map to field agents only, as sgt only answe…</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix/field-sheets-seen-by-their-agent</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">0e8a33a</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(field-sheets): let a field agent read only the field sheets they submitted, as poi does with its tasks</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">develop</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3e220a4</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge pull request #10 from Soulware-Emergentes/fix/field-sheets-seen-by-their-agent</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(field-sheets): let a field agent read only the field sheets they …</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">7ad68f9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">25bc9dc</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f017b04</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">2139eea</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">115ce72</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/web-application</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">main</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">e3c7067</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Merge remote-tracking branch 'origin/develop'</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">03/12/2026</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 
 <div style="page-break-after: always;"></div>
 
 <h4 id="sprint-2-test-evidence">Testing Suite Evidence for Sprint Review</h4>
 
+En el Sprint 2 las pruebas automatizadas acompañaron los cambios de SGT, POI, Staff, el BFF de la aplicación web y la nueva aplicación web de POI con su BFF. Beneficiarios no tuvo cambios, por lo que su suite se mantiene como al cierre del Sprint 1. Las herramientas son las mismas del sprint anterior: JUnit 5 para las pruebas unitarias, y Spring Boot Test con MockMvc y Testcontainers para las de integración, ejecutadas por Maven con Surefire y Failsafe. Los dos BFF ejecutan sus pruebas con bun test, y la aplicación web de POI con ng test.
+
+Las pruebas que se agregaron o modificaron durante el sprint se reparten así:
+- SGT: cierra con 93 pruebas unitarias y 74 de integración, frente a 53 y 56 al cierre del Sprint 1. Se agregaron las clases VisionModelFieldSheetReaderTest, AnchorBatchTest, MerkleFingerprintTreeTest, AnchoringIT y EthereumBlockchainIT, y se ampliaron las pruebas de la ficha a su lectura y a la huella de su PDF.
+- POI: cierra con 65 pruebas unitarias y 50 de integración, frente a 60 y 38 al cierre del Sprint 1. Se agregó la clase BeneficiaryFollowUpControllerIT, se adaptaron las pruebas existentes al beneficiario por documento legal y a la persona responsable de cada tarea, y las pruebas de planes pasaron al registro del plan entero.
+- Staff: dos pruebas de integración nuevas en IdentityProviderIT, y las existentes adaptadas al cliente confidencial poi-bff-dev.
+- BFF: 21 pruebas, tres más que al cierre del Sprint 1, y una prueba existente ampliada al token de POI.
+- BFF de POI: 19 pruebas.
+- Aplicación web de POI: 7 pruebas, 6 de ellas sobre la lectura del libro del plan.
+
+La siguiente tabla relaciona las pruebas unitarias modificadas con las clases que prueban y los comportamientos que se agregaron, junto con el total de casos de cada clase.
+
+<div style="width: 100%; margin: 0 auto; font-family: Arial, sans-serif; font-size: 12px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Repositorio</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Clase de prueba</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Clases probadas</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Comportamientos verificados</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Casos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">PlanningAggregatesTest</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">BeneficiaryFollowUpTask, Plan</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Un seguimiento de beneficiario se define con su beneficiario, identificado por su documento legal, y con una persona responsable; definirlo sin beneficiario o sin responsable se rechaza. Un plan se registra entero, con al menos un objetivo y cada objetivo con al menos una actividad, y numera sus objetivos y actividades en el orden recibido.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">36</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">PlanningValueObjectsTest</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">BeneficiaryLegalDocument, PersonId</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Un documento legal indica su tipo y un DNI tiene ocho dígitos. Dos documentos que nombran al mismo beneficiario son iguales. Una persona se identifica por su identidad en Staff.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">7</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">FieldSheetTest</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">FieldSheet</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Una ficha se envía con la huella de su PDF y empieza la lectura de su escaneo. Un intento leído termina la lectura y uno fallido inicia el siguiente hasta agotar tres; una lectura fallida, o nunca pedida, se vuelve a pedir a mano. No se aprueba una ficha cuyo PDF cambió desde su envío.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">35</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">VisionModelFieldSheetReaderTest</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">VisionModelFieldSheetReader</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El PDF se envía como imágenes al modelo configurado. Lo que el modelo lee es la lectura, y un campo que no se sostiene se deja vacío en lugar de adivinarlo. Una respuesta que no es JSON o un archivo que no es PDF no leen nada, y un modelo o un almacén inalcanzables cuentan como un intento fallido.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">10</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">AnchorBatchTest</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">AnchorBatch</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Un lote se envía esperando a ser minado y ancla al menos una huella, cada ficha una vez. Una transacción minada lo confirma y una revertida lo falla. Una transacción que la cadena no conoce se espera, y pasado un tiempo se da por descartada.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">MerkleFingerprintTreeTest</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">MerkleFingerprintTree</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Una sola huella es su propia hoja y dos se emparejan. La última de un nivel impar sube sin pareja. Reordenar el lote o repetir la huella impar cambia la raíz.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">plan-workbook.spec.ts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">readPlanWorkbook, planTemplate</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Los objetivos se leen por su número y sus actividades en el orden de sus filas, y las filas vacías se omiten. Cada problema se informa con la fila en que está; un objetivo necesita al menos una actividad y el libro necesita sus dos hojas. La plantilla descargada se lee como un plan válido.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">6</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+Las pruebas de integración recorren las APIs como lo haría un cliente, con tokens emitidos por Staff y datos guardados en PostgreSQL. La siguiente tabla describe lo que verifican las clases nuevas o modificadas durante el sprint, sus historias de usuario y el total de casos de cada clase.
+
+<div style="width: 100%; margin: 0 auto; font-family: Arial, sans-serif; font-size: 12px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Repositorio</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Clase de prueba</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Comportamientos verificados</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">User Story</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Casos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">BeneficiaryFollowUpControllerIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Un miembro lista sus propios seguimientos con el beneficiario de cada uno y los encuentra por el documento del beneficiario. Un planificador lista los seguimientos de todos o los de una persona. Un miembro lee su propio seguimiento pero no el de otra persona, y un servicio no puede leer seguimientos.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-3, SGT-8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">TaskControllerIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Una tarea se lee con los datos comunes a todo tipo de tarea. Un miembro lista solo las tareas de las que es responsable, un planificador lista todas o las de una persona, y listar tareas sin actuar en ningún rol se rechaza.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">21</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">TasksPageIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Las tareas de una persona son aquellas de las que es responsable.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-8</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">6</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">FieldSheetControllerIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Una ficha entregada muestra lo que se leyó de su escaneo. No se aprueba una ficha cuyo PDF cambió desde su envío. Una lectura en curso no se vuelve a pedir, y un agente de campo no la pide.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-5, SGT-6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">16</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">FieldSheetDeliveryFlowIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Una entrega aceptada hace leer el escaneo para el revisor, cualquiera sea la respuesta de POI, y una lectura cuyos intentos fallan todos queda en espera hasta que se pida otra vez.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">9</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">AnchoringIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Una ficha queda sin anclar hasta que un lote la ancla, y vuelve a anclarse si solo la ancló un lote fallido. El lote registra la raíz de sus huellas y, al minarse, se muestra confirmado en sus fichas. Un PDF sin cambios que la cadena respalda está íntegro; uno cambiado no lo está, y una raíz que la cadena no registra no respalda nada.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">EthereumBlockchainIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Contra una cadena Anvil en Testcontainers, una raíz anclada se lee de vuelta una vez minada, una transacción que la cadena nunca vio le es desconocida y una raíz registrada desde otra cuenta no respalda nada.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-6</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">PlanningTreeIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Un plan se registra entero y se responde con su árbol, numerado en el orden recibido. Un plan sin objetivos o un objetivo sin actividades se rechazan, y solo un planificador registra planes. Las tareas se numeran bajo la actividad del plan registrado.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">8</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">IdentityProviderIT</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El BFF de SGT inicia sesión en POI con un agente de campo como miembro. Un rol en la API de otra aplicación a la que accede un cliente no lo pone en el hub.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-3</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">41</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">app.test.ts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tras iniciar sesión en SGT, el BFF obtiene en silencio un token del padrón de beneficiarios y uno de POI como miembro, y lleva a la persona a donde se dirigía. Sin un rol en POI la persona igual inicia sesión, sin token para POI. Una asistente de gerencia general obtiene su token de POI como analista.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-3, SGT-5</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">21</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">app.test.ts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El BFF de POI pide a Staff el rol con el que la persona eligió actuar y rechaza uno mal formado, y entrega al navegador solo una cookie de sesión y el token CSRF. Reenvía a POI el token de la persona sin las cookies del navegador, rechaza un cambio sin el token CSRF, renueva el token por vencer y cierra la sesión en Staff.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">SGT-9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">19</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+Las pruebas viven en la carpeta src/test de cada servicio, en src/app.test.ts de cada BFF y junto a cada componente de la aplicación web de POI:
+- [https://github.com/Soulware-Emergentes/sgt](https://github.com/Soulware-Emergentes/sgt)
+- [https://github.com/Soulware-Emergentes/poi](https://github.com/Soulware-Emergentes/poi)
+- [https://github.com/Soulware-Emergentes/staff](https://github.com/Soulware-Emergentes/staff)
+- [https://github.com/Soulware-Emergentes/backend-for-frontend](https://github.com/Soulware-Emergentes/backend-for-frontend)
+- [https://github.com/Soulware-Emergentes/poi-bff](https://github.com/Soulware-Emergentes/poi-bff)
+- [https://github.com/Soulware-Emergentes/poi-web](https://github.com/Soulware-Emergentes/poi-web)
+
+La siguiente tabla reúne los commits de cada repositorio que agregaron o modificaron pruebas durante el sprint.
+
+<div style="width: 100%; margin: 0 auto; font-family: Arial, sans-serif; font-size: 12px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Repository</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Branch</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Id</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Message</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Message Body</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Committed on (Date)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-tasks</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">19bc7aa</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign people into poi as members and proxy /api/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">After the sgt login, the BFF gets a poi token silently, like the beneficiarios one, asking to act as a member, so the web app can list the tasks the person is responsible for. The token is optional: someone without the member role still signs in.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/follow-up-task-beneficiary-and-responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4d36293</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(tasks): follow-ups name their beneficiary's legal document and a responsible person, read per kind and per caller</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A beneficiary follow-up names the beneficiary by legal document instead of a registry id, and every task names the person responsible for carrying it out (V6 migration).<br>Tasks of every kind stay listed under /api/v1/tasks with what every kind has, for poi's own dashboard. Each kind gets its own resource with what it adds: /api/v1/beneficiary-follow-ups defines follow-ups and lists and reads them with their beneficiary.<br>Planners and analysts see every task and may narrow it to one responsible person; a member sees only their own, and another person's reads as not found.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">f8eac6c</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(seed): give every dev person poi's member role and let sgt's BFF reach poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A member may have tasks planned for them in poi. The role is held through an Everyone group every person belongs to, and sgt-bff-dev may now ask for a poi-api-dev token acting as a member.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/staff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-member-role</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d8ace2b</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">fix(hub): put a client on the hub only for a role on its own application's API</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A client reaching another application's API, as sgt's BFF reaches poi, no longer shows to someone whose only role is on that other API.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">d630c94</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): read each submitted field sheet's scan with a vision model</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Submitting a field sheet starts the reading of its scan: an OpenAI-compatible vision model reads the beneficiary's document, the evaluation and securement dates and the supplies used. The reading's progress is a sealed value object (NotRequested, Started with its attempts, Done with the reading, Failed), retried automatically up to three times. Field sheets submitted before readings existed are left NotRequested.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">013e182</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): show a field sheet's reading in its detail</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The detail answers where the reading of the scan stands, how many attempts it made while under way, and once done what the scan was read to say, so the reviewer can start from it. The field sheets page does not carry it.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/sgt</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/field-sheet-reading</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">66bef38</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(field-sheets): let assistants request a field sheet's reading again</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A general management assistant starts the reading by hand when it failed, or for a field sheet submitted before scans were read; a reading under way or done is not requested again.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/backend-for-frontend</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/poi-analyst-assistants</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">5331849</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat: sign general management assistants into poi as analysts</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">The poi role is asked for by the role the person acts as in sgt: a general management assistant acts as an analyst, to read every follow-up visit while reviewing field sheets; anyone else as a member.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">53a6860</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(bff): log people into poi with staff and call poi's API for them, holding only a session cookie in the browser</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/bff</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">c2ae7c9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(bff): sign someone holding several poi roles in as the one that allows the most</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi-web</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/plans</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">153d8c9</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(plans): show every registered plan as a tree and let planners register one from its workbook</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">-</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 
 <div style="page-break-after: always;"></div>
 
 <h4 id="sprint-2-exec-evidence">Execution Evidence for Sprint Review</h4>
 
+Durante el Sprint 2 la aplicación web SGT incorporó las pantallas del flujo de fichas de campo y nuevas interacciones en el mapa de terrenos. Las vistas mantienen el logotipo institucional, la navegación lateral y los estilos definidos para la aplicación.
+
+En el mapa, al hacer clic sobre un terreno se abre un panel con su detalle y el nombre de su propietario tomado del padrón de beneficiarios. El buscador del mapa ubica el terreno de un beneficiario a partir de su documento legal.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/01-detalle-terreno.png" alt="Detalle de un terreno seleccionado en el mapa." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Detalle de un terreno seleccionado en el mapa.</p>
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/02-busqueda-terreno.png" alt="Búsqueda de un terreno por el documento de su beneficiario." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Búsqueda de un terreno por el documento de su beneficiario.</p>
+</div>
+
+La vista Visitas de seguimiento lista las tareas que POI asigna al agente de campo, con el beneficiario de cada una, su estado y su fecha de ejecución. Se filtra por documento del beneficiario, código de tarea y estado. Cada visita pendiente ofrece subir su ficha, y las entregadas o completadas enlazan a la revisión de su ficha.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/03-visitas-seguimiento.png" alt="Visitas de seguimiento asignadas al agente de campo." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Visitas de seguimiento asignadas al agente de campo.</p>
+</div>
+
+La pantalla de subida reúne a la izquierda la visita seleccionada, con su beneficiario, su terreno en un mapa pequeño y los datos del terreno, junto con la zona de carga del PDF. A la derecha muestra la vista previa del archivo adjunto.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/04-subida-ficha.png" alt="Pantalla de subida de una ficha con la vista previa del PDF." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Pantalla de subida de una ficha con la vista previa del PDF.</p>
+</div>
+
+Antes de enviar, un diálogo de confirmación muestra el archivo y la tarea a la que corresponde, y pide verificar que la ficha sea legible. Al volver a la vista de origen, un aviso enlaza a la ficha enviada.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/05-confirmacion-subida.png" alt="Diálogo de confirmación de la subida." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Diálogo de confirmación de la subida.</p>
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/06-aviso-ficha-enviada.png" alt="Aviso de la ficha enviada." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Aviso de la ficha enviada.</p>
+</div>
+
+La vista Fichas de campo lista las fichas por páginas, con filtros por código, tarea, estado y fechas de envío.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/07-listado-fichas.png" alt="Listado de fichas de campo con sus filtros." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Listado de fichas de campo con sus filtros.</p>
+</div>
+
+La asistente de gerencia general abre una ficha entregada junto a su escaneo, confirma el documento del beneficiario, los insumos utilizados y las fechas de evaluación, y la aprueba o la rechaza. El resto de usuarios ve la ficha en modo lectura.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/08-revision-ficha.png" alt="Revisión de una ficha entregada frente a su escaneo." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Revisión de una ficha entregada frente a su escaneo.</p>
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/09-ficha-solo-lectura.png" alt="Ficha en modo lectura para el agente de campo." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Ficha en modo lectura para el agente de campo.</p>
+</div>
+
+La aplicación web de POI se incorporó en este sprint. Su panel muestra el avance del plan frente a sus metas: el porcentaje de entregas confirmadas, el estado de las tareas, las entregas acumuladas en el tiempo y por día, y el avance de cada actividad.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/10-poi-tablero.png" alt="Panel de avance del plan en la aplicación web de POI." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Panel de avance del plan en la aplicación web de POI.</p>
+</div>
+
+La vista Planes muestra cada plan registrado con sus objetivos y, dentro de cada uno, sus actividades con su unidad, su meta y su estado.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/11-poi-planes.png" alt="Planes registrados con sus objetivos y actividades." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Planes registrados con sus objetivos y actividades.</p>
+</div>
+
+Quien no es planificador, analista ni administrador en POI ve una pantalla que le indica que no tiene acceso, con la opción de cerrar sesión.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/execution/12-poi-sin-acceso.png" alt="Pantalla de acceso denegado de la aplicación web de POI." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Pantalla de acceso denegado de la aplicación web de POI.</p>
+</div>
 
 
 <div style="page-break-after: always;"></div>
 
 <h4 id="sprint-2-docs-evidence">Services Documentation Evidence for Sprint Review</h4>
 
+Durante el Sprint 2 la documentación OpenAPI de POI incorporó el recurso de seguimientos de beneficiarios y los cambios en el listado de tareas. Como en el Sprint 1, la documentación se genera con springdoc y se consulta en Swagger UI.
+
+<div style="width: 100%; margin: 14px auto 20px; font-family: Arial, sans-serif; font-size: 11px; line-height: 1.4;">
+    <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1px solid #333; break-inside: auto; page-break-inside: auto;">
+        <colgroup><col style="width: 16%;"><col style="width: 49%;"><col style="width: 35%;"></colgroup>
+        <thead style="display: table-header-group;">
+            <tr style="break-inside: avoid; page-break-inside: avoid;">
+                <th scope="col" style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;">Servicio</th>
+                <th scope="col" style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;">Documentación</th>
+                <th scope="col" style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;">Repositorio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="break-inside: avoid; page-break-inside: avoid;">
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;">poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">/swagger-ui/index.html</code><br><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">/v3/api-docs</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><a href="https://github.com/Soulware-Emergentes/poi">Soulware-Emergentes/poi</a></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+Las operaciones requieren un token emitido por Staff para la audiencia de POI. Un planificador, un analista o un administrador ve todas las tareas, mientras que una persona que actúa como miembro ve solo aquellas de las que es responsable.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/services/01-poi-openapi.png" alt="Swagger UI de POI: operaciones de seguimientos de beneficiarios." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Swagger UI de POI: operaciones de seguimientos de beneficiarios.</p>
+</div>
+
+<div style="width: 100%; margin: 14px auto 20px; font-family: Arial, sans-serif; font-size: 11px; line-height: 1.4;">
+    <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1px solid #333; break-inside: auto; page-break-inside: auto;">
+        <colgroup><col style="width: 31%;"><col style="width: 41%;"><col style="width: 28%;"></colgroup>
+        <thead style="display: table-header-group;">
+            <tr style="break-inside: avoid; page-break-inside: avoid;">
+                <th scope="col" style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;">Acción HTTP y endpoint</th>
+                <th scope="col" style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;">Parámetros y solicitud</th>
+                <th scope="col" style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;">Respuesta documentada</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="break-inside: avoid; page-break-inside: avoid;">
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">GET /api/v1/beneficiary-follow-ups</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">status</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">code</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">activityCode</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">beneficiaryDocumentNumber</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">responsibleId</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">sort</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">direction</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">page</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">size</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">200 OK</code> con una página de seguimientos</td>
+            </tr>
+            <tr style="break-inside: avoid; page-break-inside: avoid;">
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">POST /api/v1/beneficiary-follow-ups</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;">Cuerpo JSON con <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">activityId</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">description</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">beneficiaryDocumentType</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">beneficiaryDocumentNumber</code> y <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">responsibleId</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">201 Created</code> con el seguimiento definido</td>
+            </tr>
+            <tr style="break-inside: avoid; page-break-inside: avoid;">
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">GET /api/v1/beneficiary-follow-ups/{code}</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">code</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">200 OK</code> con el seguimiento y su beneficiario</td>
+            </tr>
+            <tr style="break-inside: avoid; page-break-inside: avoid;">
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">GET /api/v1/tasks</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">status</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">code</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">activityCode</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">responsibleId</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">sort</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">direction</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">page</code>, <code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">size</code></td>
+                <td style="border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal;"><code style="font-size: inherit; white-space: normal; overflow-wrap: anywhere;">200 OK</code> con una página de tareas de todo tipo</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+La definición de un seguimiento recibe la actividad a la que pertenece, su descripción, el documento legal del beneficiario y el identificador en Staff de la persona responsable:
+
+<pre><code>{
+  &quot;activityId&quot;: &quot;3f8a2c1e-7b4d-4e9a-a1c2-5d6e7f8a9b0c&quot;,
+  &quot;description&quot;: &quot;Plot follow-up visit&quot;,
+  &quot;beneficiaryDocumentType&quot;: &quot;DNI&quot;,
+  &quot;beneficiaryDocumentNumber&quot;: &quot;49407359&quot;,
+  &quot;responsibleId&quot;: &quot;7b3f2a10-5c4d-4e8f-9a1b-2c3d4e5f6a70&quot;
+}</code></pre>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/services/02-poi-follow-ups-response.png" alt="Respuesta del listado de seguimientos de beneficiarios para un miembro." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Respuesta del listado de seguimientos de beneficiarios para un miembro.</p>
+</div>
+
+La siguiente tabla reúne el commit que documentó estos cambios.
+
+<div style="width: 100%; margin: 0 auto; font-family: Arial, sans-serif; font-size: 12px;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Repository</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Branch</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Id</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Message</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Commit Message Body</th>
+                <th style="border: 1px solid #333; padding: 8px 10px; text-align: left;">Committed on (Date)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Soulware-Emergentes/poi</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feature/follow-up-task-beneficiary-and-responsible</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">4d36293</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">feat(tasks): follow-ups name their beneficiary's legal document and a responsible person, read per kind and per caller</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">A beneficiary follow-up names the beneficiary by legal document instead of a registry id, and every task names the person responsible for carrying it out (V6 migration).<br>Tasks of every kind stay listed under /api/v1/tasks with what every kind has, for poi's own dashboard. Each kind gets its own resource with what it adds: /api/v1/beneficiary-follow-ups defines follow-ups and lists and reads them with their beneficiary.<br>Planners and analysts see every task and may narrow it to one responsible person; a member sees only their own, and another person's reads as not found.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">02/12/2026</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 
 <div style="page-break-after: always;"></div>
 
 <h4 id="sprint-2-deploy-evidence">Software Deployment Evidence for Sprint Review</h4>
 
+Al cierre del Sprint 2, el entorno dev de Render se convierte en el entorno de producción. Los seis web services y la instancia PostgreSQL pasan al entorno Production del proyecto SGT, pierden el sufijo -dev en su nombre y se despliegan desde la rama main de cada repositorio, que antes integra develop. Los Blueprints se desconectan para que una sincronización no vuelva a crear los servicios -dev ni restaure sus valores.
+
+Los dominios de las aplicaciones web se registran como registros CNAME en Namecheap: app.sgt.soulware.lat apunta al BFF de SGT y poi.sgt.soulware.lat al BFF de POI.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/06-dns-dominios.png" alt="Registros CNAME de soulware.lat hacia los BFF de SGT y POI." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Registros CNAME de soulware.lat hacia los BFF de SGT y POI.</p>
+</div>
+
+En Render, el dominio poi.sgt.soulware.lat se agrega como dominio personalizado del servicio poi-bff, ya dentro del entorno Production.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/07-poi-bff-dominio.png" alt="Dominio personalizado poi.sgt.soulware.lat en el servicio poi-bff." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Dominio personalizado poi.sgt.soulware.lat en el servicio poi-bff.</p>
+</div>
+
+Cada cambio se aplica con scripts numerados que llaman a la API de Render y registran cada comando con su salida, sin mostrar claves ni secretos: integración de develop en main, desconexión de los Blueprints, nuevos secretos de cliente y un nuevo par de claves de firma para Staff, traslado y renombrado de los servicios con sus variables de producción, despliegue desde main y carga de los datos. Los registros de Staff pasan al entorno prod con identificadores sin -dev, por lo que la pantalla de inicio de sesión y el hub ya no muestran el entorno.
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/deployment/08-migracion-produccion.png" alt="Scripts de la migración a producción y registro de su ejecución." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+    <p style="margin: 8px 0 0; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">Scripts de la migración a producción y registro de su ejecución.</p>
+</div>
 
 
 <div style="page-break-after: always;"></div>
 
 <h4 id="sprint-2-collaboration">Team Collaboration Insights during Sprint</h4>
 
+En esta sección se presentan los insights de cada repositorio que avanzó durante este sprint.
+
+
+Web Application
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/01-web-application.png" alt="Contribuidores del repositorio web-application." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/01-web-application-commits.png" alt="Commits por semana del repositorio web-application." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+SGT BFF
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/02-sgt-bff.png" alt="Contribuidores del repositorio backend-for-frontend, el BFF de SGT." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/02-sgt-bff-commits.png" alt="Commits por semana del repositorio backend-for-frontend, el BFF de SGT." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+POI
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/03-poi.png" alt="Contribuidores del repositorio poi." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/03-poi-commits.png" alt="Commits por semana del repositorio poi." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+Staff
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/04-staff.png" alt="Contribuidores del repositorio staff." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/04-staff-commits.png" alt="Commits por semana del repositorio staff." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+SGT
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/05-sgt.png" alt="Contribuidores del repositorio sgt." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/05-sgt-commits.png" alt="Commits por semana del repositorio sgt." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+Mobile App
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/06-mobile-app.png" alt="Contribuidores del repositorio mobile-app." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/06-mobile-app-commits.png" alt="Commits por semana del repositorio mobile-app." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+POI Web
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/07-poi-web.png" alt="Contribuidores del repositorio poi-web." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/07-poi-web-commits.png" alt="Commits por semana del repositorio poi-web." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+POI BFF
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/08-poi-bff.png" alt="Contribuidores del repositorio poi-bff." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
+
+<div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
+    <img src="./assets/product_impl/sprint-2/collaboration/08-poi-bff-commits.png" alt="Commits por semana del repositorio poi-bff." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
+</div>
 
 
 <div style="page-break-after: always;"></div>
