@@ -13336,23 +13336,23 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
         <tbody>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Osvalo Eliott Rosado</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">26</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Masculino</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ate</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Agente de campo georreferenciador, 7 años en el puesto</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
@@ -13360,11 +13360,11 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">00:00 - 06:37</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -13372,15 +13372,15 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">3 de 3</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">75</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Completó las tres tareas sin ayuda. Buscó Crear terreno primero en la barra lateral y lo encontró sobre el mapa; valoró que al ingresar el documento apareciera el nombre del beneficiario y consideró confiable el área, aunque señaló que no hay dónde registrar la parte de la parcela que no se puede sembrar. En la entrega intentó subir la ficha desde Fichas y tuvo que volver a Visitas de seguimiento, porque la ficha se sube contra una visita asignada. Revisó la firma y la huella en la vista previa antes de confirmar. Al consultar lo entregado entendió el modo de solo lectura como una garantía de su firma, pero no supo qué significa Anulada ni encontró el motivo de un rechazo. Lo que no debe fallar, en sus palabras, es que se pierda lo que subió.</td>
             </tr>
         </tbody>
     </table>
@@ -13399,23 +13399,23 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
         <tbody>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Kerry Baquerrizo</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">26</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Femenino</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ate</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Agente de campo georreferenciador, 8 meses en el puesto</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
@@ -13423,11 +13423,11 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">06:37 - 11:07</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=397">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -13435,15 +13435,15 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">3 de 3</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">82.5</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Completó las tres tareas sin ayuda y sin dudas significativas, y es el perfil de adopción más rápida del segmento. Comparó el nombre que devolvió el sistema con el del papel y destacó que los vértices se llenen solos al cargar el archivo. En la entrega filtró las visitas pendientes, amplió la vista previa, leyó el diálogo completo y entró a la ficha desde el aviso de envío para ver su estado. Consideró que el sistema le resuelve la falta de copia que intentaba cubrir con su propio formulario. Sus dudas no fueron de la interfaz sino del procedimiento: nadie le ha dicho cuál es la forma correcta de delimitar una parcela, y espera ver el motivo de un rechazo en la propia ficha.</td>
             </tr>
         </tbody>
     </table>
@@ -13462,23 +13462,23 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
         <tbody>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Mauricio Andrés Canchis Fernández</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">25</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Masculino</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Santiago de Surco</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Agente de campo georreferenciador, 3 años en el puesto</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
@@ -13486,11 +13486,11 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">11:07 - 16:22</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=667">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -13498,15 +13498,15 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">2 de 3</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">57.5</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Desde la apertura preguntó si la aplicación necesita conexión permanente, porque en sus zonas no hay señal, y concluyó que la usaría al bajar de campo. Registró el terreno sin dificultad, aunque advirtió que el área estimada se presenta como si fuera exacta. En la entrega confirmó el diálogo sin volver a mirar la vista previa y no supo decir en qué estado quedó su ficha, por lo que la tarea se registra como no completada. Al consultar lo entregado no distinguió Esperando a POI de En revisión y entendió Anulada como trabajo perdido. Insistió en que el papel firmado tiene que seguir llegando a la zonal, lo que el sistema no le evita.</td>
             </tr>
         </tbody>
     </table>
@@ -13525,23 +13525,23 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
         <tbody>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">María Fernanda Esteban Román</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">23</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Femenino</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ate</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Asistente administrativa de gerencia general, 5 años en el puesto</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
@@ -13549,11 +13549,11 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">16:22 - 20:06</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=982">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -13561,15 +13561,15 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">3 de 3</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">77.5</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Es la sesión con mejor desempeño del segmento. Ante la bandeja dijo que atendería primero las fichas más antiguas y preguntó si Anulada significa que se anuló el expediente completo. Revisó la ficha leyendo primero el escaneo y luego los campos extraídos, comprobó que coincidían y la aprobó, pero no encontró dónde queda constancia de que fue ella quien aprobó y cuándo. Ante la ficha alterada identificó el aviso de la cabecera, entendió por qué el botón de aprobar estaba desactivado y dijo que lo informaría a su coordinador por escrito. En el avance de visitas pudo ver pendientes y entregadas, pero explicó que gerencia pide un porcentaje y que tendría que contarlas a mano.</td>
             </tr>
         </tbody>
     </table>
@@ -13588,23 +13588,23 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
         <tbody>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Bruno Rolando Núñez Gallegos</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">28</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Masculino</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">San Borja</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Coordinador del área, 9 años en la institución</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
@@ -13612,11 +13612,11 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">20:06 - 24:39</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=1206">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -13624,15 +13624,15 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">2 de 3</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">65</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Al ver la bandeja preguntó si mostraba todo lo del área o solo una parte, porque maneja entre ciento veinte y ciento cincuenta expedientes por quincena. En la revisión no buscó los campos sino quién había revisado la ficha antes que él, y no lo encontró; explicó que en papel existe una cadena de responsabilidad que aquí no ve. Identificó de inmediato la ficha alterada y aclaró que antes de acusar a alguien verificaría que no sea un falso positivo. No completó el avance de visitas por decisión propia, al declarar que un listado no es un avance y que la pantalla no permite obtener el porcentaje de cumplimiento que pide gerencia.</td>
             </tr>
         </tbody>
     </table>
@@ -13651,23 +13651,23 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
         <tbody>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Nombre</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Iván Alejandro Reyes Carrizales</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Edad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">23</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Sexo</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Masculino</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Distrito</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ate</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Ocupación</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Analista de planeamiento, 2 años en el puesto</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Fecha de entrevista</td>
@@ -13675,11 +13675,11 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Timing</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">24:39 - 28:52</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Video</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="">Ver video</a></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"><a href="https://youtu.be/_2AePgJwXWk?t=1479">Ver video</a></td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Captura</td>
@@ -13687,15 +13687,15 @@ Por cada entrevista se consigna la ficha del entrevistado, el enlace al video co
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Tareas completadas</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">1 de 3</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Puntaje de usabilidad</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">52.5</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Resumen</td>
-                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;"></td>
+                <td style="border: 1px solid #333; padding: 10px; vertical-align: top; text-align: left;">Buscó desde el inicio una opción para exportar y, al no encontrarla, ubicó la pantalla como una consulta de casos puntuales. La revisión de la ficha la consideró ajena a su trabajo; fue directo a la tabla de insumos y valoró que la unidad venga normalizada, aunque advirtió que el error de origen sigue en lo que el agente escribe a mano. En la ficha alterada intentó aprobar antes de ver el aviso de integridad, porque mira las tablas y no la cabecera, y solo entonces la descartó del consolidado. En el avance de visitas calculó el porcentaje mentalmente sobre seis registros, pero explicó que con trescientos no podría hacerlo sin exportar, por lo que la tarea no produjo el dato solicitado.</td>
             </tr>
         </tbody>
     </table>
@@ -13747,6 +13747,62 @@ Los hallazgos se consolidan en el siguiente cuadro, ordenados de mayor a menor s
             </tr>
         </thead>
         <tbody>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Principios de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Visibilidad del estado del sistema</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">La ficha no muestra quién la revisó ni quién la aprobó, ni en qué momento. Los funcionarios no encuentran la constancia que en papel corresponde a su firma y no pueden reconstruir la cadena de responsabilidad.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tarea 1, revisar una ficha. Funcionarios administrativos</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Principios de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Flexibilidad y eficiencia de uso</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El listado de visitas de seguimiento no expresa el avance como porcentaje de cumplimiento ni permite exportar los registros. Los tres funcionarios tendrían que contar a mano, lo que no es viable con el volumen de una quincena.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tarea 3, seguir el avance de visitas. Funcionarios administrativos</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Principios de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Prevención de errores</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El diálogo que pide confirmar que el escaneo se lee bien puede aceptarse sin volver a mirar la vista previa. Una ficha ilegible obliga a una nueva visita al beneficiario.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tarea 2, entregar la ficha firmada. Agentes de campo</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Principios de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Ayudar a reconocer, diagnosticar y recuperarse de los errores</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Una ficha rechazada no muestra el motivo del rechazo. El agente tiene que llamar a la oficina o esperar a su siguiente regreso para saber qué corregir.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tarea 3, consultar lo entregado. Agentes de campo</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">3</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Principios de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Reconocer antes que recordar</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El aviso de documento alterado aparece solo en la cabecera de la ficha. Quien revisa mirando las tablas lo pasa por alto hasta que el botón de aprobar no responde.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tarea 2, atender una ficha alterada. Funcionarios administrativos</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">2</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Arquitectura de información</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Correspondencia entre la etiqueta y su contenido</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">El estado Anulada se interpreta como trabajo perdido o expediente cancelado, y Esperando a POI no se distingue de En revisión. Cuatro de los seis entrevistados tuvieron dudas con estas etiquetas.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tarea 3, consultar lo entregado. Agentes de campo y funcionarios administrativos</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">2</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Principios de usabilidad</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Visibilidad del estado del sistema</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tras confirmar la entrega, el aviso de ficha enviada puede cerrarse sin ver en qué estado quedó la ficha, y el agente no sabe si su trabajo con ese documento terminó.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tarea 2, entregar la ficha firmada. Agentes de campo</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">2</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Arquitectura de información</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Lugares donde buscó algo que no estaba ahí</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Crear terreno se ubica sobre el mapa y no en la barra lateral, que es donde el agente lo buscó primero. Lo encontró sin ayuda, pero con un rodeo.</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">Tarea 1, registrar un terreno. Agentes de campo</td>
+                <td style="border: 1px solid #333; padding: 8px 10px; vertical-align: top; text-align: left;">1</td>
+            </tr>
         </tbody>
     </table>
 </div>
@@ -13836,6 +13892,8 @@ Enlaces privados de los videos del proyecto, publicados en Microsoft Stream. Cad
 - [Exposición de la entrega TB2](https://upcedupe-my.sharepoint.com/:v:/g/personal/u20231a778_upc_edu_pe/IQC7_JnggS6SQ6-KYbX_IKS0AdJEMYkTI7iqkiHsKVShGt4?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&e=6za9x8)
 - [Entrevistas de Needfinding](https://upcedupe-my.sharepoint.com/:v:/g/personal/u202310210_upc_edu_pe/IQDoW5jNib-XRo6vXxarolKhAZTR0RJpyPWy4wGtPAMX_6g?e=HMrxue)
 - [Navegación de los prototipos](https://upcedupe-my.sharepoint.com/:v:/g/personal/u202310210_upc_edu_pe/IQBtG5oadjsDQ62zfPdxv4FNAU6oJBJP7_xyhLSiat7Tk1c?e=OmShNO&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D)
+- [Entrevistas de validación](https://upcedupe-my.sharepoint.com/:v:/g/personal/u202310210_upc_edu_pe/IQD-ox3iQ48KSI0TnXR426nHAWO8M6EQ_CLeMJRLH_ISpkI?e=i0N1Cv)
+- [Video About-The-Team](https://upcedupe-my.sharepoint.com/:v:/g/personal/u20221e247_upc_edu_pe/IQDP1XS1KvnMSKbfwIITzm2xAZ5c_DIsvtlVBNoFBOvbR1A?e=czyUQx&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D)
 
 <div style="page-break-after: always;"></div>
 
