@@ -44,10 +44,16 @@ CREATE TABLE tasks (
     status VARCHAR(20) NOT NULL CHECK (status IN ('PENDING', 'DELIVERED', 'COMPLETED')),
     submission_id UUID,
     execution_date DATE,
-    beneficiary_id TEXT,
+    beneficiary_document_type VARCHAR(20) CHECK (beneficiary_document_type IN ('DNI', 'FOREIGNER_ID_CARD', 'PASSPORT')),
+    beneficiary_document_number VARCHAR(12),
+    responsible_id UUID,
     CHECK ((submission_id IS NULL) = (execution_date IS NULL)),
     CHECK ((status = 'PENDING') = (submission_id IS NULL)),
-    CHECK (kind <> 'BENEFICIARY_FOLLOW_UP' OR beneficiary_id IS NOT NULL)
+    CHECK (kind <> 'BENEFICIARY_FOLLOW_UP' OR (
+        beneficiary_document_type IS NOT NULL
+        AND beneficiary_document_number IS NOT NULL
+        AND responsible_id IS NOT NULL
+    ))
 );
 
 CREATE INDEX tasks_activity_status_idx ON tasks (activity_id, status);
