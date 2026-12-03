@@ -484,6 +484,20 @@ Contribuciones de los integrantes durante TB2:
       - [Services Documentation Evidence for Sprint Review](#sprint-1-docs-evidence)
       - [Software Deployment Evidence for Sprint Review](#sprint-1-deploy-evidence)
       - [Team Collaboration Insights during Sprint](#sprint-1-collaboration)
+    - [Sprint 2](#sprint-2)
+      - [Sprint Planning 2](#sprint-2-planning)
+      - [Sprint Backlog 2](#sprint-2-backlog)
+      - [Development Evidence for Sprint Review](#sprint-2-dev-evidence)
+      - [Testing Suite Evidence for Sprint Review](#sprint-2-test-evidence)
+      - [Execution Evidence for Sprint Review](#sprint-2-exec-evidence)
+      - [Services Documentation Evidence for Sprint Review](#sprint-2-docs-evidence)
+      - [Software Deployment Evidence for Sprint Review](#sprint-2-deploy-evidence)
+      - [Team Collaboration Insights during Sprint](#sprint-2-collaboration)
+  - [Validation Interviews](#validation-interviews)
+    - [Diseño de Entrevistas](#validation-diseno)
+    - [Registro de Entrevistas](#validation-registro)
+    - [Evaluaciones según heurísticas](#evaluaciones-según-heurísticas)
+  - [Video About-the-Product](#video-about-the-product)
 - [Conclusiones](#conclusiones)
   - [Conclusiones y recomendaciones](#conclusiones-y-recomendaciones)
 - [Bibliografía](#bibliografía)
@@ -11096,6 +11110,82 @@ SGT
 <div style="margin: 18px 0; text-align: center; break-inside: avoid; page-break-inside: avoid;">
     <img src="./assets/product_impl/sprint-1/collaboration/06-sgt-commits.png" alt="Commits por semana del repositorio sgt." style="display: block; width: auto; height: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; break-inside: avoid; page-break-inside: avoid;">
 </div>
+
+
+<div style="page-break-after: always;"></div>
+
+### Sprint 2
+
+<h4 id="sprint-2-planning">Sprint Planning 2</h4>
+
+
+
+<div style="page-break-after: always;"></div>
+
+<h4 id="sprint-2-backlog">Sprint Backlog 2</h4>
+
+
+
+<div style="page-break-after: always;"></div>
+
+<h4 id="sprint-2-dev-evidence">Development Evidence for Sprint Review</h4>
+
+
+
+<div style="page-break-after: always;"></div>
+
+<h4 id="sprint-2-test-evidence">Testing Suite Evidence for Sprint Review</h4>
+
+
+
+<div style="page-break-after: always;"></div>
+
+<h4 id="sprint-2-exec-evidence">Execution Evidence for Sprint Review</h4>
+
+
+
+<div style="page-break-after: always;"></div>
+
+<h4 id="sprint-2-docs-evidence">Services Documentation Evidence for Sprint Review</h4>
+
+
+
+<div style="page-break-after: always;"></div>
+
+<h4 id="sprint-2-deploy-evidence">Software Deployment Evidence for Sprint Review</h4>
+
+
+
+<div style="page-break-after: always;"></div>
+
+<h4 id="sprint-2-collaboration">Team Collaboration Insights during Sprint</h4>
+
+
+
+<div style="page-break-after: always;"></div>
+
+## Validation Interviews
+
+<h3 id="validation-diseno">Diseño de Entrevistas</h3>
+
+
+
+<div style="page-break-after: always;"></div>
+
+<h3 id="validation-registro">Registro de Entrevistas</h3>
+
+
+
+<div style="page-break-after: always;"></div>
+
+### Evaluaciones según heurísticas
+
+
+
+<div style="page-break-after: always;"></div>
+
+## Video About-the-Product
+
 
 
 <div style="page-break-after: always;"></div>
