@@ -1,4 +1,4 @@
-El contexto tiene dos agregados. Plan contiene sus objetivos y las actividades de cada objetivo, y numera a ambos en el orden en que se definen, de modo que ningún código se elige a mano. Las tareas forman un agregado aparte, Task, porque cada actividad tiene miles de ellas y cada una cambia por su cuenta a medida que llegan las entregas; una tarea referencia a su actividad por identidad.
+El contexto tiene dos agregados. Plan contiene sus objetivos y las actividades de cada objetivo. Un plan se registra entero, tal como se aprobó: con todos sus objetivos y las actividades de cada uno, numerados en el orden en que llegan, de modo que ningún código se elige a mano y el plan no queda a medio definir. Después de registrado, sus objetivos y actividades no cambian; solo avanzan con sus tareas. Las tareas forman un agregado aparte, Task, porque cada actividad tiene miles de ellas y cada una cambia por su cuenta a medida que llegan las entregas; una tarea referencia a su actividad por identidad.
 
 Task es una clase abstracta: cada tipo de tarea es una subclase que indica para qué se define, y todas reciben su entrega de la misma forma. BeneficiaryFollowUpTask es la visita de seguimiento a un beneficiario. El ciclo de vida de una tarea va de PENDING a DELIVERED al registrarse una entrega, y de DELIVERED a COMPLETED si la revisión la confirma o de vuelta a PENDING si la rechaza. Cada paso nombra la entrega a la que se refiere, de modo que un paso anunciado otra vez no cambia nada.
 
@@ -23,7 +23,7 @@ Los códigos son jerárquicos y forman la identidad de negocio: el plan se ident
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Aggregate Root</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Plan operativo institucional con sus objetivos y actividades.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- id: PlanId<br>- code: PlanCode<br>- name: Name<br>- description: Description<br>- objectives: List&lt;Objective&gt;</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ define(id, code, name, description, sameCode): Plan<br>+ reconstitute(id, code, name, description, objectives): Plan<br>+ defineObjective(id, name, description): void<br>+ defineActivity(objectiveId, id, name, description, measurementUnit, target): void<br>+ trackTask(activityId, taskId): void<br>+ recordTaskCompletion(activityId, taskId): void<br>+ isComplete(): boolean<br>- activity(activityId): Activity</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ register(id, code, name, description, objectives, sameCode): Plan<br>+ reconstitute(id, code, name, description, objectives): Plan<br>- defineObjective(id, name, description): Objective<br>+ trackTask(activityId, taskId): void<br>+ recordTaskCompletion(activityId, taskId): void<br>+ isComplete(): boolean<br>- activity(activityId): Activity</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Objective</td>
@@ -145,6 +145,20 @@ Los códigos son jerárquicos y forman la identidad de negocio: el plan se ident
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ObjectiveOutline</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Objetivo tal como llega en el plan aprobado, con sus actividades en orden, antes de recibir código.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ id: ObjectiveId<br>+ name: Name<br>+ description: Description<br>+ activities: List&lt;ActivityOutline&gt;</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ActivityOutline</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Value Object</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Actividad tal como llega en el plan aprobado, antes de recibir código.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ id: ActivityId<br>+ name: Name<br>+ description: Description<br>+ measurementUnit: MeasurementUnit<br>+ target: Target</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
+        </tr>
+        <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TaskDefined</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Domain Event</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Anuncia que se definió una tarea bajo una actividad, que queda abierta hasta que la tarea se complete.</td>
@@ -212,6 +226,14 @@ Las reglas de negocio del contexto se protegen con las siguientes excepciones. L
         <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">PlanCodeTakenException</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Dos planes no comparten código.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">PlanWithoutObjectivesException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Un plan se registra con al menos un objetivo.</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">ObjectiveWithoutActivitiesException</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Un objetivo se registra con al menos una actividad.</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">MissingNameException, BlankNameException</td>

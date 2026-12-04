@@ -46,7 +46,9 @@ class tasks <<Table>> {
     {field} status : VARCHAR(20) [NN]
     {field} submission_id : UUID
     {field} execution_date : DATE
-    {field} beneficiary_id : TEXT
+    {field} beneficiary_document_type : VARCHAR(20)
+    {field} beneficiary_document_number : VARCHAR(12)
+    {field} responsible_id : UUID
 }
 
 objectives "0..*" -up-> "1" plans : plan_id

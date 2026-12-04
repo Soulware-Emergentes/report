@@ -5,6 +5,7 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
     model {
         agente = person "Agente de campo" "Visita a los beneficiarios, levanta sus terrenos y envía las fichas de evaluación."
         asistente = person "Asistente de gerencia general" "Revisa y aprueba las fichas, y da seguimiento al avance del POI."
+        planificador = person "Planificador" "Registra en POI los planes operativos aprobados por la gerencia."
 
         group "Programa de apoyo agrícola" {
             sgt = softwareSystem "SGT" "Registra los terrenos de los beneficiarios y el seguimiento de sus fichas de evaluación." {
@@ -13,9 +14,9 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
 
                 bff = container "BFF de SGT" "Inicia sesión con staff por la aplicación web, guarda en el servidor los tokens de cada persona y llama a las API con ellos. Sirve los archivos de la aplicación web." "Bun, Hono, openid-client" {
                     bffSession = component "Rutas de sesión" "/bff/login, /bff/callback, /bff/me y /bff/logout: inician y cierran la sesión con staff, y responden quién es la persona y cuánto le queda a su sesión." "Hono" "BFF"
-                    bffProxy = component "Proxy de API" "Reenvía /api/sgt y /api/beneficiarios con el token de cada API, tras comprobar el token CSRF de los cambios." "Hono" "BFF"
+                    bffProxy = component "Proxy de API" "Reenvía /api/sgt, /api/beneficiarios y /api/poi con el token de cada API, tras comprobar el token CSRF de los cambios." "Hono" "BFF"
                     bffSessions = component "Sessions" "Guarda en memoria la sesión de cada navegador: sus tokens, su ID token y las solicitudes de autorización pendientes." "TypeScript" "BFF"
-                    bffStaff = component "Cliente de staff" "Arma las solicitudes de autorización con PKCE, canjea códigos y renueva tokens como cliente confidencial." "openid-client" "BFF"
+                    bffStaff = component "Cliente de staff" "Arma las solicitudes de autorización con PKCE, canjea códigos, obtiene en silencio los tokens de Beneficiarios y de POI, y renueva tokens como cliente confidencial." "openid-client" "BFF"
                     bffStatic = component "Archivos de la aplicación web" "Sirve los archivos de la aplicación web, y su index.html para sus propias rutas." "Hono" "BFF"
                 }
 
@@ -23,14 +24,21 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
                     serviceTokens = component "OAuth2ServiceTokens" "Obtiene de staff los tokens de servicio con el flujo client credentials." "Spring Security OAuth2 Client" "Shared"
 
                     fsController = component "FieldSheetController" "Recibe las solicitudes REST de fichas y exige el rol del llamador." "Spring MVC" "Monitoring"
-                    fsEvents = component "Consumidores de eventos de fichas" "FieldSheetSubmittedHandler, FieldSheetApprovedHandler y FieldSheetRejectedHandler." "Spring Modulith" "Monitoring"
+                    fsEvents = component "Consumidores de eventos de fichas" "FieldSheetSubmittedHandler, FieldSheetApprovedHandler, FieldSheetRejectedHandler y FieldSheetReadingStartedHandler." "Spring Modulith" "Monitoring"
                     fsCommands = component "FieldSheetCommandService" "Ejecuta los comandos de fichas a través de sus handlers." "Spring" "Monitoring"
-                    fsQueries = component "FieldSheetQueryService" "Responde las consultas de fichas y de sus PDF." "Spring" "Monitoring"
-                    fsDomain = component "Modelo de dominio de fichas" "Agregado FieldSheet, sus objetos de valor y sus eventos." "Java" "Monitoring"
+                    fsQueries = component "FieldSheetQueryService" "Responde las consultas de fichas y de sus PDF, y verifica la integridad de cada PDF y de su anclaje." "Spring" "Monitoring"
+                    fsDomain = component "Modelo de dominio de fichas" "Agregados FieldSheet y AnchorBatch, sus objetos de valor y sus eventos." "Java" "Monitoring"
                     fsRepository = component "JpaFieldSheetRepositoryAdapter" "Persiste el agregado FieldSheet y publica sus eventos." "Spring Data JPA" "Monitoring"
-                    fsProjection = component "JdbcFieldSheetProjection" "Lee las fichas con SQL." "Spring JDBC" "Monitoring"
-                    scanAdapters = component "ObjectStoreScanStore y ObjectStoreScanLinkProjection" "Verifican los PDF subidos y emiten enlaces firmados." "AWS SDK S3" "Monitoring"
+                    fsProjection = component "JdbcFieldSheetProjection" "Lee las fichas con SQL, con su lectura y el lote que ancló su huella." "Spring JDBC" "Monitoring"
+                    scanAdapters = component "ObjectStoreScanStore y ObjectStoreScanLinkProjection" "Verifican los PDF subidos, toman su huella SHA-256 y emiten enlaces firmados." "AWS SDK S3" "Monitoring"
                     taskLedger = component "HttpTaskLedger" "Registra en poi las entregas y revisiones de las tareas." "Spring RestClient" "Monitoring"
+                    reader = component "VisionModelFieldSheetReader" "Lee los campos críticos del PDF con un modelo de visión." "Spring RestClient, PDFBox" "Monitoring"
+                    anchorSchedule = component "AnchorBatchSchedule" "Ancla cada cierto tiempo las huellas pendientes y sigue los lotes enviados." "Spring Scheduling" "Monitoring"
+                    anchorCommands = component "AnchorBatchCommandService" "Ancla lotes de huellas y registra el avance de sus transacciones." "Spring" "Monitoring"
+                    anchorQueries = component "AnchorBatchQueryService" "Responde qué huellas faltan anclar." "Spring" "Monitoring"
+                    anchorPersistence = component "JpaAnchorBatchRepositoryAdapter y JdbcUnanchoredFingerprintProjection" "Persisten los lotes anclados y leen las huellas pendientes." "Spring Data JPA, Spring JDBC" "Monitoring"
+                    fingerprintTree = component "MerkleFingerprintTree" "Calcula la raíz del árbol de Merkle de un lote, como RFC 6962." "Java" "Monitoring"
+                    blockchainClient = component "EthereumBlockchain" "Envía la raíz de cada lote en una transacción y lee su estado y sus datos." "web3j" "Monitoring"
 
                     plotController = component "PlotController" "Recibe las solicitudes REST de terrenos y exige el rol del llamador." "Spring MVC" "Plots"
                     plotCommands = component "PlotCommandService" "Registra terrenos a través de RegisterPlotHandler." "Spring" "Plots"
@@ -52,17 +60,21 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
             }
 
             poi = softwareSystem "POI" "Plan Operativo Institucional: planes, objetivos, actividades y tareas." {
+                web = container "Aplicación web de POI" "Registro de los planes aprobados a partir de un libro de Excel, y consulta de los planes y su avance." "Angular" "Web Browser"
+                bff = container "BFF de POI" "Inicia sesión con staff por la aplicación web de POI, guarda en el servidor los tokens de cada persona y llama a la API de POI con ellos. Sirve los archivos de la aplicación web." "Bun, Hono, openid-client"
+
                 api = container "API de POI" "Planes y tareas, y el registro de sus entregas." "Java 25, Spring Boot 4.1, Spring Modulith" {
-                    planController = component "PlanController" "Recibe las solicitudes REST de planes, objetivos y actividades." "Spring MVC" "Planning"
+                    planController = component "PlanController" "Recibe las solicitudes REST de planes: los lista y registra uno entero, con sus objetivos y actividades." "Spring MVC" "Planning"
                     taskController = component "TaskController" "Recibe las solicitudes REST de tareas y de sus entregas." "Spring MVC" "Planning"
+                    followUpController = component "BeneficiaryFollowUpController" "Recibe las solicitudes REST de seguimientos de beneficiarios: los define, y los lista y lee según quién llama." "Spring MVC" "Planning"
                     taskEvents = component "Consumidores de eventos de tareas" "TaskDefinedHandler y TaskCompletedHandler." "Spring Modulith" "Planning"
-                    planCommands = component "PlanCommandService" "Define planes, objetivos y actividades, y lleva las tareas abiertas de cada actividad." "Spring" "Planning"
+                    planCommands = component "PlanCommandService" "Registra planes enteros y lleva las tareas abiertas de cada actividad." "Spring" "Planning"
                     taskCommands = component "TaskCommandService" "Define tareas y registra, completa, reabre y reasigna sus entregas." "Spring" "Planning"
                     planQueries = component "PlanQueryService" "Responde las consultas de planes y su avance." "Spring" "Planning"
-                    taskQueries = component "TaskQueryService" "Responde las consultas de tareas, por código o por páginas filtradas." "Spring" "Planning"
+                    taskQueries = component "TaskQueryService" "Responde las consultas de tareas y de seguimientos de beneficiarios, por código o por páginas filtradas, según la persona responsable." "Spring" "Planning"
                     domain = component "Modelo de dominio de planificación" "Agregados Plan y Task y sus objetos de valor." "Java" "Planning"
                     repositories = component "JpaPlanRepositoryAdapter y JpaTaskRepositoryAdapter" "Persisten los agregados Plan y Task y publican sus eventos." "Spring Data JPA" "Planning"
-                    projections = component "Proyecciones JDBC" "JdbcPlanProjection, JdbcTaskProjection y JdbcPendingTaskProjection." "Spring JDBC" "Planning"
+                    projections = component "Proyecciones JDBC" "JdbcPlanProjection, JdbcTaskProjection, JdbcPendingTaskProjection y JdbcBeneficiaryFollowUpProjection." "Spring JDBC" "Planning"
                 }
                 db = container "Base de datos de POI" "Planes, objetivos, actividades y tareas." "PostgreSQL" "Database"
             }
@@ -96,18 +108,23 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
                 db = container "Base de datos de Beneficiarios" "Datos personales de los beneficiarios." "PostgreSQL" "Database"
             }
 
-            ia = softwareSystem "Modelo de IA" "Extrae los campos críticos de la ficha escaneada para su revisión." "Planificado"
+            ia = softwareSystem "Modelo de visión" "Modelo de lenguaje con visión, de pesos abiertos, que lee los campos críticos de la ficha escaneada para su revisión. Se sirve con una API compatible con la de OpenAI."
 
             fileServer = softwareSystem "File Server" "Almacenamiento de archivos físicos de la institución." "Storage"
             dbInstitucional = softwareSystem "Base de Datos Institucional" "Motor de base de datos físico compartido, con esquemas lógicos aislados por servicio." "Database"
         }
 
+        ethereum = softwareSystem "Red Ethereum" "Cadena de bloques pública en la que sgt ancla las huellas de los PDF de las fichas."
+
         # Personas
         agente -> sgt.movil "Registra terrenos y envía fichas con"
         asistente -> sgt.web "Revisa fichas y consulta tareas con"
-        agente -> sgt.web "Registra terrenos sobre el mapa con"
+        agente -> sgt.web "Registra terrenos sobre el mapa, consulta sus visitas de seguimiento y envía fichas con"
         agente -> staff.api.staffPages "Inicia sesión y abre sus aplicaciones en" "HTTPS"
         asistente -> staff.api.staffPages "Inicia sesión y abre sus aplicaciones en" "HTTPS"
+        planificador -> poi.web "Registra planes y consulta su avance con"
+        asistente -> poi.web "Consulta los planes y su avance con"
+        planificador -> staff.api.staffPages "Inicia sesión y abre sus aplicaciones en" "HTTPS"
 
         # Contenedores de SGT
         sgt.movil -> sgt.api.fsController "Envía fichas" "JSON/HTTPS"
@@ -116,7 +133,7 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
         sgt.web -> sgt.bff.bffStatic "Descarga sus archivos de" "HTTPS"
         sgt.web -> sgt.bff.bffSession "Inicia y cierra sesión, y consulta quién es la persona con" "HTTPS, cookie de sesión"
         sgt.web -> sgt.bff.bffProxy "Llama a las API con" "JSON/HTTPS, cookie de sesión"
-        sgt.web -> sgt.scans "Descarga el PDF con un enlace firmado" "HTTPS"
+        sgt.web -> sgt.scans "Sube y descarga el PDF con un enlace firmado" "HTTPS"
         sgt.movil -> staff.api.authServer "Obtiene el token de la persona" "OpenID Connect, PKCE"
 
         # BFF de SGT
@@ -128,7 +145,7 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
         sgt.bff.bffProxy -> sgt.api.fsController "Lista, revisa y reasigna fichas" "JSON/HTTPS"
         sgt.bff.bffProxy -> sgt.api.plotController "Consulta los terrenos del mapa y registra terrenos" "JSON/HTTPS"
         sgt.bff.bffProxy -> beneficiarios.api.controller "Busca al beneficiario por documento" "JSON/HTTPS"
-        sgt.bff.bffProxy -> poi.api.planController "Consulta y define planes" "JSON/HTTPS" "Planificado"
+        sgt.bff.bffProxy -> poi.api.followUpController "Lista y lee los seguimientos de la persona como miembro" "JSON/HTTPS"
         sgt.bff.bffProxy -> poi.api.taskController "Consulta y define tareas" "JSON/HTTPS" "Planificado"
 
         # Monitoring
@@ -137,17 +154,30 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
         sgt.api.fsEvents -> sgt.api.fsCommands "Envía comandos a"
         sgt.api.fsCommands -> sgt.api.fsDomain "Ejecuta las reglas de"
         sgt.api.fsCommands -> sgt.api.fsRepository "Carga y guarda fichas con"
-        sgt.api.fsCommands -> sgt.api.scanAdapters "Verifica el PDF subido con"
+        sgt.api.fsCommands -> sgt.api.scanAdapters "Verifica el PDF subido y toma su huella con"
         sgt.api.fsCommands -> sgt.api.taskLedger "Informa entregas y revisiones con"
         sgt.api.fsQueries -> sgt.api.fsProjection "Lee fichas con"
-        sgt.api.fsQueries -> sgt.api.scanAdapters "Obtiene enlaces firmados de"
+        sgt.api.fsQueries -> sgt.api.scanAdapters "Obtiene enlaces firmados y la huella actual del PDF de"
         sgt.api.fsRepository -> sgt.api.fsEvents "Publica los eventos del agregado para" "Spring Modulith"
         sgt.api.fsRepository -> sgt.db "Lee y escribe" "JPA/JDBC"
         sgt.api.fsProjection -> sgt.db "Lee" "JDBC"
         sgt.api.scanAdapters -> sgt.scans "Consulta y firma enlaces" "S3 API"
         sgt.api.taskLedger -> sgt.api.serviceTokens "Obtiene su token de"
         sgt.api.taskLedger -> poi.api.taskController "Registra entregas, completa, reabre y reasigna tareas" "JSON/HTTPS"
-        sgt.api -> ia "Envía el PDF para extraer sus campos" "HTTPS" "Planificado"
+        sgt.api.fsCommands -> sgt.api.reader "Lee el PDF con"
+        sgt.api.reader -> sgt.scans "Descarga el PDF" "S3 API"
+        sgt.api.reader -> ia "Envía las primeras páginas del PDF y recibe sus campos" "JSON/HTTPS, chat completions de OpenAI"
+        sgt.api.fsQueries -> sgt.api.fingerprintTree "Reconstruye la raíz del lote con"
+        sgt.api.fsQueries -> sgt.api.blockchainClient "Lee la raíz registrada en la cadena con"
+        sgt.api.anchorSchedule -> sgt.api.anchorQueries "Consulta las huellas pendientes en"
+        sgt.api.anchorSchedule -> sgt.api.anchorCommands "Envía comandos a"
+        sgt.api.anchorCommands -> sgt.api.fsDomain "Ejecuta las reglas de"
+        sgt.api.anchorCommands -> sgt.api.anchorPersistence "Carga y guarda lotes con"
+        sgt.api.anchorCommands -> sgt.api.fingerprintTree "Calcula la raíz del lote con"
+        sgt.api.anchorCommands -> sgt.api.blockchainClient "Envía la raíz y consulta su transacción con"
+        sgt.api.anchorQueries -> sgt.api.anchorPersistence "Lee las huellas pendientes con"
+        sgt.api.anchorPersistence -> sgt.db "Lee y escribe" "JPA/JDBC"
+        sgt.api.blockchainClient -> ethereum "Envía transacciones y lee su estado y sus datos" "JSON-RPC/HTTPS"
 
         # Plots
         sgt.api.plotController -> sgt.api.plotCommands "Envía comandos a"
@@ -171,11 +201,19 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
         sgt.api.personClient -> staff.api.personController "Busca personas por identidad" "JSON/HTTPS"
         sgt.api.serviceTokens -> staff.api.authServer "Obtiene tokens de servicio" "OAuth 2.1 client credentials"
 
+        # POI web
+        poi.web -> poi.bff "Inicia y cierra sesión, y llama a la API de POI con" "JSON/HTTPS, cookie de sesión"
+        poi.bff -> staff.api.authServer "Inicia sesión de la persona, canjea códigos y renueva tokens" "OpenID Connect, PKCE, refresh token"
+        poi.bff -> poi.api.planController "Lista y registra planes" "JSON/HTTPS"
+
         # Planning
         poi.api.planController -> poi.api.planCommands "Envía comandos a"
         poi.api.planController -> poi.api.planQueries "Consulta"
         poi.api.taskController -> poi.api.taskCommands "Envía comandos a"
         poi.api.taskController -> poi.api.taskQueries "Consulta"
+        poi.api.followUpController -> poi.api.taskCommands "Envía comandos a"
+        poi.api.followUpController -> poi.api.taskQueries "Consulta"
+        poi.api.followUpController -> poi.api.planQueries "Consulta"
         poi.api.planCommands -> poi.api.domain "Ejecuta las reglas de"
         poi.api.taskCommands -> poi.api.domain "Ejecuta las reglas de"
         poi.api.planCommands -> poi.api.repositories "Carga y guarda planes con"
@@ -259,14 +297,23 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
                         scans = containerInstance sgt.scans
                     }
                 }
-                web = deploymentNode "Servidor web" "Sirve la aplicación web y su BFF." "Linux" {
+                model = deploymentNode "Servidor del modelo de visión" "Sirve el modelo de visión dentro de la institución, de modo que los PDF de las fichas no salen de ella." "Linux, GPU" {
+                    modelServer = deploymentNode "vLLM" "Servidor de inferencia con una API compatible con la de OpenAI." "vLLM" {
+                        visionModel = softwareSystemInstance ia
+                    }
+                }
+                web = deploymentNode "Servidor web" "Sirve las aplicaciones web y sus BFF." "Linux" {
                     bffProcess = deploymentNode "Proceso del BFF" "Una instancia, con las sesiones en memoria; entrega los archivos de la aplicación web al navegador." "Bun 1.4" {
                         bff = containerInstance sgt.bff
                     }
+                    poiBffProcess = deploymentNode "Proceso del BFF de POI" "Una instancia, con las sesiones en memoria; entrega los archivos de la aplicación web de POI al navegador." "Bun 1.4" {
+                        poiBff = containerInstance poi.bff
+                    }
                 }
             }
-            browser = deploymentNode "Navegador" "Navegador con el que el asistente o el agente usa la aplicación web." "Navegador web" {
+            browser = deploymentNode "Navegador" "Navegador con el que el asistente, el agente o el planificador usan las aplicaciones web." "Navegador web" {
                 webApp = containerInstance sgt.web
+                poiWebApp = containerInstance poi.web
             }
             device = deploymentNode "Dispositivo del agente de campo" "Teléfono con el que el agente trabaja en campo." "Android" {
                 mobileApp = containerInstance sgt.movil
@@ -282,6 +329,7 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
             prod.onprem.data.pooler -> prod.onprem.data.postgres "Multiplexa conexiones hacia" "PostgreSQL"
             prod.device.mobileApp -> prod.onprem.app.proxy "Llama a las API a través de" "HTTPS"
             prod.onprem.web.bffProcess.bff -> prod.onprem.app.proxy "Llama a las API y a staff a través de" "HTTPS"
+            prod.onprem.web.poiBffProcess.poiBff -> prod.onprem.app.proxy "Llama a la API de POI y a staff a través de" "HTTPS"
         }
     }
 
@@ -298,6 +346,11 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
             include *
         }
 
+        container poi "Contenedores-POI" "Contenedores de POI y los sistemas que usan." {
+            include *
+            autoLayout lr
+        }
+
         component sgt.bff "Componentes-BFF" "Componentes del BFF de la aplicación web de SGT." {
             include "element.tag==BFF"
             include sgt.web sgt.api beneficiarios.api poi.api staff.api
@@ -305,7 +358,8 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
 
         component sgt.api "Componentes-Monitoring" "Componentes del módulo Monitoring de la API de SGT." {
             include "element.tag==Monitoring"
-            include sgt.api.serviceTokens sgt.bff sgt.movil sgt.db sgt.scans poi.api
+            include sgt.api.serviceTokens sgt.bff sgt.movil sgt.db sgt.scans poi.api ia ethereum
+            autoLayout lr 300 150
         }
 
         component sgt.api "Componentes-Plots" "Componentes del módulo Plots de la API de SGT." {
@@ -320,7 +374,7 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
 
         component poi.api "Componentes-Planning" "Componentes del contexto Planning de la API de POI." {
             include "element.tag==Planning"
-            include sgt.bff sgt.api poi.db
+            include sgt.bff sgt.api poi.bff poi.db
         }
 
         component staff.api "Componentes-Directory" "Componentes del módulo Directory de la API de Staff." {
@@ -330,7 +384,8 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
 
         component staff.api "Componentes-IdentityProvider" "Componentes del módulo Identity Provider de la API de Staff." {
             include "element.tag==IdentityProvider"
-            include sgt.bff sgt.movil sgt.api poi.api beneficiarios.api staff.api.directoryApi staff.db
+            include sgt.bff sgt.movil sgt.api poi.bff poi.api beneficiarios.api staff.api.directoryApi staff.db
+            autoLayout lr 300 150
         }
 
         component beneficiarios.api "Componentes-Beneficiarios" "Componentes del módulo Registry de la API de Beneficiarios." {
@@ -340,6 +395,7 @@ workspace "SGT" "Arquitectura de la solución SGT del programa de apoyo agrícol
 
         deployment * "Producción" "Despliegue" "Despliegue on-premise de la solución." {
             include *
+            autoLayout lr
         }
 
         styles {

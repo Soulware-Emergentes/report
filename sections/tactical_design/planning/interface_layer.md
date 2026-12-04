@@ -1,4 +1,4 @@
-La capa de interfaz de Planning tiene dos controladores REST y dos consumidores de eventos. PlanController atiende a las personas que administran el plan desde la aplicación web; TaskController atiende tanto a personas como a sgt, que registra y revisa las entregas de las tareas con un token de servicio. Los consumidores reciben los eventos de las tareas y actualizan el avance del plan.
+La capa de interfaz de Planning tiene dos controladores REST y dos consumidores de eventos. PlanController atiende a las personas que registran y consultan los planes desde poi-web, la aplicación web de poi, a través de su BFF; TaskController atiende tanto a personas como a sgt, que registra y revisa las entregas de las tareas con un token de servicio. Los consumidores reciben los eventos de las tareas y actualizan el avance del plan.
 
 La autorización depende del tipo de token. Los recursos de planes y la colección /api/v1/tasks exigen el token de una persona. Las rutas bajo /api/v1/tasks/ exigen un token de servicio con el scope tasks.read para las lecturas y tasks.write para las escrituras, que es el que staff otorga a sgt.
 
@@ -19,17 +19,7 @@ La autorización depende del tipo de token. Los recursos de planes y la colecci�
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/plans</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Define un plan.</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Persona</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/plans/{planId}/objectives</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Define un objetivo del plan.</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Persona</td>
-        </tr>
-        <tr>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">POST /api/v1/plans/{planId}/objectives/{objectiveId}/activities</td>
-            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Define una actividad del objetivo.</td>
+            <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Registra un plan aprobado con todos sus objetivos y actividades. Exige actuar como planificador.</td>
             <td style="border: 1px solid #333; padding: 10px; vertical-align: top;">Persona</td>
         </tr>
         <tr>
@@ -93,9 +83,9 @@ La autorización depende del tipo de token. Los recursos de planes y la colecci�
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">PlanController</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Controller</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Expone planes, objetivos y actividades como recursos REST.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Expone los planes como recursos REST: los lista y registra uno entero.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">- planCommandService: PlanCommandService<br>- planQueryService: PlanQueryService</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ all(): PlansResponse<br>+ define(request): PlanResponse<br>+ defineObjective(planId, request): ObjectiveResponse<br>+ defineActivity(planId, objectiveId, request): ActivityResponse</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ all(): PlansResponse<br>+ register(request, caller): PlanResponse</td>
         </tr>
         <tr>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">TaskController</td>
@@ -119,23 +109,23 @@ La autorización depende del tipo de token. Los recursos de planes y la colecci�
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Métodos estáticos to*</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefinePlanRequest</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">RegisterPlanRequest</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Request</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cuerpo de la definición de un plan.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ code, name, description: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cuerpo del registro de un plan.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ code, name, description: String<br>+ objectives: List&lt;ObjectiveRequest&gt;</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineObjectiveRequest</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ObjectiveRequest</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Request</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cuerpo de la definición de un objetivo.</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ name, description: String</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Objetivo del plan con sus actividades.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ name, description: String<br>+ activities: List&lt;ActivityRequest&gt;</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">DefineActivityRequest</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">ActivityRequest</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Request</td>
-            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Cuerpo de la definición de una actividad.</td>
+            <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Actividad de un objetivo del plan.</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">+ name, description, measurementUnit: String<br>+ target: long</td>
             <td style="border: 1px solid #333; padding: 6px 8px; vertical-align: top;">Ninguno</td>
         </tr>
